@@ -45,6 +45,16 @@
           </div>
         </agro-card>
 
+        <pdv-pix-card
+          v-if="valorPix > 0"
+          :cobranca="cobrancaPix"
+          :valor-pix="valorPix"
+          :pode-gerar="podeCancelar"
+          :gerando="gerandoPix"
+          @gerar="gerarParaVenda(vendaId)"
+          @abrir="dialogPix = true"
+        />
+
         <pdv-nota-fiscal-card
           :nota="nota"
           :pode-emitir="podeCancelar"
@@ -88,18 +98,23 @@
         <agro-btn flat label="Voltar" descricao="Retornar às vendas" :to="{ name: 'pdv-vendas' }" />
       </div>
     </section>
+
+    <pix-cobranca-dialog v-model="dialogPix" :cobranca="cobrancaPix" @copiar="copiarPix" />
   </q-page>
 </template>
 
 <script setup lang="ts">
+import PixCobrancaDialog from 'components/financeiro/PixCobrancaDialog.vue';
 import PdvNotaFiscalCard from 'components/pdv/PdvNotaFiscalCard.vue';
+import PdvPixCard from 'components/pdv/PdvPixCard.vue';
 import AgroBadge from 'components/ui/AgroBadge.vue';
 import AgroCard from 'components/ui/AgroCard.vue';
 import AgroFormSkeleton from 'components/ui/AgroFormSkeleton.vue';
 import { useClientes } from 'composables/useClientes';
+import { useCobrancaPix } from 'composables/useCobrancaPix';
 import { usePdv } from 'composables/usePdv';
 import { useProdutos } from 'composables/useProdutos';
-import { PdvVendaStatus } from 'constants/enums';
+import { FormaPagamento, PdvVendaStatus } from 'constants/enums';
 import type { QTableColumn } from 'quasar';
 import type { PdvVendaItemDto } from 'types/dtos/pdv.dto';
 import { formatarDataHora, formatarDecimal, formatarMoeda } from 'utils/formatters';
@@ -112,7 +127,21 @@ const { venda, nota, carregando, salvando, emitindoNfce, obterVenda, carregarNot
 const { clientes, carregar: carregarClientes } = useClientes();
 const { produtos, carregar: carregarProdutos } = useProdutos();
 
+const {
+  cobranca: cobrancaPix,
+  dialogAberto: dialogPix,
+  gerando: gerandoPix,
+  gerarParaVenda,
+  carregarDaVenda,
+  copiar: copiarPix,
+} = useCobrancaPix();
+
 const vendaId = computed(() => route.params.id as string);
+const valorPix = computed(() =>
+  (venda.value?.pagamentos ?? [])
+    .filter((p) => p.formaPagamento === FormaPagamento.Pix)
+    .reduce((soma, p) => soma + p.valor, 0),
+);
 const podeCancelar = computed(() => venda.value?.status === PdvVendaStatus.Concluida);
 const subtitulo = computed(() =>
   venda.value ? `Status: ${venda.value.status}` : 'Carregando...',
@@ -159,7 +188,9 @@ function rotuloProduto(id: string): string {
 }
 
 async function cancelarVenda(): Promise<void> {
-  await cancelar(vendaId.value);
+  if (await cancelar(vendaId.value) && valorPix.value > 0) {
+    await carregarDaVenda(vendaId.value);
+  }
 }
 
 onMounted(async () => {
@@ -171,6 +202,13 @@ onMounted(async () => {
     return;
   }
   await carregarNota(vendaId.value);
+  if (valorPix.value <= 0) return;
+
+  await carregarDaVenda(vendaId.value);
+  if (route.query.pix === '1' && podeCancelar.value) {
+    await router.replace({ query: {} });
+    await gerarParaVenda(vendaId.value);
+  }
 });
 </script>
 

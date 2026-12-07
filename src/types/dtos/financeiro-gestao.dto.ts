@@ -4,6 +4,7 @@ import type {
   StatusAntecipacaoValor,
   StatusAplicacaoValor,
   StatusBoletoValor,
+  StatusCobrancaPixValor,
   StatusChequeValor,
   StatusRenegociacaoValor,
   StatusTransferenciaValor,
@@ -293,14 +294,63 @@ export interface ConciliacaoBancariaDto {
   origem: OrigemConciliacaoValor;
   status: string;
   transacoes: TransacaoBancariaDto[];
-  stub: boolean;
-  mensagemStub: string | null;
+  saldoBanco: number | null;
+}
+
+export type ConfiancaSugestaoValor = 'Possivel' | 'Forte';
+
+export type OrigemSugestaoValor = 'Titulo' | 'Boleto' | 'Pix';
+
+export interface SugestaoConciliacaoDto {
+  transacaoId: string;
+  contaReceberId: string | null;
+  contaPagarId: string | null;
+  confianca: ConfiancaSugestaoValor;
+  motivo: string;
+  origem: OrigemSugestaoValor;
+  pessoaNome: string | null;
+  valor: number;
+  vencimento: string | null;
+  baixado: boolean;
+}
+
+export interface LancarDespesaExtratoPayload {
+  fornecedorId: string;
+  centroCustoId?: string | null;
+  descricao?: string | null;
+}
+
+export interface VincularTransacaoPayload {
+  contaReceberId: string | null;
+  contaPagarId: string | null;
 }
 
 export interface ImportarExtratoPayload {
-  contaBancariaId: string;
   dataInicio: string;
   dataFim: string;
+}
+
+export interface CobrancaPixDto {
+  id: string;
+  contaReceberId?: string | null;
+  pdvVendaId?: string | null;
+  txid: string;
+  valor: number;
+  copiaECola: string;
+  status: StatusCobrancaPixValor;
+  expiraEm: string;
+  criadaEm: string;
+  dataPagamento?: string | null;
+  valorPago?: number | null;
+  endToEndId?: string | null;
+  descricao?: string | null;
+  pagoEm?: string | null;
+  pagadorNome?: string | null;
+  pagadorDocumento?: string | null;
+}
+
+export interface GerarPixPayload {
+  contaReceberId: string;
 }
 
 export interface BoletoDto {
@@ -317,6 +367,7 @@ export interface BoletoDto {
   pixCopiaECola?: string | null;
   dataPagamento?: string | null;
   valorPago?: number | null;
+  clienteNome?: string | null;
 }
 
 export interface EmitirBoletoPayload {
@@ -587,16 +638,12 @@ export interface ConfiguracaoFinanceiraDto {
   sicoobHomologacao: boolean;
   sicoobClientId: string | null;
   sicoobNumeroCliente: string | null;
-  sicoobNumeroContrato: string | null;
-  sicoobModalidade: number;
   sicoobNumeroContaCorrente: string | null;
   sicoobChavePix: string | null;
   possuiToken: boolean;
   possuiCertificado: boolean;
   certificadoValidoAte: string | null;
-  possuiWebhookSegredo: boolean;
-  webhookCaminho: string;
-  webhookSegredoGerado: string | null;
+  sicoobContaBancariaId: string | null;
 }
 
 export interface SalvarConfiguracaoFinanceiraPayload {
@@ -604,15 +651,13 @@ export interface SalvarConfiguracaoFinanceiraPayload {
   sicoobHomologacao: boolean;
   sicoobClientId: string | null;
   sicoobNumeroCliente: string | null;
-  sicoobNumeroContrato: string | null;
-  sicoobModalidade: number;
   sicoobNumeroContaCorrente: string | null;
   sicoobChavePix: string | null;
   sicoobToken: string | null;
   sicoobCertificadoPfxBase64: string | null;
   sicoobCertificadoSenha: string | null;
   removerCertificado: boolean;
-  gerarWebhookSegredo: boolean;
+  sicoobContaBancariaId: string | null;
 }
 
 export interface ConfiguracaoFinanceiraFormModel {
@@ -620,12 +665,10 @@ export interface ConfiguracaoFinanceiraFormModel {
   sicoobHomologacao: boolean;
   sicoobClientId: string;
   sicoobNumeroCliente: string;
-  sicoobNumeroContrato: string;
-  sicoobModalidade: number;
   sicoobNumeroContaCorrente: string;
   sicoobChavePix: string;
   sicoobToken: string;
   sicoobCertificadoSenha: string;
   removerCertificado: boolean;
-  gerarWebhookSegredo: boolean;
+  sicoobContaBancariaId: string;
 }

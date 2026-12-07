@@ -18,7 +18,7 @@
       </q-banner>
 
       <agro-card>
-        <agro-table-skeleton v-if="carregando && boletos.length === 0" :colunas="6" />
+        <agro-table-skeleton v-if="carregando && boletos.length === 0" :colunas="7" />
         <empty-state
           v-else-if="!carregando && boletos.length === 0"
           titulo="Nenhum boleto"
@@ -54,6 +54,7 @@
                 :pode-editar="podeEditar"
                 @sincronizar="sincronizar(props.row)"
                 @baixar="baixar(props.row)"
+                @pdf="baixarPdf(props.row)"
                 @copiar="copiar"
               />
             </q-td>
@@ -83,7 +84,8 @@ import type { BoletoDto } from 'types/dtos/financeiro-gestao.dto';
 import { formatarData, formatarMoeda } from 'utils/formatters';
 import { computed, onMounted, ref } from 'vue';
 
-const { boletos, carregando, salvando, carregar, emitir, sincronizar, baixar, copiar } = useBoletos();
+const { boletos, carregando, salvando, carregar, emitir, sincronizar, baixar, baixarPdf, copiar } =
+  useBoletos();
 
 const { pode } = usePermissao();
 const podeEditar = computed(() => pode(AreaAcesso.Financeiro, NivelAcesso.Editar));
@@ -92,6 +94,7 @@ const temSimulado = computed(() => boletos.value.some((b) => b.provedor === 'Stu
 
 const colunas: QTableColumn<BoletoDto>[] = [
   { name: 'nossoNumero', label: 'Nosso número', field: 'nossoNumero', align: 'left' },
+  { name: 'clienteNome', label: 'Cliente', field: 'clienteNome', align: 'left' },
   { name: 'valor', label: 'Valor', field: 'valor', align: 'right' },
   { name: 'vencimento', label: 'Vencimento', field: 'vencimento', align: 'left' },
   { name: 'status', label: 'Status', field: 'status', align: 'left' },

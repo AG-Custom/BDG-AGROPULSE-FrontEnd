@@ -51,6 +51,7 @@ export interface ContaReceberDto {
   parcela: number;
   valor: number;
   valorPago?: number | null;
+  saldo: number;
   vencimento: string;
   status: ContaReceberStatusValor;
   formaPagamento: FormaPagamentoValor;

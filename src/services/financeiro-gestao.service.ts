@@ -4,7 +4,11 @@ import type {
   AntecipacaoDto,
   AplicacaoFinanceiraDto,
   BoletoDto,
+  CobrancaPixDto,
   ConciliacaoBancariaDto,
+  LancarDespesaExtratoPayload,
+  SugestaoConciliacaoDto,
+  VincularTransacaoPayload,
   ConfiguracaoFinanceiraDto,
   CaixaDto,
   CentroCustoDto,
@@ -28,6 +32,7 @@ import type {
   EditarContaBancariaPayload,
   EditarOrcamentoFinanceiroPayload,
   EmitirBoletoPayload,
+  GerarPixPayload,
   ImportarExtratoPayload,
   SalvarConfiguracaoFinanceiraPayload,
   EscopoListagemParams,
@@ -209,10 +214,20 @@ export const financeiroGestaoService = {
       .then((r) => r.data);
   },
 
-  conciliarAutomaticamente(id: string): Promise<ConciliacaoBancariaDto> {
+  obterSugestoesConciliacao(id: string): Promise<SugestaoConciliacaoDto[]> {
+    return api.get<SugestaoConciliacaoDto[]>(`/conciliacoes-bancarias/${id}/sugestoes`).then((r) => r.data);
+  },
+
+  lancarDespesaDoExtrato(id: string, transacaoId: string, payload: LancarDespesaExtratoPayload): Promise<void> {
     return api
-      .post<ConciliacaoBancariaDto>(`/conciliacoes-bancarias/${id}/conciliar-automaticamente`)
-      .then((r) => r.data);
+      .post(`/conciliacoes-bancarias/${id}/transacoes/${transacaoId}/lancar-despesa`, payload)
+      .then(() => undefined);
+  },
+
+  vincularTransacao(id: string, transacaoId: string, payload: VincularTransacaoPayload): Promise<void> {
+    return api
+      .post(`/conciliacoes-bancarias/${id}/transacoes/${transacaoId}/vincular`, payload)
+      .then(() => undefined);
   },
 
   proporLancamentos(id: string): Promise<void> {
@@ -233,8 +248,30 @@ export const financeiroGestaoService = {
     return api.post<BoletoDto>(`/boletos/${id}/sincronizar`).then((r) => r.data);
   },
 
+  obterPdfBoleto(id: string): Promise<Blob> {
+    return api.get<Blob>(`/boletos/${id}/pdf`, { responseType: 'blob' }).then((r) => r.data);
+  },
+
   baixarBoleto(id: string): Promise<BoletoDto> {
     return api.post<BoletoDto>(`/boletos/${id}/baixar`).then((r) => r.data);
+  },
+
+  listarPix(contaReceberId?: string): Promise<CobrancaPixDto[]> {
+    return api
+      .get<CobrancaPixDto[]>('/pix', { params: contaReceberId ? { contaReceberId } : undefined })
+      .then((r) => r.data);
+  },
+
+  gerarPix(payload: GerarPixPayload): Promise<CobrancaPixDto> {
+    return api.post<CobrancaPixDto>('/pix/gerar', payload).then((r) => r.data);
+  },
+
+  obterPix(id: string): Promise<CobrancaPixDto> {
+    return api.get<CobrancaPixDto>(`/pix/${id}`).then((r) => r.data);
+  },
+
+  cancelarPix(id: string): Promise<CobrancaPixDto> {
+    return api.post<CobrancaPixDto>(`/pix/${id}/cancelar`).then((r) => r.data);
   },
 
   obterReguaConfig(): Promise<ReguaCobrancaConfigEtapaDto[]> {

@@ -90,6 +90,32 @@
                   <q-item-section v-if="salvando" side><q-spinner size="16px" color="primary" /></q-item-section>
                 </q-item>
                 <q-item
+                  v-if="podeBaixar(props.row.status)"
+                  v-close-popup
+                  clickable
+                  dense
+                  class="agro-acoes-menu__item"
+                  :disable="gerandoPix"
+                  @click="gerarParaContaReceber(props.row.id)"
+                >
+                  <q-item-section avatar><span class="agro-acoes-menu__icon"><q-icon name="pix" size="16px" /></span></q-item-section>
+                  <q-item-section>Gerar Pix</q-item-section>
+                  <q-item-section v-if="gerandoPix" side><q-spinner size="16px" color="primary" /></q-item-section>
+                </q-item>
+                <q-item
+                  v-if="podeEditar && podeBaixar(props.row.status)"
+                  v-close-popup
+                  clickable
+                  dense
+                  class="agro-acoes-menu__item"
+                  :disable="emitindoBoleto"
+                  @click="confirmarEmissao(props.row.id)"
+                >
+                  <q-item-section avatar><span class="agro-acoes-menu__icon"><q-icon name="receipt" size="16px" /></span></q-item-section>
+                  <q-item-section>Emitir boleto</q-item-section>
+                  <q-item-section v-if="emitindoBoleto" side><q-spinner size="16px" color="primary" /></q-item-section>
+                </q-item>
+                <q-item
                   v-if="podeCancelar(props.row.status)"
                   v-close-popup
                   clickable
@@ -108,6 +134,15 @@
         </q-table>
       </agro-card>
     </section>
+
+    <pix-cobranca-dialog
+      v-model="dialogPix"
+      :cobranca="cobrancaPix"
+      pode-cancelar
+      :cancelando="cancelandoPix"
+      @copiar="copiarPix"
+      @cancelar="cancelarPix"
+    />
 
     <baixa-conta-receber-dialog
       v-model="dialogBaixa"
@@ -189,14 +224,20 @@
 <script setup lang="ts">
 import BaixaContaReceberDialog from 'components/financeiro/BaixaContaReceberDialog.vue';
 import FiltroEscopoSelect from 'components/financeiro/FiltroEscopoSelect.vue';
+import PixCobrancaDialog from 'components/financeiro/PixCobrancaDialog.vue';
 import AgroAcoesMenu from 'components/ui/AgroAcoesMenu.vue';
 import AgroBadge from 'components/ui/AgroBadge.vue';
 import AgroCard from 'components/ui/AgroCard.vue';
 import AgroTableSkeleton from 'components/ui/AgroTableSkeleton.vue';
 import EmptyState from 'components/ui/EmptyState.vue';
+import { useBoletos } from 'composables/useBoletos';
 import { useClientes } from 'composables/useClientes';
+import { useCobrancaPix } from 'composables/useCobrancaPix';
 import { useContasBancarias } from 'composables/useContasBancarias';
 import { useContasReceber } from 'composables/useContasReceber';
+import { usePermissao } from 'composables/usePermissao';
+import { AreaAcesso } from 'constants/areas-acesso';
+import { NivelAcesso } from 'constants/niveis-acesso';
 import {
   ContaReceberStatus,
   ContaReceberStatusOpcoes,
@@ -211,7 +252,19 @@ import { computed, onMounted, ref } from 'vue';
 
 const { contas, carregando, salvando, carregar, baixar, cancelar } = useContasReceber();
 const { clientes, carregar: carregarClientes } = useClientes();
+const {
+  cobranca: cobrancaPix,
+  dialogAberto: dialogPix,
+  gerando: gerandoPix,
+  cancelando: cancelandoPix,
+  gerarParaContaReceber,
+  cancelar: cancelarPix,
+  copiar: copiarPix,
+} = useCobrancaPix(() => void aplicarFiltro());
 const { contaOpcoes, carregar: carregarContasBancarias } = useContasBancarias();
+const { salvando: emitindoBoleto, confirmarEmissao } = useBoletos();
+const { pode } = usePermissao();
+const podeEditar = computed(() => pode(AreaAcesso.Financeiro, NivelAcesso.Editar));
 
 const filtroClienteId = ref<string | null>(null);
 const filtroStatus = ref<ContaReceberStatusValor | null>(null);

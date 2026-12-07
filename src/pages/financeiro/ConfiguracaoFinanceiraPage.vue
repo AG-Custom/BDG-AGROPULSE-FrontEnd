@@ -6,19 +6,6 @@
     />
 
     <section class="agro-section configuracao">
-      <q-banner v-if="segredoWebhook" rounded class="segredo">
-        <p class="segredo__titulo">Segredo do webhook (aparece só agora)</p>
-        <code class="segredo__valor">{{ segredoWebhook }}</code>
-        <agro-btn
-          flat
-          dense
-          icon="content_copy"
-          label="Copiar"
-          descricao="Copiar segredo do webhook"
-          @click="copiar(segredoWebhook, 'Segredo')"
-        />
-      </q-banner>
-
       <agro-card>
         <h3 class="titulo">Sicoob</h3>
         <agro-form-skeleton v-if="carregando && !configuracao" :campos="6" />
@@ -28,22 +15,10 @@
           :salvando="salvando"
           :possui-token="!!configuracao?.possuiToken"
           :possui-certificado="!!configuracao?.possuiCertificado"
-          :possui-webhook-segredo="!!configuracao?.possuiWebhookSegredo"
           :certificado-valido-ate="configuracao?.certificadoValidoAte ?? null"
+          :conta-opcoes="contaOpcoes"
           @salvar="onSalvar"
         />
-      </agro-card>
-
-      <agro-card v-if="configuracao">
-        <h3 class="titulo">Webhook</h3>
-        <p class="texto">
-          Cadastre no Sicoob o endereço público da API seguido do caminho abaixo, enviando o segredo no
-          parâmetro <code>token</code>.
-        </p>
-        <code class="segredo__valor">{{ configuracao.webhookCaminho }}</code>
-        <p class="texto">
-          Segredo cadastrado: <strong>{{ configuracao.possuiWebhookSegredo ? 'sim' : 'não' }}</strong>
-        </p>
       </agro-card>
     </section>
   </q-page>
@@ -54,25 +29,24 @@ import ConfiguracaoSicoobForm from 'components/financeiro/ConfiguracaoSicoobForm
 import AgroCard from 'components/ui/AgroCard.vue';
 import AgroFormSkeleton from 'components/ui/AgroFormSkeleton.vue';
 import { useConfiguracaoFinanceira } from 'composables/useConfiguracaoFinanceira';
+import { useContasBancarias } from 'composables/useContasBancarias';
 import type { ConfiguracaoFinanceiraFormModel } from 'types/dtos/financeiro-gestao.dto';
 import { onMounted, ref, watch } from 'vue';
 
-const { configuracao, segredoWebhook, carregando, salvando, carregar, salvar, copiar } =
-  useConfiguracaoFinanceira();
+const { configuracao, carregando, salvando, carregar, salvar } = useConfiguracaoFinanceira();
+const { contaOpcoes, carregar: carregarContas } = useContasBancarias();
 
 const formulario = ref<ConfiguracaoFinanceiraFormModel>({
   sicoobHabilitado: false,
   sicoobHomologacao: true,
   sicoobClientId: '',
   sicoobNumeroCliente: '',
-  sicoobNumeroContrato: '',
-  sicoobModalidade: 1,
   sicoobNumeroContaCorrente: '',
   sicoobChavePix: '',
   sicoobToken: '',
   sicoobCertificadoSenha: '',
   removerCertificado: false,
-  gerarWebhookSegredo: false,
+  sicoobContaBancariaId: '',
 });
 
 watch(
@@ -84,14 +58,12 @@ watch(
       sicoobHomologacao: cfg.sicoobHomologacao,
       sicoobClientId: cfg.sicoobClientId ?? '',
       sicoobNumeroCliente: cfg.sicoobNumeroCliente ?? '',
-      sicoobNumeroContrato: cfg.sicoobNumeroContrato ?? '',
-      sicoobModalidade: cfg.sicoobModalidade,
       sicoobNumeroContaCorrente: cfg.sicoobNumeroContaCorrente ?? '',
       sicoobChavePix: cfg.sicoobChavePix ?? '',
       sicoobToken: '',
       sicoobCertificadoSenha: '',
       removerCertificado: false,
-      gerarWebhookSegredo: false,
+      sicoobContaBancariaId: cfg.sicoobContaBancariaId ?? '',
     };
   },
   { immediate: true },
@@ -103,6 +75,7 @@ async function onSalvar(certificado: File | null): Promise<void> {
 
 onMounted(() => {
   void carregar();
+  void carregarContas();
 });
 </script>
 
@@ -115,21 +88,5 @@ onMounted(() => {
   margin: 0 0 var(--spacing-4);
   font-family: var(--font-family-display);
   font-size: var(--font-size-lg);
-}
-.texto {
-  color: var(--color-text-secondary);
-}
-.segredo {
-  background: var(--color-surface-sunken);
-  border: var(--border-width-thin) solid var(--color-border-default);
-}
-.segredo__titulo {
-  margin: 0 0 var(--spacing-2);
-  font-weight: 600;
-}
-.segredo__valor {
-  display: block;
-  margin-bottom: var(--spacing-2);
-  word-break: break-all;
 }
 </style>

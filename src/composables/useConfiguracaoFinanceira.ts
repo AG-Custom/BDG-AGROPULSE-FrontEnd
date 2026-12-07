@@ -1,4 +1,3 @@
-import { copyToClipboard } from 'quasar';
 import { useNotificacao } from 'composables/useNotificacao';
 import { useTratarErroFormulario } from 'composables/useTratarErroFormulario';
 import { financeiroGestaoService } from 'services/financeiro-gestao.service';
@@ -19,7 +18,6 @@ function lerArquivoBase64(arquivo: File): Promise<string> {
 
 export function useConfiguracaoFinanceira() {
   const configuracao = ref<ConfiguracaoFinanceiraDto | null>(null);
-  const segredoWebhook = ref<string | null>(null);
   const carregando = ref(false);
   const salvando = ref(false);
   const { sucesso, erro } = useNotificacao();
@@ -47,18 +45,15 @@ export function useConfiguracaoFinanceira() {
         sicoobHomologacao: form.sicoobHomologacao,
         sicoobClientId: form.sicoobClientId || null,
         sicoobNumeroCliente: form.sicoobNumeroCliente || null,
-        sicoobNumeroContrato: form.sicoobNumeroContrato || null,
-        sicoobModalidade: form.sicoobModalidade,
         sicoobNumeroContaCorrente: form.sicoobNumeroContaCorrente || null,
         sicoobChavePix: form.sicoobChavePix || null,
         sicoobToken: form.sicoobToken || null,
         sicoobCertificadoPfxBase64: certificado ? await lerArquivoBase64(certificado) : null,
         sicoobCertificadoSenha: form.sicoobCertificadoSenha || null,
         removerCertificado: form.removerCertificado,
-        gerarWebhookSegredo: form.gerarWebhookSegredo,
+        sicoobContaBancariaId: form.sicoobContaBancariaId || null,
       });
       configuracao.value = resposta;
-      segredoWebhook.value = resposta.webhookSegredoGerado;
       sucesso('Configuração financeira salva.');
       return true;
     } catch (e) {
@@ -69,14 +64,5 @@ export function useConfiguracaoFinanceira() {
     }
   }
 
-  async function copiar(texto: string, descricao: string): Promise<void> {
-    try {
-      await copyToClipboard(texto);
-      sucesso(`${descricao} copiado.`);
-    } catch {
-      erro('Não foi possível copiar.');
-    }
-  }
-
-  return { configuracao, segredoWebhook, carregando, salvando, carregar, salvar, copiar };
+  return { configuracao, carregando, salvando, carregar, salvar };
 }

@@ -4,6 +4,7 @@ import { useTratarErroFormulario } from 'composables/useTratarErroFormulario';
 import { financeiroGestaoService } from 'services/financeiro-gestao.service';
 import { messageService } from 'services/message.service';
 import type { BoletoDto } from 'types/dtos/financeiro-gestao.dto';
+import { baixarArquivo } from 'utils/download';
 import { ref } from 'vue';
 
 export function useBoletos() {
@@ -44,19 +45,42 @@ export function useBoletos() {
     return executar(() => financeiroGestaoService.emitirBoleto({ contaReceberId }), 'Boleto emitido.');
   }
 
+  async function confirmarEmissao(contaReceberId: string): Promise<boolean> {
+    const confirmou = await messageService.confirmar({
+      titulo: 'Emitir boleto',
+      mensagem: 'O boleto será registrado no banco com o saldo desta conta. Deseja continuar?',
+      textoConfirmar: 'Emitir boleto',
+      icone: 'warning',
+    });
+    if (!confirmou) return false;
+    return emitir(contaReceberId);
+  }
+
   function sincronizar(boleto: BoletoDto): Promise<boolean> {
     return executar(() => financeiroGestaoService.sincronizarBoleto(boleto.id), 'Situação atualizada.');
   }
 
   async function baixar(boleto: BoletoDto): Promise<boolean> {
     const confirmou = await messageService.confirmar({
-      titulo: 'Baixar boleto',
-      mensagem: 'O boleto deixará de ser cobrado no banco. Deseja continuar?',
-      textoConfirmar: 'Baixar boleto',
+      titulo: 'Cancelar boleto',
+      mensagem: 'O boleto deixará de ser cobrado no banco. A conta a receber continua em aberto.',
+      textoConfirmar: 'Cancelar boleto',
       icone: 'warning',
     });
     if (!confirmou) return false;
-    return executar(() => financeiroGestaoService.baixarBoleto(boleto.id), 'Boleto baixado.');
+    return executar(() => financeiroGestaoService.baixarBoleto(boleto.id), 'Boleto cancelado no banco.');
+  }
+
+  async function baixarPdf(boleto: BoletoDto): Promise<void> {
+    salvando.value = true;
+    try {
+      const pdf = await financeiroGestaoService.obterPdfBoleto(boleto.id);
+      baixarArquivo(pdf, `boleto-${boleto.nossoNumero}.pdf`);
+    } catch (e) {
+      erro(mensagem(e));
+    } finally {
+      salvando.value = false;
+    }
   }
 
   async function copiar(texto: string, descricao: string): Promise<void> {
@@ -68,5 +92,5 @@ export function useBoletos() {
     }
   }
 
-  return { boletos, carregando, salvando, carregar, emitir, sincronizar, baixar, copiar };
+  return { boletos, carregando, salvando, carregar, emitir, confirmarEmissao, sincronizar, baixar, baixarPdf, copiar };
 }

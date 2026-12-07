@@ -42,14 +42,14 @@
           label="Senha do certificado"
         />
       </div>
-      <div class="col-12 col-md-4">
-        <q-input v-model="modelo.sicoobNumeroCliente" outlined label="Número do cliente" inputmode="numeric" />
-      </div>
-      <div class="col-12 col-md-4">
-        <q-input v-model="modelo.sicoobNumeroContrato" outlined label="Número do contrato" inputmode="numeric" />
-      </div>
-      <div class="col-12 col-md-4">
-        <q-input v-model.number="modelo.sicoobModalidade" outlined type="number" label="Modalidade" />
+      <div class="col-12 col-md-6">
+        <q-input
+          v-model="modelo.sicoobNumeroCliente"
+          outlined
+          label="Número do cliente"
+          inputmode="numeric"
+          hint="Código de beneficiário na cooperativa. Obrigatório só para boletos"
+        />
       </div>
       <div class="col-12 col-md-6">
         <q-input v-model="modelo.sicoobNumeroContaCorrente" outlined label="Conta corrente" inputmode="numeric" />
@@ -57,11 +57,16 @@
       <div class="col-12 col-md-6">
         <q-input v-model="modelo.sicoobChavePix" outlined label="Chave Pix (opcional)" />
       </div>
-      <div class="col-12">
-        <q-toggle
-          v-model="modelo.gerarWebhookSegredo"
-          color="primary"
-          :label="possuiWebhookSegredo ? 'Gerar novo segredo do webhook' : 'Gerar segredo do webhook'"
+      <div class="col-12 col-md-6">
+        <q-select
+          v-model="modelo.sicoobContaBancariaId"
+          outlined
+          emit-value
+          map-options
+          clearable
+          label="Conta bancária do Sicoob no sistema"
+          hint="Usada no extrato e nas baixas automáticas de boletos"
+          :options="contaOpcoes"
         />
       </div>
     </div>
@@ -87,7 +92,7 @@ const props = defineProps<{
   salvando: boolean;
   possuiToken: boolean;
   possuiCertificado: boolean;
-  possuiWebhookSegredo: boolean;
+  contaOpcoes: { label: string; value: string }[];
   certificadoValidoAte: string | null;
 }>();
 const emit = defineEmits<{ salvar: [certificado: File | null] }>();
