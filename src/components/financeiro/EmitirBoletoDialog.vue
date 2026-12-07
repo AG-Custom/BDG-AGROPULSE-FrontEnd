@@ -31,6 +31,7 @@
 </template>
 
 <script setup lang="ts">
+import { useClientes } from 'composables/useClientes';
 import { useContasReceber } from 'composables/useContasReceber';
 import { ContaReceberStatus } from 'constants/enums';
 import { formatarData, formatarMoeda } from 'utils/formatters';
@@ -43,14 +44,26 @@ const emit = defineEmits<{
 }>();
 
 const { contas, carregando, carregar } = useContasReceber();
+const { clientes, carregar: carregarClientes } = useClientes();
 const contaReceberId = ref('');
 
 const opcoes = computed(() =>
-  contas.value.map((c) => ({
-    value: c.id,
-    label: `Parcela ${c.parcela} — ${formatarMoeda(c.valor)} — venc. ${formatarData(c.vencimento)}`,
-  })),
+  contas.value
+    .filter(
+      (c) =>
+        c.status === ContaReceberStatus.Aberta ||
+        c.status === ContaReceberStatus.ParcialmentePaga,
+    )
+    .map((c) => ({
+      value: c.id,
+      label: `${nomeCliente(c.clienteId)} — parcela ${c.parcela} — saldo ${formatarMoeda(c.saldo)} — venc. ${formatarData(c.vencimento)}`,
+    })),
 );
+
+function nomeCliente(id: string): string {
+  const cliente = clientes.value.find((c) => c.id === id);
+  return cliente?.nomeFantasia || cliente?.nomeRazao || 'Cliente não identificado';
+}
 
 function fechar(): void {
   emit('update:modelValue', false);
@@ -65,7 +78,8 @@ watch(
   (aberto) => {
     if (!aberto) return;
     contaReceberId.value = '';
-    void carregar({ status: ContaReceberStatus.Aberta });
+    void carregarClientes();
+    void carregar();
   },
 );
 </script>

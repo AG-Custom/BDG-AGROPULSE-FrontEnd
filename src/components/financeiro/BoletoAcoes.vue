@@ -11,6 +11,16 @@
       @click="emit('sincronizar')"
     />
     <agro-btn
+      v-if="temPdf"
+      flat
+      dense
+      icon="picture_as_pdf"
+      label="PDF"
+      descricao="Baixar PDF do boleto"
+      :disable="salvando"
+      @click="emit('pdf')"
+    />
+    <agro-btn
       v-if="boleto.pixCopiaECola"
       flat
       dense
@@ -34,8 +44,8 @@
       dense
       color="negative"
       icon="block"
-      label="Baixar"
-      descricao="Baixar boleto no banco"
+      label="Cancelar boleto"
+      descricao="Cancelar boleto no banco"
       :disable="salvando"
       @click="emit('baixar')"
     />
@@ -51,8 +61,13 @@ const props = defineProps<{ boleto: BoletoDto; salvando: boolean; podeEditar: bo
 const emit = defineEmits<{
   sincronizar: [];
   baixar: [];
+  pdf: [];
   copiar: [texto: string, descricao: string];
 }>();
+
+const temPdf = computed(
+  () => props.boleto.provedor === 'Sicoob' && props.boleto.status !== StatusBoleto.Cancelado,
+);
 
 const registrado = computed(
   () =>

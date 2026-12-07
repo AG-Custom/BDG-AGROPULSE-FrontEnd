@@ -7,6 +7,7 @@ import type {
   PdvVendaResumoDto,
   VenderPdvPayload,
 } from 'types/dtos/pdv.dto';
+import type { CobrancaPixDto } from 'types/dtos/financeiro-gestao.dto';
 
 export const pdvService = {
   vender(payload: VenderPdvPayload): Promise<PdvVendaDto> {
@@ -33,5 +34,13 @@ export const pdvService = {
 
   emitirNfce(id: string): Promise<EmitirNfcePdvDto> {
     return api.post<EmitirNfcePdvDto>(`/pdv/${id}/emitir-nfce`).then((r) => r.data);
+  },
+
+  gerarPix(id: string): Promise<CobrancaPixDto> {
+    return api.post<CobrancaPixDto>(`/pdv/${id}/pix`).then((r) => r.data);
+  },
+
+  obterPix(id: string): Promise<CobrancaPixDto | null> {
+    return api.get<CobrancaPixDto | null>(`/pdv/${id}/pix`).then((r) => r.data);
   },
 };

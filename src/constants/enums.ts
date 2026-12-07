@@ -631,6 +631,15 @@ export const StatusBoleto = {
 
 export type StatusBoletoValor = (typeof StatusBoleto)[keyof typeof StatusBoleto];
 
+export const StatusCobrancaPix = {
+  Ativa: 'Ativa',
+  Paga: 'Paga',
+  Expirada: 'Expirada',
+  Cancelada: 'Cancelada',
+} as const;
+
+export type StatusCobrancaPixValor = (typeof StatusCobrancaPix)[keyof typeof StatusCobrancaPix];
+
 export const StatusBoletoOpcoes = [
   { label: 'Gerado', value: StatusBoleto.Gerado },
   { label: 'Registrado', value: StatusBoleto.Registrado },

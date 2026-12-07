@@ -472,7 +472,13 @@ async function salvar(): Promise<void> {
 
   const venda = await vender(formulario.value);
   if (venda) {
-    await router.push({ name: 'pdv-venda-detalhe', params: { id: venda.id } });
+    const temPix = !formulario.value.aPrazo &&
+      formulario.value.pagamentos.some((p) => p.formaPagamento === FormaPagamento.Pix);
+    await router.push({
+      name: 'pdv-venda-detalhe',
+      params: { id: venda.id },
+      query: temPix ? { pix: '1' } : undefined,
+    });
   }
 }
 
