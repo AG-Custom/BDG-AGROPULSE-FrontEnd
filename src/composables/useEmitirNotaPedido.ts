@@ -28,7 +28,6 @@ export function useEmitirNotaPedido(aberto: Ref<boolean>) {
   const { erro } = useNotificacao();
   const { mensagem } = useTratarErroFormulario();
   const form = reactive<EmitirNfePayload>({
-    homologacao: true,
     enderecoId: '',
     indicadorInscricaoEstadual: 9,
     codigoMunicipioDestinatario: '',
@@ -125,7 +124,8 @@ export function useEmitirNotaPedido(aberto: Ref<boolean>) {
   });
   const rotuloEmitir = computed(() => {
     const nome = nfce.value ? 'NFC-e' : 'NF-e';
-    return form.homologacao ? `Emitir ${nome} em homologação` : `Emitir ${nome} em produção`;
+    if (!sugestao.value) return `Emitir ${nome}`;
+    return sugestao.value.homologacao ? `Emitir ${nome} em homologação` : `Emitir ${nome} em produção`;
   });
   let versao = 0;
   let sugestaoVersao = 0;
@@ -258,7 +258,6 @@ export function useEmitirNotaPedido(aberto: Ref<boolean>) {
     pedidoId.value = '';
     filtroPedido.value = '';
     limparDestinatario();
-    form.homologacao = true;
     carregando.value = true;
     try {
       pedidos.value = (await pedidoVendaService.listar()).filter((p) =>

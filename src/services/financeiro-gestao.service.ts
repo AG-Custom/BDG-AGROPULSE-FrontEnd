@@ -1,7 +1,9 @@
 import { api } from 'services/api';
+import type { ContaReceberDto } from 'types/dtos/financeiro.dto';
 import type {
-  AntecipacaoCarteiraDto,
   AntecipacaoDto,
+  CederAntecipacaoPayload,
+  CompensarChequePayload,
   AplicacaoFinanceiraDto,
   BoletoDto,
   CobrancaPixDto,
@@ -143,8 +145,8 @@ export const financeiroGestaoService = {
     return api.post<ChequeDto>(`/cheques/${id}/depositar`).then((r) => r.data);
   },
 
-  compensarCheque(id: string): Promise<ChequeDto> {
-    return api.post<ChequeDto>(`/cheques/${id}/compensar`).then((r) => r.data);
+  compensarCheque(id: string, payload: CompensarChequePayload): Promise<void> {
+    return api.post(`/cheques/${id}/compensar`, payload).then(() => undefined);
   },
 
   devolverCheque(id: string): Promise<ChequeDto> {
@@ -316,10 +318,8 @@ export const financeiroGestaoService = {
     return api.get<AntecipacaoDto[]>('/antecipacoes', { params }).then((r) => r.data);
   },
 
-  obterCarteiraAntecipacao(): Promise<AntecipacaoCarteiraDto> {
-    return api
-      .get<AntecipacaoCarteiraDto>('/antecipacoes/carteira')
-      .then((r) => r.data);
+  listarCarteiraAntecipacao(): Promise<ContaReceberDto[]> {
+    return api.get<ContaReceberDto[]>('/antecipacoes/carteira').then((r) => r.data);
   },
 
   simularAntecipacao(
@@ -330,8 +330,8 @@ export const financeiroGestaoService = {
       .then((r) => r.data);
   },
 
-  cederAntecipacao(id: string): Promise<AntecipacaoDto> {
-    return api.post<AntecipacaoDto>(`/antecipacoes/${id}/ceder`).then((r) => r.data);
+  cederAntecipacao(id: string, payload: CederAntecipacaoPayload): Promise<AntecipacaoDto> {
+    return api.post<AntecipacaoDto>(`/antecipacoes/${id}/ceder`, payload).then((r) => r.data);
   },
 
   listarOrcamentosFinanceiros(

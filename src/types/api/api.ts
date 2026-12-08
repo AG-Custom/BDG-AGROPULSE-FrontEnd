@@ -3,6 +3,7 @@ export type ApiErrorCode =
   | 'BUSINESS_ERROR'
   | 'NOT_FOUND'
   | 'UNAUTHORIZED'
+  | 'CONFLICT'
   | 'INTERNAL_ERROR';
 
 export interface ApiErrorField {

@@ -578,19 +578,21 @@ export const StatusTransferenciaOpcoes = [
 ];
 
 export const StatusCheque = {
-  EmCarteira: 'EmCarteira',
+  EmCustodia: 'EmCustodia',
   Depositado: 'Depositado',
   Compensado: 'Compensado',
   Devolvido: 'Devolvido',
+  Cancelado: 'Cancelado',
 } as const;
 
 export type StatusChequeValor = (typeof StatusCheque)[keyof typeof StatusCheque];
 
 export const StatusChequeOpcoes = [
-  { label: 'Em carteira', value: StatusCheque.EmCarteira },
+  { label: 'Em custódia', value: StatusCheque.EmCustodia },
   { label: 'Depositado', value: StatusCheque.Depositado },
   { label: 'Compensado', value: StatusCheque.Compensado },
   { label: 'Devolvido', value: StatusCheque.Devolvido },
+  { label: 'Cancelado', value: StatusCheque.Cancelado },
 ];
 
 export const TipoCheque = {
@@ -839,6 +841,7 @@ export const NotificacaoTipo = {
   PedidoAguardandoAprovacao: 'PedidoAguardandoAprovacao',
   ContingenciaSefaz: 'ContingenciaSefaz',
   NotaFiscalPendente: 'NotaFiscalPendente',
+  CertificadoVencendo: 'CertificadoVencendo',
   RecomendacaoPendente: 'RecomendacaoPendente',
   OsAgricolaAtrasada: 'OsAgricolaAtrasada',
   SaldoMinimoCaixa: 'SaldoMinimoCaixa',
@@ -872,6 +875,7 @@ export const NotificacaoTipoOpcoes = [
   { label: 'Pedido aguardando aprovação', value: NotificacaoTipo.PedidoAguardandoAprovacao },
   { label: 'Contingência SEFAZ', value: NotificacaoTipo.ContingenciaSefaz },
   { label: 'Nota fiscal pendente', value: NotificacaoTipo.NotaFiscalPendente },
+  { label: 'Certificado digital vencendo', value: NotificacaoTipo.CertificadoVencendo },
   { label: 'Recomendação pendente', value: NotificacaoTipo.RecomendacaoPendente },
   { label: 'OS agrícola atrasada', value: NotificacaoTipo.OsAgricolaAtrasada },
   { label: 'Saldo mínimo de caixa', value: NotificacaoTipo.SaldoMinimoCaixa },

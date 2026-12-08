@@ -5,6 +5,22 @@
       subtitulo="Títulos a receber com baixa parcial e visão por escopo."
     >
       <agro-btn
+        flat
+        icon="table_view"
+        label="Excel"
+        descricao="Exportar a listagem filtrada para Excel"
+        :loading="exportando"
+        @click="exportar(ExportacaoFormato.Excel, paramsFiltro())"
+      />
+      <agro-btn
+        flat
+        icon="picture_as_pdf"
+        label="PDF"
+        descricao="Exportar a listagem filtrada para PDF"
+        :loading="exportando"
+        @click="exportar(ExportacaoFormato.Pdf, paramsFiltro())"
+      />
+      <agro-btn
         v-if="podeLancar"
         color="primary"
         unelevated
@@ -32,6 +48,13 @@
               label="Cliente"
               :options="clienteOpcoes"
               @update:model-value="aplicarFiltro"
+            />
+          </div>
+          <div class="col-12 col-md-4">
+            <filtro-vencimento-titulos
+              v-model:vencimento-de="filtroVencimentoDe"
+              v-model:vencimento-ate="filtroVencimentoAte"
+              @alterado="aplicarFiltro"
             />
           </div>
           <div class="col-12 col-md-3">
@@ -67,7 +90,10 @@
           :rows-per-page-options="[10, 25, 50]"
         >
           <template #body-cell-clienteId="props">
-            <q-td :props="props">{{ rotuloCliente(props.row.clienteId) }}</q-td>
+            <q-td :props="props">{{ props.row.clienteNome ?? rotuloCliente(props.row.clienteId) }}</q-td>
+          </template>
+          <template #body-cell-saldo="props">
+            <q-td :props="props" class="text-metric">{{ formatarMoeda(props.row.saldo) }}</q-td>
           </template>
           <template #body-cell-vencimento="props">
             <q-td :props="props">{{ formatarData(props.row.vencimento) }}</q-td>
@@ -98,6 +124,16 @@
                   <q-item-section avatar><span class="agro-acoes-menu__icon agro-acoes-menu__icon--success"><q-icon name="check_circle" size="16px" /></span></q-item-section>
                   <q-item-section>Registrar baixa</q-item-section>
                   <q-item-section v-if="salvando" side><q-spinner size="16px" color="primary" /></q-item-section>
+                </q-item>
+                <q-item
+                  v-close-popup
+                  clickable
+                  dense
+                  class="agro-acoes-menu__item"
+                  @click="abrirHistorico(props.row)"
+                >
+                  <q-item-section avatar><span class="agro-acoes-menu__icon"><q-icon name="history" size="16px" /></span></q-item-section>
+                  <q-item-section>Histórico de baixas</q-item-section>
                 </q-item>
                 <q-item
                   v-if="podeBaixar(props.row.status)"
@@ -169,12 +205,15 @@
 
     <baixa-conta-receber-dialog
       v-model="dialogBaixa"
-      :valor-sugerido="contaSelecionada?.valor"
+      :valor-sugerido="contaSelecionada?.saldo"
+      :conta-id="contaSelecionada?.id"
       :conta-opcoes="contaOpcoes"
       :loading="salvando"
       @confirmar="onBaixar"
       @atualizar-contas="carregarContasBancarias()"
     />
+
+    <historico-baixas-dialog v-model="dialogHistorico" tipo="receber" :titulo-id="tituloHistoricoId" />
 
     <novo-titulo-dialog
       v-model="dialogNovo"
@@ -257,6 +296,8 @@
 <script setup lang="ts">
 import BaixaContaReceberDialog from 'components/financeiro/BaixaContaReceberDialog.vue';
 import FiltroEscopoSelect from 'components/financeiro/FiltroEscopoSelect.vue';
+import FiltroVencimentoTitulos from 'components/financeiro/FiltroVencimentoTitulos.vue';
+import HistoricoBaixasDialog from 'components/financeiro/HistoricoBaixasDialog.vue';
 import PixCobrancaDialog from 'components/financeiro/PixCobrancaDialog.vue';
 import AgroAcoesMenu from 'components/ui/AgroAcoesMenu.vue';
 import AgroBadge from 'components/ui/AgroBadge.vue';
@@ -278,6 +319,7 @@ import {
   ContaReceberStatus,
   ContaReceberStatusOpcoes,
   EscopoFinanceiro,
+  ExportacaoFormato,
   type ContaReceberStatusValor,
   type EscopoFinanceiroValor,
 } from 'constants/enums';
@@ -291,7 +333,8 @@ import type {
 import { formatarData, formatarMoeda } from 'utils/formatters';
 import { computed, onMounted, ref } from 'vue';
 
-const { contas, carregando, salvando, carregar, baixar, cancelar, criar, estornarBaixa } = useContasReceber();
+const { contas, carregando, salvando, exportando, exportar, carregar, baixar, cancelar, criar, estornarBaixa } =
+  useContasReceber();
 const { centroOpcoes, carregar: carregarCentros } = useCentrosCusto();
 const { possuiPermissao } = useAuth();
 const podeLancar = computed(() => possuiPermissao(Permissoes.Financeiro.Editar));
@@ -313,6 +356,10 @@ const podeEditar = computed(() => pode(AreaAcesso.Financeiro, NivelAcesso.Editar
 
 const filtroClienteId = ref<string | null>(null);
 const filtroStatus = ref<ContaReceberStatusValor | null>(null);
+const filtroVencimentoDe = ref<string | undefined>();
+const filtroVencimentoAte = ref<string | undefined>();
+const dialogHistorico = ref(false);
+const tituloHistoricoId = ref<string | null>(null);
 const filtroEscopo = ref<EscopoFinanceiroValor | null>(EscopoFinanceiro.Unidade);
 const dialogBaixa = ref(false);
 const contaSelecionada = ref<ContaReceberDto | null>(null);
@@ -336,6 +383,7 @@ const colunas: QTableColumn<ContaReceberDto>[] = [
   { name: 'parcela', label: 'Parcela', field: 'parcela', align: 'right' },
   { name: 'vencimento', label: 'Vencimento', field: 'vencimento', align: 'left', sortable: true },
   { name: 'valor', label: 'Valor', field: 'valor', align: 'right' },
+  { name: 'saldo', label: 'Saldo', field: 'saldo', align: 'right' },
   { name: 'formaPagamento', label: 'Forma', field: 'formaPagamento', align: 'left' },
   { name: 'status', label: 'Status', field: 'status', align: 'left' },
   { name: 'descricao', label: 'Descrição', field: 'descricao', align: 'left' },
@@ -376,7 +424,14 @@ function paramsFiltro() {
     clienteId: filtroClienteId.value ?? undefined,
     status: filtroStatus.value ?? undefined,
     escopo: filtroEscopo.value ?? undefined,
+    vencimentoDe: filtroVencimentoDe.value,
+    vencimentoAte: filtroVencimentoAte.value,
   };
+}
+
+function abrirHistorico(item: ContaReceberDto): void {
+  tituloHistoricoId.value = item.id;
+  dialogHistorico.value = true;
 }
 
 async function aplicarFiltro(): Promise<void> {

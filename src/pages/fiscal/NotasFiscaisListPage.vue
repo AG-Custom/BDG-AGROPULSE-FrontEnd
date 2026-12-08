@@ -3,7 +3,7 @@
     <app-page-header titulo="Notas fiscais" subtitulo="Consulta de documentos fiscais." />
     <agro-btn class="q-mb-md" color="primary" label="Emitir nota do pedido" descricao="Selecionar pedido e dados fiscais para emissão" @click="dialogEmissao = true" />
     <emitir-nfe-dialog v-model="dialogEmissao" @emitida="aplicarFiltro" />
-    <cancelar-nota-dialog v-model="dialogCancelar" :loading="salvando" @confirm="onCancelar" />
+    <cancelar-nota-dialog v-model="dialogCancelar" :loading="salvando" :com-pedido="!!notaSelecionada?.pedidoVendaId" @confirm="onCancelar" />
 
     <section class="agro-section">
       <agro-card>

@@ -615,6 +615,15 @@ export const routes: RouteRecordRaw[] = [
         },
       },
       {
+        path: 'financeiro/recorrentes',
+        name: 'lancamentos-recorrentes',
+        component: () => import('pages/financeiro/LancamentosRecorrentesPage.vue'),
+        meta: {
+          breadcrumb: 'navegacao.lancamentosRecorrentes',
+          permissao: Permissoes.Financeiro.Visualizar,
+        },
+      },
+      {
         path: 'financeiro/transferencias',
         name: 'transferencias-financeiras',
         component: () => import('pages/financeiro/TransferenciasListPage.vue'),
@@ -2168,6 +2177,16 @@ export const routes: RouteRecordRaw[] = [
         component: () => import('pages/relatorios/RelatorioDrePage.vue'),
         meta: {
           breadcrumb: 'navegacao.relatorioDre',
+          breadcrumbPais: ['navegacao.relatorios'],
+          permissao: Permissoes.Relatorios.Visualizar,
+        },
+      },
+      {
+        path: 'relatorios/dre-centro-custo',
+        name: 'relatorio-dre-centro-custo',
+        component: () => import('pages/relatorios/RelatorioDreCentroCustoPage.vue'),
+        meta: {
+          breadcrumb: 'navegacao.relatorioDreCentroCusto',
           breadcrumbPais: ['navegacao.relatorios'],
           permissao: Permissoes.Relatorios.Visualizar,
         },

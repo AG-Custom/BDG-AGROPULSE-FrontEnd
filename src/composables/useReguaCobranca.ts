@@ -2,6 +2,7 @@ import { useNotificacao } from 'composables/useNotificacao';
 import { useTratarErroFormulario } from 'composables/useTratarErroFormulario';
 import { financeiroGestaoService } from 'services/financeiro-gestao.service';
 import type {
+  AvisoCobrancaDto,
   ReguaCobrancaConfigEtapaDto,
   ReguaCobrancaConfigFormModel,
   ReguaCobrancaPainelDto,
@@ -13,11 +14,22 @@ function normalizarPainel(value: ReguaCobrancaPainelDto | null): ReguaCobrancaPa
   return { etapas: value?.etapas ?? [] };
 }
 
+function resumoProcessamento(avisos: AvisoCobrancaDto[]): string {
+  if (avisos.length === 0) return 'Nenhum aviso novo: os títulos em atraso já foram avisados nesta etapa.';
+  const enviados = avisos.filter((a) => a.emailEnviadoEm).length;
+  const falhas = avisos.filter((a) => a.erroEnvioEmail).length;
+  const partes = [`${avisos.length} aviso(s) gerado(s)`];
+  if (enviados) partes.push(`${enviados} e-mail(s) enviado(s)`);
+  if (falhas) partes.push(`${falhas} e-mail(s) não enviado(s)`);
+  return `${partes.join(', ')}.`;
+}
+
 export function useReguaCobranca() {
   const config = ref<ReguaCobrancaConfigEtapaDto[]>([]);
   const painel = ref<ReguaCobrancaPainelDto | null>(null);
   const carregando = ref(false);
   const salvando = ref(false);
+  const ultimosAvisos = ref<AvisoCobrancaDto[]>([]);
   const { sucesso, erro } = useNotificacao();
   const { mensagem } = useTratarErroFormulario();
 
@@ -26,6 +38,7 @@ export function useReguaCobranca() {
       (etapa.titulos ?? []).map((titulo) => ({
         id: titulo.id,
         clienteId: titulo.clienteId,
+        clienteNome: titulo.clienteNome ?? '—',
         parcela: titulo.parcela,
         valor: titulo.valor,
         saldo: titulo.saldo,
@@ -72,6 +85,7 @@ export function useReguaCobranca() {
           avisarVendedor: e.avisarVendedor,
           bloquearPedidos: e.bloquearPedidos,
           ativo: form.ativo && e.ativo,
+          enviarEmailCliente: e.enviarEmailCliente,
         })),
       });
       sucesso('Régua de cobrança salva.');
@@ -89,7 +103,8 @@ export function useReguaCobranca() {
     try {
       const result = await financeiroGestaoService.processarReguaDia();
       painel.value = normalizarPainel(result.painel);
-      sucesso('Processamento diário concluído.');
+      ultimosAvisos.value = result.avisosGerados;
+      sucesso(resumoProcessamento(result.avisosGerados));
       return true;
     } catch (e) {
       erro(mensagem(e));
@@ -103,6 +118,7 @@ export function useReguaCobranca() {
     config,
     painel,
     itensPainel,
+    ultimosAvisos,
     carregando,
     salvando,
     carregarConfig,

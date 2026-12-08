@@ -57,12 +57,48 @@ export interface ContaReceberDto {
   formaPagamento: FormaPagamentoValor;
   centroCustoId?: string | null;
   descricao?: string | null;
+  /** Total abatido por devolução de venda (já descontado de `valor`; não é recebimento). */
+  valorAbatido?: number;
+  juros?: number;
+  multa?: number;
+  desconto?: number;
+  clienteNome?: string | null;
 }
 
-export interface ListarContasReceberParams extends FiltroEscopoFinanceiro {
+export interface FiltroVencimento {
+  vencimentoDe?: string;
+  vencimentoAte?: string;
+}
+
+export interface ListarContasReceberParams extends FiltroEscopoFinanceiro, FiltroVencimento {
   clienteId?: string;
   pedidoId?: string;
   status?: ContaReceberStatusValor;
+}
+
+export interface BaixaTituloDto {
+  id: string;
+  valor: number;
+  juros: number;
+  multa: number;
+  desconto: number;
+  dataPagamento: string;
+  formaPagamento: FormaPagamentoValor | null;
+  contaBancariaId: string | null;
+  observacao: string | null;
+  estornada: boolean;
+  estornadaEm: string | null;
+  motivoEstorno: string | null;
+  registradaPor: string | null;
+  registradaEm: string;
+}
+
+export interface EncargosAtrasoDto {
+  dataPagamento: string;
+  diasAtraso: number;
+  juros: number;
+  multa: number;
+  saldoComEncargos: number;
 }
 
 export interface FormaBaixaReceberPayload {
@@ -78,6 +114,7 @@ export interface BaixarContaReceberPayload {
   dataPagamento?: string | null;
   juros?: number | null;
   multa?: number | null;
+  desconto?: number | null;
   observacao?: string | null;
 }
 
@@ -97,9 +134,14 @@ export interface ContaPagarDto {
   descricao: string | null;
   formaPagamento?: FormaPagamentoValor | null;
   centroCustoId?: string | null;
+  saldo?: number;
+  desconto?: number;
+  fornecedorNome?: string | null;
+  lancamentoRecorrenteId?: string | null;
+  competencia?: string | null;
 }
 
-export interface ListarContasPagarParams extends FiltroEscopoFinanceiro {
+export interface ListarContasPagarParams extends FiltroEscopoFinanceiro, FiltroVencimento {
   fornecedorId?: string;
   recebimentoId?: string;
   status?: ContaPagarStatusValor;
@@ -145,6 +187,7 @@ export interface BaixarContaPagarPayload {
   dataPagamento?: string | null;
   juros?: number | null;
   multa?: number | null;
+  desconto?: number | null;
   observacao?: string | null;
 }
 
@@ -155,6 +198,7 @@ export interface BaixaContaPagarFormModel {
   dataPagamento: string;
   juros: string;
   multa: string;
+  desconto: string;
   observacao: string;
 }
 
@@ -169,6 +213,7 @@ export interface BaixaContaReceberFormModel {
   dataPagamento: string;
   juros: string;
   multa: string;
+  desconto: string;
   observacao: string;
   formas: FormaBaixaReceberFormModel[];
 }
@@ -214,4 +259,49 @@ export interface TaxaFormaPagamentoFormModel {
   parcelas: string;
   taxaPercentual: string;
   taxaFixa: string;
+}
+
+export interface LancamentoRecorrenteDto {
+  id: string;
+  descricao: string;
+  valor: number;
+  diaVencimento: number;
+  vigenciaInicio: string;
+  vigenciaFim: string | null;
+  fornecedorId: string | null;
+  centroCustoId: string | null;
+  formaPagamento: FormaPagamentoValor | null;
+  custoFixo: boolean;
+  ativo: boolean;
+}
+
+export interface SalvarLancamentoRecorrentePayload {
+  descricao: string;
+  valor: number;
+  diaVencimento: number;
+  vigenciaInicio: string;
+  vigenciaFim: string | null;
+  fornecedorId: string | null;
+  centroCustoId: string | null;
+  formaPagamento: FormaPagamentoValor | null;
+  custoFixo: boolean;
+}
+
+export interface LancamentoRecorrenteFormModel {
+  descricao: string;
+  valor: string;
+  diaVencimento: string;
+  vigenciaInicio: string;
+  vigenciaFim: string;
+  fornecedorId: string;
+  centroCustoId: string;
+  formaPagamento: FormaPagamentoValor | '';
+  custoFixo: boolean;
+}
+
+export interface GerarRecorrentesDto {
+  mes: number;
+  ano: number;
+  geradas: number;
+  contas: ContaPagarDto[];
 }

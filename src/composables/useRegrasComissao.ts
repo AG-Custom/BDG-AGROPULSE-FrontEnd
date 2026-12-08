@@ -14,6 +14,9 @@ function formParaPayload(form: RegraComissaoFormModel) {
   return {
     canal: (form.canal || null) as CanalVendaValor | null,
     percentual: Number(form.percentual.replace(',', '.')),
+    produtoId: form.produtoId || null,
+    categoriaProdutoId: form.categoriaProdutoId || null,
+    vendedorUsuarioId: form.vendedorUsuarioId || null,
   };
 }
 
@@ -21,6 +24,9 @@ export function formVazioRegraComissao(): RegraComissaoFormModel {
   return {
     canal: '',
     percentual: '',
+    produtoId: null,
+    categoriaProdutoId: null,
+    vendedorUsuarioId: null,
   };
 }
 
@@ -28,6 +34,9 @@ export function regraComissaoParaForm(dto: RegraComissaoDto): RegraComissaoFormM
   return {
     canal: dto.canal ?? '',
     percentual: String(dto.percentual),
+    produtoId: dto.produtoId ?? null,
+    categoriaProdutoId: dto.categoriaProdutoId ?? null,
+    vendedorUsuarioId: dto.vendedorUsuarioId ?? null,
   };
 }
 

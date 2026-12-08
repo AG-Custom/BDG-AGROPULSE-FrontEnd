@@ -199,6 +199,10 @@ export const MatrizAlertas: Record<NotificacaoTipoValor, PoliticaAlerta> = {
     area: AreaAcesso.Fiscal,
     perfisPermitidos: PERFIS_GESTAO,
   },
+  [NotificacaoTipo.CertificadoVencendo]: {
+    area: AreaAcesso.Fiscal,
+    perfisPermitidos: PERFIS_GESTAO,
+  },
   [NotificacaoTipo.RecomendacaoPendente]: {
     area: AreaAcesso.Safras,
     perfisPermitidos: [

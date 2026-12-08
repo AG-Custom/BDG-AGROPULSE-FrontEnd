@@ -2,6 +2,7 @@ import { useNotificacao } from 'composables/useNotificacao';
 import { useTratarErroFormulario } from 'composables/useTratarErroFormulario';
 import { messageService } from 'services/message.service';
 import { comprasService } from 'services/compras.service';
+import { fiscalGestaoService } from 'services/fiscal-gestao.service';
 import type {
   AtualizarItensRecebimentoPayload,
   ConfirmarRecebimentoPayload,
@@ -75,6 +76,19 @@ export function useRecebimentosCompra() {
       return false;
     } finally {
       carregando.value = false;
+    }
+  }
+
+  async function carregarXmlNfeRecebida(nfeRecebidaId: string): Promise<string | null> {
+    salvando.value = true;
+    try {
+      const resultado = await fiscalGestaoService.obterXmlNfeRecebida(nfeRecebidaId);
+      return resultado.xml;
+    } catch (e) {
+      erro(mensagem(e));
+      return null;
+    } finally {
+      salvando.value = false;
     }
   }
 
@@ -315,6 +329,7 @@ export function useRecebimentosCompra() {
     carregar,
     obter,
     previewXmlConteudo,
+    carregarXmlNfeRecebida,
     criar,
     atualizarItens,
     registrarDivergencia,

@@ -268,6 +268,7 @@ const router = useRouter();
 const {
   salvando,
   previewXmlConteudo,
+  carregarXmlNfeRecebida,
   criar,
   limparPreview,
   lembrarConversao,
@@ -669,6 +670,14 @@ onMounted(async () => {
   void carregarProdutos({ ativo: true });
   void carregarCentros();
   void carregarPlanoContas();
+  const nfeRecebidaId = route.query.nfeRecebidaId;
+  if (typeof nfeRecebidaId === 'string' && nfeRecebidaId) {
+    const xml = await carregarXmlNfeRecebida(nfeRecebidaId);
+    if (xml) {
+      xmlConteudo.value = xml.trim();
+      await analisarXml();
+    }
+  }
   const pedidoId = route.query.pedidoCompraId;
   if (typeof pedidoId === 'string' && pedidoId) {
     pedidoCompraId.value = pedidoId;

@@ -32,6 +32,7 @@ import type {
   FiltroNfeRecebida,
   NfeRecebidaDto,
   SincronizarNfesRecebidasDto,
+  XmlNfeRecebidaDto,
   MvaNcmUfDto,
   NcmPisCofinsDto,
   NotaFiscalGestaoDto,
@@ -49,7 +50,7 @@ import type {
 } from 'types/dtos/fiscal-gestao.dto';
 
 export interface EmitirNfePayload {
-  homologacao: boolean; enderecoId: string; indicadorInscricaoEstadual: number;
+  enderecoId: string; indicadorInscricaoEstadual: number;
   codigoMunicipioDestinatario: string; inscricaoEstadualDestinatario: string | null;
   consumidorFinal: boolean; presencaComprador: number; naturezaOperacao: string; formaPagamento: string;
 }
@@ -304,6 +305,12 @@ export const fiscalGestaoService = {
   sincronizarNfesRecebidas(): Promise<SincronizarNfesRecebidasDto> {
     return api
       .post<SincronizarNfesRecebidasDto>('/fiscal/nfes-recebidas/sincronizar')
+      .then((r) => r.data);
+  },
+
+  obterXmlNfeRecebida(id: string): Promise<XmlNfeRecebidaDto> {
+    return api
+      .get<XmlNfeRecebidaDto>(`/fiscal/nfes-recebidas/${id}/xml`)
       .then((r) => r.data);
   },
 };

@@ -4,6 +4,10 @@
       <q-card-section>
         <h4 class="titulo">Cancelar nota fiscal</h4>
       </q-card-section>
+      <q-card-section v-if="comPedido" class="aviso">
+        Cancelar esta nota desfaz o faturamento do pedido: o estoque volta, as contas a receber são canceladas
+        e o pedido deixa de contar na comissão. Se algum título já tiver recebimento, estorne a baixa antes.
+      </q-card-section>
       <q-card-section>
         <q-form greedy class="agro-formulario" @submit.prevent="confirmar">
           <q-input
@@ -47,6 +51,7 @@ import { reactive, ref, watch } from 'vue';
 const props = defineProps<{
   modelValue: boolean;
   loading?: boolean;
+  comPedido?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -83,6 +88,14 @@ function confirmar(): void {
 <style scoped>
 .dialog {
   min-width: min(480px, 94vw);
+}
+.aviso {
+  margin: 0 var(--spacing-md);
+  padding: var(--spacing-sm) var(--spacing-md);
+  border-radius: var(--radius-md);
+  background: var(--color-warning-50);
+  color: var(--color-warning-700);
+  font-size: var(--font-size-sm);
 }
 .titulo {
   margin: 0;

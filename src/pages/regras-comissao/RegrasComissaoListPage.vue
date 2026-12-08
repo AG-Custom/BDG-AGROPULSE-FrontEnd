@@ -2,7 +2,7 @@
   <q-page class="agro-page">
     <app-page-header
       titulo="Regras de comissão"
-      subtitulo="Percentual por canal de venda."
+      subtitulo="Vale para itens do pedido sem comissão própria. A regra mais específica vence: produto, categoria, vendedor, geral."
     >
       <agro-btn
         color="primary"
@@ -38,12 +38,12 @@
           />
         </div>
 
-        <agro-table-skeleton v-if="carregando && regras.length === 0" :colunas="4" />
+        <agro-table-skeleton v-if="carregando && regras.length === 0" :colunas="5" />
 
         <empty-state
           v-else-if="!carregando && regras.length === 0"
           titulo="Nenhuma regra cadastrada"
-          descricao="Cadastre regras por canal para aplicar comissão no pedido."
+          descricao="Cadastre regras por produto, categoria, vendedor ou canal para aplicar comissão no pedido."
           icon="percent"
         >
           <agro-btn
@@ -68,6 +68,12 @@
           <template #body-cell-canal="props">
             <q-td :props="props">
               {{ rotuloCanal(props.row.canal) }}
+            </q-td>
+          </template>
+
+          <template #body-cell-aplicaA="props">
+            <q-td :props="props">
+              {{ rotuloAplicacao(props.row) }}
             </q-td>
           </template>
 
@@ -114,6 +120,48 @@
             @submit.prevent="salvar"
           >
             <div class="row q-col-gutter-md">
+              <div class="col-12">
+                <q-select
+                  v-model="formulario.produtoId"
+                  outlined
+                  label="Produto"
+                  hint="Vazio = qualquer produto"
+                  emit-value
+                  map-options
+                  clearable
+                  use-input
+                  input-debounce="0"
+                  :options="produtoOpcoesFiltradas"
+                  :readonly="somenteLeitura"
+                  @filter="filtrarProdutos"
+                />
+              </div>
+              <div class="col-12 col-sm-6">
+                <q-select
+                  v-model="formulario.categoriaProdutoId"
+                  outlined
+                  label="Categoria"
+                  hint="Vazio = qualquer categoria"
+                  emit-value
+                  map-options
+                  clearable
+                  :options="categoriaOpcoes"
+                  :readonly="somenteLeitura"
+                />
+              </div>
+              <div class="col-12 col-sm-6">
+                <q-select
+                  v-model="formulario.vendedorUsuarioId"
+                  outlined
+                  label="Vendedor"
+                  hint="Vazio = qualquer vendedor"
+                  emit-value
+                  map-options
+                  clearable
+                  :options="vendedorOpcoes"
+                  :readonly="somenteLeitura"
+                />
+              </div>
               <div class="col-12">
                 <q-select
                   v-model="formulario.canal"
@@ -181,7 +229,10 @@ import {
   regraComissaoParaForm,
   useRegrasComissao,
 } from 'composables/useRegrasComissao';
-import { CanalVendaOpcoes } from 'constants/enums';
+import { useCategoriasProduto } from 'composables/useCategoriasProduto';
+import { useProdutos } from 'composables/useProdutos';
+import { useUsuarios } from 'composables/useUsuarios';
+import { CanalVendaOpcoes, isPerfilCarteiraVendedor, UsuarioStatus } from 'constants/enums';
 import type { QTableColumn } from 'quasar';
 import type { RegraComissaoDto, RegraComissaoFormModel } from 'types/dtos/regra-comissao.dto';
 import { formatarDecimal } from 'utils/formatters';
@@ -189,6 +240,10 @@ import { obrigatorio, percentualZeroACem } from 'utils/validators';
 import { computed, onMounted, ref, watch } from 'vue';
 
 const { regras, carregando, salvando, carregar, criar, editar, excluir } = useRegrasComissao();
+const { produtos, carregar: carregarProdutos } = useProdutos();
+const { categorias, carregar: carregarCategorias } = useCategoriasProduto();
+const { usuarios, carregar: carregarUsuarios, nomeCompleto } = useUsuarios();
+const filtroProduto = ref('');
 const filtroAtivo = ref<boolean | null>(true);
 const dialogAberto = ref(false);
 const somenteLeitura = ref(false);
@@ -207,7 +262,47 @@ const tituloDialog = computed(() => {
   return editandoId.value ? 'Editar regra de comissão' : 'Nova regra de comissão';
 });
 
+const produtoOpcoes = computed(() =>
+  produtos.value.map((p) => ({ label: `${p.codigo} — ${p.descricao}`, value: p.id })),
+);
+
+const produtoOpcoesFiltradas = computed(() => {
+  const termo = filtroProduto.value.trim().toLowerCase();
+  return termo ? produtoOpcoes.value.filter((o) => o.label.toLowerCase().includes(termo)) : produtoOpcoes.value;
+});
+
+const categoriaOpcoes = computed(() =>
+  categorias.value.map((c) => ({ label: c.nome, value: c.id })),
+);
+
+const vendedorOpcoes = computed(() =>
+  usuarios.value
+    .filter((u) => u.status === UsuarioStatus.Ativo && isPerfilCarteiraVendedor(u.perfil))
+    .map((u) => ({ label: nomeCompleto(u), value: u.id })),
+);
+
+function filtrarProdutos(valor: string, atualizar: (fn: () => void) => void): void {
+  atualizar(() => {
+    filtroProduto.value = valor;
+  });
+}
+
+function rotuloAplicacao(regra: RegraComissaoDto): string {
+  const partes: string[] = [];
+  if (regra.produtoId) {
+    partes.push(produtoOpcoes.value.find((o) => o.value === regra.produtoId)?.label ?? 'Produto');
+  }
+  if (regra.categoriaProdutoId) {
+    partes.push(categoriaOpcoes.value.find((o) => o.value === regra.categoriaProdutoId)?.label ?? 'Categoria');
+  }
+  if (regra.vendedorUsuarioId) {
+    partes.push(vendedorOpcoes.value.find((o) => o.value === regra.vendedorUsuarioId)?.label ?? 'Vendedor');
+  }
+  return partes.length > 0 ? partes.join(' · ') : 'Geral';
+}
+
 const colunas: QTableColumn<RegraComissaoDto>[] = [
+  { name: 'aplicaA', label: 'Aplica a', field: 'id', align: 'left' },
   { name: 'canal', label: 'Canal', field: 'canal', align: 'left' },
   { name: 'percentual', label: 'Comissão %', field: 'percentual', align: 'right' },
   { name: 'ativo', label: 'Status', field: 'ativo', align: 'left' },
@@ -271,6 +366,9 @@ watch(filtroAtivo, () => {
 
 onMounted(() => {
   void recarregar();
+  void carregarProdutos();
+  void carregarCategorias();
+  void carregarUsuarios();
 });
 </script>
 

@@ -12,6 +12,8 @@ import type {
   DesempenhoEquipeItemDto,
   DesempenhoEquipeParams,
   DespesaCentroCustoItemDto,
+  DreCentroCustoDto,
+  DreCentroCustoParams,
   DreDto,
   DreParams,
   GiroEstoqueItemDto,
@@ -104,6 +106,14 @@ export const relatorioService = {
 
   dre(params?: DreParams): Promise<DreDto> {
     return api.get<DreDto>('/relatorios/dre', { params }).then((r) => r.data);
+  },
+
+  dreCentroCusto(params?: DreCentroCustoParams): Promise<DreCentroCustoDto> {
+    return api.get<DreCentroCustoDto>('/relatorios/dre-centro-custo', { params }).then((r) => r.data);
+  },
+
+  exportarDreCentroCusto(formato: ExportacaoFormatoValor, params?: DreCentroCustoParams): Promise<Blob> {
+    return exportarBlob('/relatorios/dre-centro-custo', formato, { ...params });
   },
 
   exportarDre(formato: ExportacaoFormatoValor, params?: DreParams): Promise<Blob> {

@@ -60,6 +60,7 @@
           :notas="notas"
           :manifestando="manifestando"
           :carregando="carregando"
+          @lancar-entrada="lancarEntrada"
         />
       </agro-card>
     </section>
@@ -82,6 +83,7 @@ import { useNfesRecebidas } from 'composables/useNfesRecebidas';
 import { TipoManifestacaoSefaz, type TipoManifestacaoSefazValor } from 'constants/enums';
 import type { FiltroNfeRecebida, NfeRecebidaDto } from 'types/dtos/fiscal-gestao.dto';
 import { computed, onMounted, ref } from 'vue';
+import { useRouter } from 'vue-router';
 
 const {
   notas,
@@ -94,6 +96,7 @@ const {
   manifestarSelecionadas,
 } = useNfesRecebidas();
 
+const router = useRouter();
 const selecionados = ref<NfeRecebidaDto[]>([]);
 const acao = ref<TipoManifestacaoSefazValor | null>(null);
 const dialogNaoRealizada = ref(false);
@@ -121,6 +124,10 @@ const rotuloSelecao = computed(() =>
     ? '1 nota selecionada'
     : `${selecionados.value.length} notas selecionadas`,
 );
+
+function lancarEntrada(nota: NfeRecebidaDto): void {
+  void router.push({ name: 'recebimento-compra-novo', query: { nfeRecebidaId: nota.id } });
+}
 
 function aplicarFiltro(): void {
   selecionados.value = [];

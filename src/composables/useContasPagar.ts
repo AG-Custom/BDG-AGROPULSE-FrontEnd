@@ -1,4 +1,5 @@
 import { useNotificacao } from 'composables/useNotificacao';
+import { ExportacaoFormato, type ExportacaoFormatoValor } from 'constants/enums';
 import { useTratarErroFormulario } from 'composables/useTratarErroFormulario';
 import { messageService } from 'services/message.service';
 import { financeiroService } from 'services/financeiro.service';
@@ -8,12 +9,14 @@ import type {
   ListarContasPagarParams,
   NovoTituloPayload,
 } from 'types/dtos/financeiro.dto';
+import { baixarArquivo } from 'utils/download';
 import { ref } from 'vue';
 
 export function useContasPagar() {
   const contas = ref<ContaPagarDto[]>([]);
   const carregando = ref(false);
   const salvando = ref(false);
+  const exportando = ref(false);
   const { sucesso, erro } = useNotificacao();
   const { mensagem } = useTratarErroFormulario();
 
@@ -140,6 +143,21 @@ export function useContasPagar() {
     }
   }
 
+  async function exportar(formato: ExportacaoFormatoValor, params?: ListarContasPagarParams): Promise<void> {
+    exportando.value = true;
+
+    try {
+      const blob = await financeiroService.exportarContasPagar(formato, params);
+      const extensao = formato === ExportacaoFormato.Excel ? 'xlsx' : 'pdf';
+      baixarArquivo(blob, `contas-pagar.${extensao}`);
+      sucesso('Exportação concluída.');
+    } catch (e) {
+      erro(mensagem(e));
+    } finally {
+      exportando.value = false;
+    }
+  }
+
   function limpar(): void {
     contas.value = [];
   }
@@ -148,6 +166,8 @@ export function useContasPagar() {
     contas,
     carregando,
     salvando,
+    exportando,
+    exportar,
     carregar,
     baixar,
     cancelar,

@@ -66,6 +66,20 @@
         {{ props.row.dataCancelamento ? formatarData(props.row.dataCancelamento) : '—' }}
       </q-td>
     </template>
+    <template #body-cell-acoes="props">
+      <q-td :props="props">
+        <agro-btn
+          flat
+          dense
+          color="primary"
+          icon="move_to_inbox"
+          label="Lançar entrada"
+          :descricao="props.row.podeDarEntrada ? 'Lançar entrada da nota em compras' : 'Disponível com XML completo de nota autorizada'"
+          :disable="!props.row.podeDarEntrada"
+          @click="emit('lancar-entrada', props.row)"
+        />
+      </q-td>
+    </template>
     <template #no-data>
       <empty-state
         titulo="Nenhuma NF-e recebida"
@@ -92,6 +106,10 @@ defineProps<{
   carregando: boolean;
 }>();
 
+const emit = defineEmits<{
+  'lancar-entrada': [nota: NfeRecebidaDto];
+}>();
+
 const selecionados = defineModel<NfeRecebidaDto[]>('selecionados', { required: true });
 
 watch(selecionados, (lista) => {
@@ -109,6 +127,7 @@ const colunas: QTableColumn[] = [
   { name: 'nfeCompleta', label: 'XML', field: 'nfeCompleta', align: 'left' },
   { name: 'cartaCorrecao', label: 'Carta de correção', field: 'cartaCorrecao', align: 'left' },
   { name: 'dataCancelamento', label: 'Cancelamento', field: 'dataCancelamento', align: 'left' },
+  { name: 'acoes', label: '', field: 'id', align: 'right' },
 ];
 
 function rotuloCarta(nota: NfeRecebidaDto): string {
