@@ -49,6 +49,8 @@ export interface ClienteDto extends ClienteResumoDto {
   dataFundacao: string | null;
   prazoRecompra: number | null;
   limiteCredito: number | null;
+  /** Crédito gerado por devolução sem título em aberto (somente leitura). */
+  saldoCredito?: number;
   unidadeIds?: string[];
   enderecos: ClienteEnderecoDto[];
   contatos: ClienteContatoDto[];

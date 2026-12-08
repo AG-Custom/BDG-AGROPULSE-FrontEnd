@@ -7,11 +7,17 @@ export interface RegraComissaoDto {
   canal: CanalVendaValor | null;
   percentual: number;
   ativo: boolean;
+  produtoId?: string | null;
+  categoriaProdutoId?: string | null;
+  vendedorUsuarioId?: string | null;
 }
 
 export interface CriarRegraComissaoPayload {
   canal?: CanalVendaValor | null;
   percentual: number;
+  produtoId?: string | null;
+  categoriaProdutoId?: string | null;
+  vendedorUsuarioId?: string | null;
 }
 
 export type EditarRegraComissaoPayload = CriarRegraComissaoPayload;
@@ -23,4 +29,7 @@ export interface ListarRegrasComissaoParams {
 export interface RegraComissaoFormModel {
   canal: CanalVendaValor | '';
   percentual: string;
+  produtoId: string | null;
+  categoriaProdutoId: string | null;
+  vendedorUsuarioId: string | null;
 }

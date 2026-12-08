@@ -57,6 +57,8 @@ export interface ContaReceberDto {
   formaPagamento: FormaPagamentoValor;
   centroCustoId?: string | null;
   descricao?: string | null;
+  /** Total abatido por devolução de venda (já descontado de `valor`; não é recebimento). */
+  valorAbatido?: number;
 }
 
 export interface ListarContasReceberParams extends FiltroEscopoFinanceiro {
