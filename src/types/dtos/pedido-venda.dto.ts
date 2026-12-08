@@ -14,6 +14,7 @@ export interface PedidoVendaItemDto {
 
 export interface PedidoVendaResumoDto {
   id: string;
+  numero: number;
   empresaId: string;
   unidadeId: string;
   clienteId: string;
@@ -39,6 +40,9 @@ export interface PedidoVendaDto extends PedidoVendaResumoDto {
   recusadoEm: string | null;
   expiradoEm: string | null;
   faturadoEm: string | null;
+  motivoCancelamento: string | null;
+  canceladoPorUsuarioId: string | null;
+  canceladoEm: string | null;
   itens: PedidoVendaItemDto[];
   travas?: TravaAprovacaoDto[];
 }
@@ -65,6 +69,10 @@ export type EditarPedidoVendaPayload = CriarPedidoVendaPayload;
 
 export interface RecusarPedidoVendaPayload {
   motivo?: string | null;
+}
+
+export interface CancelarPedidoVendaPayload {
+  motivo: string;
 }
 
 export interface PedidoVendaItemFormModel {

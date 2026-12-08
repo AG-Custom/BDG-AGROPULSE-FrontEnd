@@ -174,6 +174,14 @@ export const MatrizAlertas: Record<NotificacaoTipoValor, PoliticaAlerta> = {
       PerfilUsuario.Administrativo,
     ],
   },
+  [NotificacaoTipo.PedidoCancelado]: {
+    area: AreaAcesso.Vendas,
+    perfisPermitidos: [
+      ...PERFIS_COMERCIAIS,
+      PerfilUsuario.Operacional,
+      PerfilUsuario.Administrativo,
+    ],
+  },
   [NotificacaoTipo.RevisaoLimiteCredito]: {
     area: AreaAcesso.Financeiro,
     perfisPermitidos: PERFIS_FINANCEIROS,

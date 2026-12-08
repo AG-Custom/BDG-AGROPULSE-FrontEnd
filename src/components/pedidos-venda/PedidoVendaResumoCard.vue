@@ -22,6 +22,9 @@
       <span v-if="pedido.faturadoEm">
         · Faturado em {{ formatarDataHora(pedido.faturadoEm) }}
       </span>
+      <span v-if="pedido.canceladoEm">
+        · Cancelado em {{ formatarDataHora(pedido.canceladoEm) }}
+      </span>
     </div>
 
     <div class="pedido-venda-resumo__grid">
@@ -74,6 +77,15 @@
         Motivo: {{ pedido.motivoRecusa }}
       </template>
     </q-banner>
+
+    <q-banner
+      v-if="pedido.motivoCancelamento"
+      rounded
+      class="pedido-venda-resumo__motivo"
+    >
+      Cancelado<template v-if="rotuloCanceladoPor"> por {{ rotuloCanceladoPor }}</template>
+      — Motivo: {{ pedido.motivoCancelamento }}
+    </q-banner>
   </agro-card>
 </template>
 
@@ -94,6 +106,7 @@ defineProps<{
   rotuloVendedor: string;
   rotuloCondicao: string;
   rotuloRecusadoPor?: string;
+  rotuloCanceladoPor?: string;
 }>();
 </script>
 

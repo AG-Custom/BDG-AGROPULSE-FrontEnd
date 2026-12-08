@@ -2,6 +2,7 @@
   <q-page class="agro-page">
     <app-page-header titulo="GNRE" subtitulo="Guias nacionais de recolhimento de tributos estaduais.">
       <agro-btn
+        v-if="podeGerar"
         color="primary"
         unelevated
         icon="add"
@@ -83,8 +84,11 @@ import AgroCard from 'components/ui/AgroCard.vue';
 import AgroMoneyInput from 'components/ui/AgroMoneyInput.vue';
 import AgroTableSkeleton from 'components/ui/AgroTableSkeleton.vue';
 import EmptyState from 'components/ui/EmptyState.vue';
+import { useAuth } from 'composables/useAuth';
 import { useGnre } from 'composables/useGnre';
 import { useNotasFiscais } from 'composables/useNotasFiscais';
+import { TipoNotaFiscal } from 'constants/enums';
+import { Permissoes } from 'constants/permissoes';
 import type { QTableColumn } from 'quasar';
 import type { GuiaGnreDto } from 'types/dtos/fiscal-gestao.dto';
 import { formatarData, formatarMoeda, parseMascaraMoeda } from 'utils/formatters';
@@ -106,8 +110,13 @@ const form = ref({
   dataVencimento: '',
 });
 
+const { possuiPermissao } = useAuth();
+const podeGerar = computed(() => possuiPermissao(Permissoes.Fiscal.Editar));
+
 const notaOpcoes = computed(() =>
-  notas.value.map((n) => ({
+  notas.value
+    .filter((n) => n.tipo === TipoNotaFiscal.Saida)
+    .map((n) => ({
     label: `${n.numero ?? n.id.slice(0, 8)} · ${n.tipo} · ${formatarMoeda(n.valorTotal)}`,
     value: n.id,
   })),

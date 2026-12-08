@@ -3,7 +3,17 @@
     <app-page-header
       titulo="Contas a pagar"
       subtitulo="Títulos a pagar com baixa, cancelamento e visão por escopo."
-    />
+    >
+      <agro-btn
+        v-if="podeLancar"
+        color="primary"
+        unelevated
+        icon="add"
+        label="Nova conta a pagar"
+        descricao="Lançar uma despesa avulsa"
+        @click="dialogNovo = true"
+      />
+    </app-page-header>
 
     <section class="agro-section">
       <agro-card>
@@ -43,7 +53,7 @@
         <empty-state
           v-else-if="!carregando && contas.length === 0"
           titulo="Nenhuma conta a pagar"
-          descricao="As contas são geradas ao confirmar recebimentos de compra."
+          descricao="As contas são geradas ao confirmar recebimentos de compra ou lançadas em Nova conta a pagar."
           icon="payments"
         />
         <q-table
@@ -90,6 +100,19 @@
                   <q-item-section v-if="salvando" side><q-spinner size="16px" color="primary" /></q-item-section>
                 </q-item>
                 <q-item
+                  v-if="podeLancar && podeEstornarBaixa(props.row.status)"
+                  v-close-popup
+                  clickable
+                  dense
+                  class="agro-acoes-menu__item"
+                  :disable="salvando"
+                  @click="onEstornarBaixa(props.row)"
+                >
+                  <q-item-section avatar><span class="agro-acoes-menu__icon"><q-icon name="undo" size="16px" /></span></q-item-section>
+                  <q-item-section>Estornar baixa</q-item-section>
+                  <q-item-section v-if="salvando" side><q-spinner size="16px" color="primary" /></q-item-section>
+                </q-item>
+                <q-item
                   v-if="podeCancelar(props.row.status)"
                   v-close-popup
                   clickable
@@ -116,6 +139,16 @@
       :loading="salvando"
       @confirmar="onBaixar"
       @atualizar-contas="carregarContasBancarias()"
+    />
+
+    <novo-titulo-dialog
+      v-model="dialogNovo"
+      tipo="pagar"
+      :pessoa-opcoes="fornecedorOpcoes"
+      :centro-opcoes="centroOpcoes"
+      :loading="salvando"
+      @confirmar="onCriar"
+      @atualizar-pessoas="carregarFornecedores()"
     />
 
     <q-dialog v-model="dialogVisualizar">
@@ -189,11 +222,14 @@
 <script setup lang="ts">
 import BaixaContaPagarDialog from 'components/financeiro/BaixaContaPagarDialog.vue';
 import FiltroEscopoSelect from 'components/financeiro/FiltroEscopoSelect.vue';
+import NovoTituloDialog from 'components/financeiro/NovoTituloDialog.vue';
 import AgroAcoesMenu from 'components/ui/AgroAcoesMenu.vue';
 import AgroBadge from 'components/ui/AgroBadge.vue';
 import AgroCard from 'components/ui/AgroCard.vue';
 import AgroTableSkeleton from 'components/ui/AgroTableSkeleton.vue';
 import EmptyState from 'components/ui/EmptyState.vue';
+import { useAuth } from 'composables/useAuth';
+import { useCentrosCusto } from 'composables/useCentrosCusto';
 import { useContasBancarias } from 'composables/useContasBancarias';
 import { useContasPagar } from 'composables/useContasPagar';
 import { useFornecedores } from 'composables/useFornecedores';
@@ -205,11 +241,20 @@ import {
   type EscopoFinanceiroValor,
 } from 'constants/enums';
 import type { QTableColumn } from 'quasar';
-import type { BaixarContaPagarPayload, ContaPagarDto } from 'types/dtos/financeiro.dto';
+import { Permissoes } from 'constants/permissoes';
+import type {
+  BaixarContaPagarPayload,
+  ContaPagarDto,
+  NovoTituloPayload,
+} from 'types/dtos/financeiro.dto';
 import { formatarData, formatarMoeda } from 'utils/formatters';
 import { computed, onMounted, ref } from 'vue';
 
-const { contas, carregando, salvando, carregar, baixar, cancelar } = useContasPagar();
+const { contas, carregando, salvando, carregar, baixar, cancelar, criar, estornarBaixa } = useContasPagar();
+const { centroOpcoes, carregar: carregarCentros } = useCentrosCusto();
+const { possuiPermissao } = useAuth();
+const podeLancar = computed(() => possuiPermissao(Permissoes.Financeiro.Editar));
+const dialogNovo = ref(false);
 const { fornecedores, carregar: carregarFornecedores } = useFornecedores();
 const { contaOpcoes, carregar: carregarContasBancarias } = useContasBancarias();
 
@@ -240,7 +285,8 @@ const colunas: QTableColumn<ContaPagarDto>[] = [
   { name: 'acoes', label: 'Ações', field: 'id', align: 'right' },
 ];
 
-function rotuloFornecedor(id: string): string {
+function rotuloFornecedor(id: string | null): string {
+  if (!id) return 'Sem fornecedor';
   return mapa.value.get(id) ?? id;
 }
 
@@ -257,6 +303,10 @@ function varianteStatus(status: ContaPagarStatusValor): 'success' | 'warning' | 
 
 function podeBaixar(status: ContaPagarStatusValor): boolean {
   return status === ContaPagarStatus.Aberta || status === ContaPagarStatus.ParcialmentePaga;
+}
+
+function podeEstornarBaixa(status: ContaPagarStatusValor): boolean {
+  return status === ContaPagarStatus.Paga || status === ContaPagarStatus.ParcialmentePaga;
 }
 
 function podeCancelar(status: ContaPagarStatusValor): boolean {
@@ -289,6 +339,15 @@ async function onBaixar(payload: BaixarContaPagarPayload): Promise<void> {
   }
 }
 
+async function onCriar(payload: NovoTituloPayload): Promise<void> {
+  const ok = await criar(payload, paramsFiltro());
+  if (ok) dialogNovo.value = false;
+}
+
+async function onEstornarBaixa(item: ContaPagarDto): Promise<void> {
+  await estornarBaixa(item, paramsFiltro());
+}
+
 async function onCancelar(item: ContaPagarDto): Promise<void> {
   await cancelar(item, paramsFiltro());
 }
@@ -296,6 +355,7 @@ async function onCancelar(item: ContaPagarDto): Promise<void> {
 onMounted(() => {
   void carregarFornecedores();
   void carregarContasBancarias();
+  void carregarCentros();
   void carregar(paramsFiltro());
 });
 function abrirDialogVisualizar(item: ContaPagarDto): void {

@@ -2,6 +2,7 @@
   <q-page class="agro-page">
     <app-page-header titulo="Inutilizações" subtitulo="Inutilização de numeração fiscal.">
       <agro-btn
+        v-if="podeInutilizar"
         color="primary"
         unelevated
         icon="add"
@@ -93,15 +94,19 @@
 import AgroCard from 'components/ui/AgroCard.vue';
 import AgroTableSkeleton from 'components/ui/AgroTableSkeleton.vue';
 import EmptyState from 'components/ui/EmptyState.vue';
+import { useAuth } from 'composables/useAuth';
 import { useInutilizacoesFiscais } from 'composables/useInutilizacoesFiscais';
 import { ModeloDocumentoFiscalOpcoes } from 'constants/enums';
+import { Permissoes } from 'constants/permissoes';
 import type { QTableColumn } from 'quasar';
 import type { InutilizacaoFormModel, NumeracaoInutilizadaDto } from 'types/dtos/fiscal-gestao.dto';
 import { formatarData } from 'utils/formatters';
 import { obrigatorio } from 'utils/validators';
-import { onMounted, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 
 const { inutilizacoes, carregando, salvando, carregar, criar } = useInutilizacoesFiscais();
+const { possuiPermissao } = useAuth();
+const podeInutilizar = computed(() => possuiPermissao(Permissoes.Fiscal.Configurar));
 const dialog = ref(false);
 const form = ref<InutilizacaoFormModel>({
   serie: '',

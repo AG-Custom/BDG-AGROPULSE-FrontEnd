@@ -17,6 +17,7 @@ import type {
   ListarMovimentacoesParams,
   ListarSaldosParams,
   LoteDto,
+  EstornarMovimentacaoEstoquePayload,
   MovimentacaoEstoqueDto,
   ProdutoPorCodigoDto,
   RegistrarContagemInventarioPayload,
@@ -66,6 +67,15 @@ export const estoqueService = {
   registrarSaida(payload: SaidaEstoquePayload): Promise<MovimentacaoEstoqueDto> {
     return api
       .post<MovimentacaoEstoqueDto>('/estoque/movimentacoes/saida', payload)
+      .then((r) => r.data);
+  },
+
+  estornarMovimentacao(
+    id: string,
+    payload: EstornarMovimentacaoEstoquePayload,
+  ): Promise<MovimentacaoEstoqueDto> {
+    return api
+      .post<MovimentacaoEstoqueDto>(`/estoque/movimentacoes/${id}/estornar`, payload)
       .then((r) => r.data);
   },
 

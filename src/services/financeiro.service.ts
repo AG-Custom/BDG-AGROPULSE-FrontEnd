@@ -1,6 +1,7 @@
 import { api } from 'services/api';
 import type {
   BaixarContaPagarPayload,
+  EstornarBaixaTituloPayload,
   BaixarContaReceberPayload,
   CondicaoPagamentoDto,
   ConfigFormaPagamentoDto,
@@ -8,6 +9,8 @@ import type {
   ContaReceberDto,
   CriarCondicaoPagamentoPayload,
   CriarConfigFormaPagamentoPayload,
+  CriarContaPagarPayload,
+  CriarContaReceberPayload,
   EditarCondicaoPagamentoPayload,
   EditarConfigFormaPagamentoPayload,
   ListarContasPagarParams,
@@ -68,6 +71,12 @@ export const financeiroService = {
       .then((r) => r.data);
   },
 
+  estornarBaixaContaReceber(id: string, payload: EstornarBaixaTituloPayload): Promise<ContaReceberDto> {
+    return api
+      .post<ContaReceberDto>(`/contas-receber/${id}/estornar-baixa`, payload)
+      .then((r) => r.data);
+  },
+
   cancelarContaReceber(id: string): Promise<ContaReceberDto> {
     return api
       .post<ContaReceberDto>(`/contas-receber/${id}/cancelar`)
@@ -80,9 +89,23 @@ export const financeiroService = {
       .then((r) => r.data);
   },
 
+  criarContaPagar(payload: CriarContaPagarPayload): Promise<ContaPagarDto> {
+    return api.post<ContaPagarDto>('/contas-pagar', payload).then((r) => r.data);
+  },
+
+  criarContaReceber(payload: CriarContaReceberPayload): Promise<ContaReceberDto> {
+    return api.post<ContaReceberDto>('/contas-receber', payload).then((r) => r.data);
+  },
+
   baixarContaPagar(id: string, payload: BaixarContaPagarPayload): Promise<ContaPagarDto> {
     return api
       .post<ContaPagarDto>(`/contas-pagar/${id}/baixar`, payload)
+      .then((r) => r.data);
+  },
+
+  estornarBaixaContaPagar(id: string, payload: EstornarBaixaTituloPayload): Promise<ContaPagarDto> {
+    return api
+      .post<ContaPagarDto>(`/contas-pagar/${id}/estornar-baixa`, payload)
       .then((r) => r.data);
   },
 

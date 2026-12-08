@@ -27,6 +27,15 @@
           :loading="salvando"
           @click="confirmarRecebimento"
         />
+        <agro-btn
+          v-if="podeEstornar"
+          unelevated
+          icon="undo"
+          label="Estornar"
+          descricao="Desfazer este recebimento confirmado"
+          :loading="salvando"
+          @click="estornarRecebimento"
+        />
       </div>
     </app-page-header>
 
@@ -62,6 +71,12 @@
             <div class="col-12 col-lg-3">
               <div class="text-caption">Chave de acesso</div>
               <div class="text-metric chave">{{ recebimento.chaveAcesso || '—' }}</div>
+            </div>
+            <div v-if="recebimento.motivoEstorno" class="col-12">
+              <div class="text-caption">
+                Estornado{{ recebimento.estornadoEm ? ` em ${formatarDataHora(recebimento.estornadoEm)}` : '' }}
+              </div>
+              <div>{{ recebimento.motivoEstorno }}</div>
             </div>
             <div class="col-12 col-md-6 col-lg-4">
               <q-input
@@ -247,6 +262,7 @@ import RecebimentoSecaoExpansivel from 'components/compras/RecebimentoSecaoExpan
 import AgroBadge from 'components/ui/AgroBadge.vue';
 import AgroFormSkeleton from 'components/ui/AgroFormSkeleton.vue';
 import EmptyState from 'components/ui/EmptyState.vue';
+import { useAuth } from 'composables/useAuth';
 import { useCentrosCusto } from 'composables/useCentrosCusto';
 import { usePlanoContas } from 'composables/usePlanoContas';
 import { useFornecedores } from 'composables/useFornecedores';
@@ -254,14 +270,19 @@ import { useNotificacao } from 'composables/useNotificacao';
 import { useProdutoFiscal } from 'composables/useProdutoFiscal';
 import { useProdutos } from 'composables/useProdutos';
 import { useRecebimentosCompra } from 'composables/useRecebimentosCompra';
-import { FormaPagamento, RecebimentoCompraStatusOpcoes } from 'constants/enums';
+import {
+  FormaPagamento,
+  RecebimentoCompraStatus,
+  RecebimentoCompraStatusOpcoes,
+} from 'constants/enums';
+import { Permissoes } from 'constants/permissoes';
 import type { QTableColumn } from 'quasar';
 import type {
   PreviewRecebimentoXmlFaturaDto,
   PreviewRecebimentoXmlTotaisDto,
   RecebimentoCompraDivergenciaDto,
 } from 'types/dtos/compras.dto';
-import { formatarMoedaParaInput, parseMascaraMoeda } from 'utils/formatters';
+import { formatarDataHora, formatarMoedaParaInput, parseMascaraMoeda } from 'utils/formatters';
 import { produtoSemNcmNoCadastro } from 'utils/recebimento-fiscal';
 import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -282,6 +303,7 @@ const {
   atualizarItens,
   registrarDivergencia,
   confirmar,
+  estornar,
   lembrarConversao,
   sincronizarConversoes,
   lembrarFiscal,
@@ -326,6 +348,12 @@ const secoes = reactive({
 
 const id = computed(() => route.params.id as string);
 const podeEditar = computed(() => recebimento.value?.status === 'EmConferencia');
+const { possuiPermissao } = useAuth();
+const podeEstornar = computed(
+  () =>
+    recebimento.value?.status === RecebimentoCompraStatus.Confirmado &&
+    possuiPermissao(Permissoes.Compras.Editar),
+);
 const itensSemNcmCadastro = computed(() => itensForm.value.filter(produtoSemNcmNoCadastro));
 const subtituloProdutos = computed(() => {
   const base = `${itensForm.value.length} item(ns) na conferência`;
@@ -623,6 +651,10 @@ async function salvarDivergencia(): Promise<void> {
       : null,
   });
   if (ok) dialogDivergencia.value = false;
+}
+
+async function estornarRecebimento(): Promise<void> {
+  await estornar(id.value);
 }
 
 async function confirmarRecebimento(): Promise<void> {

@@ -90,7 +90,7 @@
           />
         </div>
 
-        <agro-table-skeleton v-if="carregando && pedidos.length === 0" :colunas="7" />
+        <agro-table-skeleton v-if="carregando && pedidos.length === 0" :colunas="8" />
 
         <empty-state
           v-else-if="!carregando && pedidos.length === 0"
@@ -288,6 +288,7 @@ const descricaoVazia = computed(() =>
 );
 
 const colunas: QTableColumn<PedidoVendaResumoDto>[] = [
+  { name: 'numero', label: 'Nº', field: 'numero', align: 'left', sortable: true, format: (v: number) => (v > 0 ? String(v) : '—') },
   { name: 'createdAt', label: 'Criado em', field: 'createdAt', align: 'left', sortable: true },
   { name: 'clienteId', label: 'Cliente', field: 'clienteId', align: 'left', sortable: true },
   {

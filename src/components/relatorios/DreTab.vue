@@ -21,6 +21,7 @@
         :loading="carregando"
         @click="atualizar"
       />
+      <relatorio-export-buttons :loading="exportando" @exportar="exportar" />
     </div>
 
     <agro-form-skeleton v-if="carregando && !dre" :campos="4" />
@@ -56,17 +57,18 @@
 </template>
 
 <script setup lang="ts">
+import RelatorioExportButtons from 'components/relatorios/RelatorioExportButtons.vue';
 import AgroFormSkeleton from 'components/ui/AgroFormSkeleton.vue';
 import EmptyState from 'components/ui/EmptyState.vue';
 import MetricTile from 'components/ui/MetricTile.vue';
 import { useRelatorios } from 'composables/useRelatorios';
 import { useVerCustos } from 'composables/useVerCustos';
-import { DreVisao, DreVisaoOpcoes, type DreVisaoValor } from 'constants/enums';
+import { DreVisao, DreVisaoOpcoes, type DreVisaoValor, type ExportacaoFormatoValor } from 'constants/enums';
 import type { QTableColumn } from 'quasar';
 import { formatarDecimal, formatarMoeda } from 'utils/formatters';
 import { computed, onMounted, ref } from 'vue';
 
-const { dre, carregando, carregarDre } = useRelatorios();
+const { dre, carregando, exportando, carregarDre, exportarDre } = useRelatorios();
 const { verCustos } = useVerCustos();
 
 const agora = new Date();
@@ -153,12 +155,20 @@ const colunas: QTableColumn[] = [
   { name: 'valor', label: 'Valor', field: 'valor', align: 'right' },
 ];
 
-async function atualizar(): Promise<void> {
-  await carregarDre({
+function params() {
+  return {
     mes: mes.value || undefined,
     ano: ano.value || undefined,
     visao: visao.value,
-  });
+  };
+}
+
+async function atualizar(): Promise<void> {
+  await carregarDre(params());
+}
+
+async function exportar(formato: ExportacaoFormatoValor): Promise<void> {
+  await exportarDre(formato, params());
 }
 
 onMounted(() => {

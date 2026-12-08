@@ -3,6 +3,15 @@
     <app-page-header :titulo="tituloPagina" :subtitulo="subtituloPagina">
       <div class="pedido-venda-detalhe__acoes-header">
         <agro-btn
+          v-if="pedido"
+          flat
+          icon="picture_as_pdf"
+          label="Baixar PDF"
+          descricao="Baixar o pedido em PDF para enviar ao cliente"
+          :loading="baixandoPdf"
+          @click="baixarPdf(pedidoId)"
+        />
+        <agro-btn
           v-if="ehOrcamento"
           flat
           icon="edit"
@@ -54,6 +63,16 @@
           :loading="salvando"
           @click="faturarPedido"
         />
+        <agro-btn
+          v-if="podeCancelar"
+          flat
+          color="negative"
+          icon="block"
+          label="Cancelar pedido"
+          descricao="Cancelar pedido e devolver a reserva de estoque"
+          :loading="salvando"
+          @click="cancelarPedido"
+        />
       </div>
     </app-page-header>
 
@@ -76,6 +95,7 @@
           :rotulo-vendedor="rotuloVendedor(pedido.vendedorUsuarioId)"
           :rotulo-condicao="rotuloCondicao(pedido.condicaoPagamentoId)"
           :rotulo-recusado-por="rotuloRecusadoPor(pedido.recusadoPorUsuarioId)"
+          :rotulo-cancelado-por="rotuloRecusadoPor(pedido.canceladoPorUsuarioId)"
         />
 
         <pedido-venda-travas-card
@@ -130,7 +150,10 @@ import { useProdutos } from 'composables/useProdutos';
 import { useUsuarios } from 'composables/useUsuarios';
 import { PedidoVendaStatus } from 'constants/enums';
 import { Permissoes } from 'constants/permissoes';
-import { rotuloPedidoVendaStatus } from 'utils/pedido-venda.helpers';
+import {
+  pedidoVendaPodeSerCancelado,
+  rotuloPedidoVendaStatus,
+} from 'utils/pedido-venda.helpers';
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
@@ -152,11 +175,14 @@ const {
   carregando,
   carregandoTravas,
   salvando,
+  baixandoPdf,
+  baixarPdf,
   obter,
   enviarAprovacao,
   aprovar,
   solicitarRecusa,
   expirar,
+  cancelar,
   faturar,
 } = usePedidoVenda();
 
@@ -191,7 +217,25 @@ const ehFaturado = computed(
   () => pedido.value?.status === PedidoVendaStatus.Faturado,
 );
 
-const tituloPagina = computed(() => 'Pedido de venda');
+const podeEditarPedidos = computed(() =>
+  possuiPermissao(Permissoes.PedidosVenda.Editar),
+);
+
+const podeCancelar = computed(() => {
+  if (!pedido.value || !podeEditarPedidos.value) {
+    return false;
+  }
+
+  if (!pedidoVendaPodeSerCancelado(pedido.value.status)) {
+    return false;
+  }
+
+  return !ehAprovado.value || podeDecidirAprovacao.value;
+});
+
+const tituloPagina = computed(() =>
+  pedido.value?.numero ? `Pedido de venda nº ${pedido.value.numero}` : 'Pedido de venda',
+);
 const subtituloPagina = computed(() => {
   if (!pedido.value) {
     return 'Carregando detalhes do pedido...';
@@ -266,6 +310,10 @@ async function confirmarRecusa(motivo: string): Promise<void> {
 
 async function expirarPedido(): Promise<void> {
   await expirar(pedidoId.value);
+}
+
+async function cancelarPedido(): Promise<void> {
+  await cancelar(pedidoId.value);
 }
 
 async function faturarPedido(): Promise<void> {

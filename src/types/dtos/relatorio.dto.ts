@@ -25,6 +25,7 @@ export interface ComissaoRepasseItemDto {
   quantidadeVendida: number;
   valorVendido: number;
   valorComissao: number;
+  vendedorNome?: string | null;
 }
 
 export interface CurvaAbcLucratividadeParams {
@@ -163,6 +164,7 @@ export interface InadimplenciaPorVendedorDto {
   vendedorUsuarioId: string;
   total: number;
   quantidade: number;
+  vendedorNome?: string | null;
 }
 
 export interface InadimplenciaDto {
@@ -246,6 +248,7 @@ export interface DesempenhoEquipeItemDto {
   valorComissao: number;
   valorMeta: number | null;
   atingimentoMetaPercentual: number | null;
+  vendedorNome?: string | null;
 }
 
 export interface DesempenhoEquipeParams {

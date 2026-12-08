@@ -1,6 +1,7 @@
 import { useNotificacao } from 'composables/useNotificacao';
 import { useTratarErroFormulario } from 'composables/useTratarErroFormulario';
 import { estoqueService } from 'services/estoque.service';
+import { messageService } from 'services/message.service';
 import type {
   AjusteEstoqueFormModel,
   EntradaEstoqueFormModel,
@@ -88,7 +89,39 @@ export function useEstoqueMovimentacoes() {
     }
   }
 
+  async function estornar(item: MovimentacaoEstoqueDto): Promise<boolean> {
+    const motivo = await messageService.confirmarComJustificativa({
+      titulo: 'Estornar movimentação',
+      mensagem:
+        'Será lançado o movimento inverso no mesmo lote, desfazendo esta movimentação. Informe o motivo.',
+      textoConfirmar: 'Estornar',
+      textoCancelar: 'Voltar',
+      minimoCaracteres: 5,
+      maximoCaracteres: 500,
+      placeholder: 'Ex.: quantidade digitada errada',
+    });
+
+    if (!motivo) {
+      return false;
+    }
+
+    salvando.value = true;
+
+    try {
+      await estoqueService.estornarMovimentacao(item.id, { motivo });
+      await recarregar();
+      sucesso('Movimentação estornada.');
+      return true;
+    } catch (e) {
+      erro(mensagem(e));
+      return false;
+    } finally {
+      salvando.value = false;
+    }
+  }
+
   return {
+    estornar,
     movimentacoes,
     carregando,
     salvando,

@@ -37,10 +37,22 @@ export function variantePedidoVendaStatus(
       return 'success';
     case PedidoVendaStatus.Recusado:
     case PedidoVendaStatus.Expirado:
+    case PedidoVendaStatus.Cancelado:
       return 'error';
     default:
       return 'default';
   }
+}
+
+const STATUS_CANCELAVEIS: readonly PedidoVendaStatusValor[] = [
+  PedidoVendaStatus.Orcamento,
+  PedidoVendaStatus.Aguardando,
+  PedidoVendaStatus.PendenteEstoque,
+  PedidoVendaStatus.Aprovado,
+];
+
+export function pedidoVendaPodeSerCancelado(status: PedidoVendaStatusValor): boolean {
+  return STATUS_CANCELAVEIS.includes(status);
 }
 
 export function rotuloFormaPagamento(forma: FormaPagamentoValor): string {

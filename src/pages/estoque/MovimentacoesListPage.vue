@@ -131,6 +131,30 @@
               <span class="text-metric">{{ formatarDecimal(props.row.saldoProdutoApos) }}</span>
             </q-td>
           </template>
+
+          <template #body-cell-acoes="props">
+            <q-td :props="props">
+              <agro-badge v-if="props.row.estornadaPorMovimentacaoId" label="Estornada" variant="error" />
+              <agro-acoes-menu
+                v-else-if="podeEstornar && props.row.podeSerEstornada"
+                :mostrar-visualizar="false"
+                :mostrar-editar="false"
+                :mostrar-status="false"
+              >
+                <q-item
+                  v-close-popup
+                  clickable
+                  dense
+                  class="agro-acoes-menu__item"
+                  :disable="salvando"
+                  @click="estornar(props.row)"
+                >
+                  <q-item-section avatar><span class="agro-acoes-menu__icon"><q-icon name="undo" size="16px" /></span></q-item-section>
+                  <q-item-section>Estornar</q-item-section>
+                </q-item>
+              </agro-acoes-menu>
+            </q-td>
+          </template>
         </q-table>
       </agro-card>
     </section>
@@ -187,10 +211,12 @@
 import AjusteEstoqueFormulario from 'components/estoque/AjusteEstoqueFormulario.vue';
 import EntradaEstoqueFormulario from 'components/estoque/EntradaEstoqueFormulario.vue';
 import SaidaEstoqueFormulario from 'components/estoque/SaidaEstoqueFormulario.vue';
+import AgroAcoesMenu from 'components/ui/AgroAcoesMenu.vue';
 import AgroBadge from 'components/ui/AgroBadge.vue';
 import AgroCard from 'components/ui/AgroCard.vue';
 import AgroTableSkeleton from 'components/ui/AgroTableSkeleton.vue';
 import EmptyState from 'components/ui/EmptyState.vue';
+import { useAuth } from 'composables/useAuth';
 import { useEstoqueMovimentacoes } from 'composables/useEstoqueMovimentacoes';
 import { useProdutoOpcoesEstoque } from 'composables/useProdutoOpcoesEstoque';
 import {
@@ -202,6 +228,7 @@ import {
   type OrigemMovimentacaoEstoqueValor,
   type TipoMovimentacaoEstoqueValor,
 } from 'constants/enums';
+import { Permissoes } from 'constants/permissoes';
 import type { QTableColumn } from 'quasar';
 import type { MovimentacaoEstoqueDto } from 'types/dtos/estoque.dto';
 import { formatarDataHora, formatarDecimal } from 'utils/formatters';
@@ -222,7 +249,11 @@ const {
   registrarEntrada,
   registrarSaida,
   registrarAjuste,
+  estornar,
 } = useEstoqueMovimentacoes();
+
+const { possuiPermissao } = useAuth();
+const podeEstornar = computed(() => possuiPermissao(Permissoes.Estoque.Editar));
 
 const {
   produtoOpcoes,
@@ -262,6 +293,7 @@ const colunas: QTableColumn<MovimentacaoEstoqueDto>[] = [
     field: 'justificativa',
     align: 'left',
   },
+  { name: 'acoes', label: 'Ações', field: 'id', align: 'right' },
 ];
 
 const tituloDialog = computed(() => {

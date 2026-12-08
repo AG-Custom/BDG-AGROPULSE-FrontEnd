@@ -16,7 +16,11 @@ export type PedidoCompraStatusValor =
   | 'Recebido'
   | 'Cancelado';
 export type UrgenciaCompraValor = 'Baixa' | 'Normal' | 'Alta' | 'Urgente';
-export type RecebimentoCompraStatusValor = 'EmConferencia' | 'Confirmado' | 'Cancelado';
+export type RecebimentoCompraStatusValor =
+  | 'EmConferencia'
+  | 'Confirmado'
+  | 'Cancelado'
+  | 'Estornado';
 export type OrigemRecebimentoCompraValor = 'Xml' | 'Manual';
 
 export interface SolicitacaoCompraItemDto {
@@ -339,6 +343,13 @@ export interface RecebimentoCompraDto {
   dadosNfe?: PreviewRecebimentoXmlDto | null;
   localizacaoEstoque?: string | null;
   gerarLancamentosEfdContribuicoes?: boolean;
+  motivoEstorno?: string | null;
+  estornadoPorUsuarioId?: string | null;
+  estornadoEm?: string | null;
+}
+
+export interface EstornarRecebimentoCompraPayload {
+  motivo: string;
 }
 
 export interface HistoricoCompraDto {

@@ -9,6 +9,7 @@
         :loading="carregando"
         @click="atualizar"
       />
+      <relatorio-export-buttons :loading="exportando" @exportar="exportarInadimplencia" />
     </div>
 
     <agro-form-skeleton v-if="carregando && !inadimplencia" :campos="3" />
@@ -133,6 +134,7 @@
 </template>
 
 <script setup lang="ts">
+import RelatorioExportButtons from 'components/relatorios/RelatorioExportButtons.vue';
 import AgroFormSkeleton from 'components/ui/AgroFormSkeleton.vue';
 import AgroTableSkeleton from 'components/ui/AgroTableSkeleton.vue';
 import EmptyState from 'components/ui/EmptyState.vue';
@@ -146,7 +148,7 @@ import type {
 import { formatarDecimal, formatarMoeda } from 'utils/formatters';
 import { computed, onMounted } from 'vue';
 
-const { inadimplencia, carregando, carregarInadimplencia } = useRelatorios();
+const { inadimplencia, carregando, exportando, carregarInadimplencia, exportarInadimplencia } = useRelatorios();
 
 const aging = computed(() => {
   const d = inadimplencia.value;
@@ -170,7 +172,7 @@ const colunasAging: QTableColumn[] = [
 ];
 
 const colunasVendedor: QTableColumn<InadimplenciaPorVendedorDto>[] = [
-  { name: 'vendedorUsuarioId', label: 'Vendedor', field: 'vendedorUsuarioId', align: 'left' },
+  { name: 'vendedorUsuarioId', label: 'Vendedor', field: (row) => row.vendedorNome ?? '—', align: 'left' },
   { name: 'quantidade', label: 'Qtd.', field: 'quantidade', align: 'right' },
   { name: 'total', label: 'Total', field: 'total', align: 'right' },
 ];

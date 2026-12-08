@@ -20,6 +20,12 @@ export const orcamentoService = {
     return api.get<OrcamentoDto>(`/orcamentos/${id}`).then((r) => r.data);
   },
 
+  baixarPdf(id: string): Promise<Blob> {
+    return api
+      .get<Blob>(`/orcamentos/${id}/pdf`, { responseType: 'blob' })
+      .then((r) => r.data);
+  },
+
   criar(payload: CriarOrcamentoPayload): Promise<OrcamentoDto> {
     return api.post<OrcamentoDto>('/orcamentos', payload).then((r) => r.data);
   },

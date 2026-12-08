@@ -10,6 +10,7 @@ export interface OrcamentoItemDto {
 
 export interface OrcamentoResumoDto {
   id: string;
+  numero: number;
   clienteId: string;
   vendedorUsuarioId: string;
   valorTotal: number;

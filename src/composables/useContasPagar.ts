@@ -6,6 +6,7 @@ import type {
   BaixarContaPagarPayload,
   ContaPagarDto,
   ListarContasPagarParams,
+  NovoTituloPayload,
 } from 'types/dtos/financeiro.dto';
 import { ref } from 'vue';
 
@@ -49,6 +50,39 @@ export function useContasPagar() {
     }
   }
 
+  async function estornarBaixa(
+    item: ContaPagarDto,
+    paramsRecarregar?: ListarContasPagarParams,
+  ): Promise<boolean> {
+    const motivo = await messageService.confirmarComJustificativa({
+      titulo: 'Estornar baixa',
+      mensagem: 'O título volta para "Aberta" e todas as baixas registradas nele são desfeitas. Informe o motivo.',
+      textoConfirmar: 'Estornar baixa',
+      textoCancelar: 'Voltar',
+      minimoCaracteres: 5,
+      maximoCaracteres: 500,
+      placeholder: 'Ex.: pagamento lançado no título errado',
+    });
+
+    if (!motivo) {
+      return false;
+    }
+
+    salvando.value = true;
+
+    try {
+      await financeiroService.estornarBaixaContaPagar(item.id, { motivo });
+      sucesso('Baixa estornada. O título voltou para aberto.');
+      await carregar(paramsRecarregar);
+      return true;
+    } catch (e) {
+      erro(mensagem(e));
+      return false;
+    } finally {
+      salvando.value = false;
+    }
+  }
+
   async function cancelar(
     item: ContaPagarDto,
     paramsRecarregar?: ListarContasPagarParams,
@@ -79,6 +113,33 @@ export function useContasPagar() {
     }
   }
 
+  async function criar(
+    dados: NovoTituloPayload,
+    paramsRecarregar?: ListarContasPagarParams,
+  ): Promise<boolean> {
+    salvando.value = true;
+
+    try {
+      await financeiroService.criarContaPagar({
+        fornecedorId: dados.pessoaId,
+        parcela: 1,
+        valor: dados.valor,
+        vencimento: dados.vencimento,
+        descricao: dados.descricao,
+        centroCustoId: dados.centroCustoId,
+        formaPagamento: dados.formaPagamento,
+      });
+      sucesso('Conta a pagar lançada.');
+      await carregar(paramsRecarregar);
+      return true;
+    } catch (e) {
+      erro(mensagem(e));
+      return false;
+    } finally {
+      salvando.value = false;
+    }
+  }
+
   function limpar(): void {
     contas.value = [];
   }
@@ -90,6 +151,8 @@ export function useContasPagar() {
     carregar,
     baixar,
     cancelar,
+    criar,
+    estornarBaixa,
     limpar,
   };
 }

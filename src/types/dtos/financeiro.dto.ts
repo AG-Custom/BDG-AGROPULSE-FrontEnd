@@ -56,6 +56,7 @@ export interface ContaReceberDto {
   status: ContaReceberStatusValor;
   formaPagamento: FormaPagamentoValor;
   centroCustoId?: string | null;
+  descricao?: string | null;
 }
 
 export interface ListarContasReceberParams extends FiltroEscopoFinanceiro {
@@ -85,7 +86,7 @@ export interface ContaPagarDto {
   empresaId: string;
   unidadeId: string;
   cnpjId?: string | null;
-  fornecedorId: string;
+  fornecedorId: string | null;
   recebimentoCompraId: string | null;
   notaFiscalId: string | null;
   parcela: number;
@@ -102,6 +103,39 @@ export interface ListarContasPagarParams extends FiltroEscopoFinanceiro {
   fornecedorId?: string;
   recebimentoId?: string;
   status?: ContaPagarStatusValor;
+}
+
+export interface NovoTituloPayload {
+  pessoaId: string | null;
+  descricao: string | null;
+  valor: number;
+  vencimento: string;
+  formaPagamento: FormaPagamentoValor | null;
+  centroCustoId: string | null;
+}
+
+export interface CriarContaPagarPayload {
+  fornecedorId: string | null;
+  parcela: number;
+  valor: number;
+  vencimento: string;
+  descricao: string | null;
+  centroCustoId: string | null;
+  formaPagamento: FormaPagamentoValor | null;
+}
+
+export interface CriarContaReceberPayload {
+  clienteId: string;
+  parcela: number;
+  valor: number;
+  vencimento: string;
+  formaPagamento: FormaPagamentoValor;
+  descricao: string | null;
+  centroCustoId: string | null;
+}
+
+export interface EstornarBaixaTituloPayload {
+  motivo: string;
 }
 
 export interface BaixarContaPagarPayload {

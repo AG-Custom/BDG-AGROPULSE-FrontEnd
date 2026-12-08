@@ -762,6 +762,26 @@ export const routes: RouteRecordRaw[] = [
         },
       },
       {
+        path: 'pdv/caixas',
+        name: 'pdv-caixas',
+        component: () => import('pages/pdv/CaixasListPage.vue'),
+        meta: {
+          breadcrumb: 'navegacao.pdvCaixas',
+          breadcrumbPais: ['navegacao.pdv'],
+          permissao: Permissoes.Pdv.Visualizar,
+        },
+      },
+      {
+        path: 'pdv/caixas/:id',
+        name: 'pdv-caixa-detalhe',
+        component: () => import('pages/pdv/CaixaDetalhePage.vue'),
+        meta: {
+          breadcrumb: 'navegacao.pdvCaixaDetalhe',
+          breadcrumbPais: ['navegacao.pdvCaixas'],
+          permissao: Permissoes.Pdv.Visualizar,
+        },
+      },
+      {
         path: 'pdv/vendas',
         name: 'pdv-vendas',
         component: () => import('pages/pdv/PdvVendasListPage.vue'),
@@ -1040,6 +1060,36 @@ export const routes: RouteRecordRaw[] = [
         component: () => import('pages/fiscal/NfeRecebidasListPage.vue'),
         meta: {
           breadcrumb: 'navegacao.nfesRecebidas',
+          breadcrumbPais: ['navegacao.fiscal'],
+          permissao: Permissoes.Fiscal.Visualizar,
+        },
+      },
+      {
+        path: 'fiscal/inutilizacoes',
+        name: 'fiscal-inutilizacoes',
+        component: () => import('pages/fiscal/InutilizacoesListPage.vue'),
+        meta: {
+          breadcrumb: 'navegacao.inutilizacoes',
+          breadcrumbPais: ['navegacao.fiscal'],
+          permissao: Permissoes.Fiscal.Visualizar,
+        },
+      },
+      {
+        path: 'fiscal/gnre',
+        name: 'fiscal-gnre',
+        component: () => import('pages/fiscal/GnreListPage.vue'),
+        meta: {
+          breadcrumb: 'navegacao.gnre',
+          breadcrumbPais: ['navegacao.fiscal'],
+          permissao: Permissoes.Fiscal.Visualizar,
+        },
+      },
+      {
+        path: 'fiscal/contingencia',
+        name: 'fiscal-contingencia',
+        component: () => import('pages/fiscal/ContingenciaFiscalPage.vue'),
+        meta: {
+          breadcrumb: 'navegacao.contingencia',
           breadcrumbPais: ['navegacao.fiscal'],
           permissao: Permissoes.Fiscal.Visualizar,
         },
