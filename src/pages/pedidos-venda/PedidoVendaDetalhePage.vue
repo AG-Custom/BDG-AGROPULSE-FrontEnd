@@ -90,7 +90,7 @@
         />
 
         <pedido-venda-parcelas-section
-          v-if="ehFaturado"
+          v-if="ehFaturado && podeVerFinanceiro"
           :contas="contas"
           :carregando="carregandoContas"
         />
@@ -137,6 +137,10 @@ import { useRoute, useRouter } from 'vue-router';
 const route = useRoute();
 const router = useRouter();
 const { possuiPermissao } = useAuth();
+
+const podeVerFinanceiro = computed(() =>
+  possuiPermissao(Permissoes.Financeiro.Visualizar),
+);
 
 const podeDecidirAprovacao = computed(() =>
   possuiPermissao(Permissoes.Aprovacoes.Aprovar),
@@ -267,13 +271,13 @@ async function expirarPedido(): Promise<void> {
 async function faturarPedido(): Promise<void> {
   const ok = await faturar(pedidoId.value);
 
-  if (ok) {
+  if (ok && podeVerFinanceiro.value) {
     await carregarContas({ pedidoId: pedidoId.value });
   }
 }
 
 watch(ehFaturado, (faturado) => {
-  if (faturado) {
+  if (faturado && podeVerFinanceiro.value) {
     void carregarContas({ pedidoId: pedidoId.value });
   } else {
     limparContas();

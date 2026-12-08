@@ -26,7 +26,14 @@
     </app-page-header>
 
     <section class="agro-section">
-      <agro-form-skeleton v-if="carregando && !kpis" :campos="6" />
+      <empty-state
+        v-if="!podeVerIndicadores"
+        titulo="Painel indisponível para o seu perfil"
+        descricao="Os indicadores gerenciais exigem acesso a Relatórios. Use o menu para acessar os seus módulos."
+        icon="dashboard"
+      />
+
+      <agro-form-skeleton v-else-if="carregando && !kpis" :campos="6" />
 
       <template v-else-if="kpis">
         <div class="row q-col-gutter-md q-mb-md">
@@ -195,6 +202,10 @@ const {
 const { verCustos } = useVerCustos();
 const dias = ref('30');
 
+const podeVerIndicadores = computed(() =>
+  possuiPermissao(Permissoes.Relatorios.Visualizar),
+);
+
 const podeVerAprovacoes = computed(() =>
   possuiPermissao(Permissoes.Aprovacoes.Visualizar),
 );
@@ -286,6 +297,10 @@ const colunasRanking: QTableColumn[] = [
 ];
 
 async function atualizar(): Promise<void> {
+  if (!podeVerIndicadores.value) {
+    return;
+  }
+
   await carregar({ dias: Number(dias.value) || 30 });
   if (podeVerAprovacoes.value) {
     void carregarAprovacoes();

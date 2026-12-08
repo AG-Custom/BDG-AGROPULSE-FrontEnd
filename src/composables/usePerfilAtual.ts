@@ -15,11 +15,19 @@ export function usePerfilAtual() {
     () => ehVendedor.value || ehConsultor.value,
   );
 
+  const podeDefinirLimiteCredito = computed(
+    () =>
+      perfil.value === PerfilUsuario.Gerente ||
+      perfil.value === PerfilUsuario.Diretor ||
+      perfil.value === PerfilUsuario.Administrador,
+  );
+
   return {
     usuario,
     perfil,
     ehVendedor,
     ehConsultor,
     carteiraRestrita,
+    podeDefinirLimiteCredito,
   };
 }

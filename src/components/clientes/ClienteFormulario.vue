@@ -136,7 +136,8 @@
         <AgroMoneyInput
           v-model="formulario.limiteCredito"
           label="Limite de crédito"
-          :readonly="somenteLeitura"
+          :readonly="somenteLeitura || !podeDefinirLimiteCredito"
+          :hint="podeDefinirLimiteCredito ? undefined : 'Somente Gerente ou Diretor altera o limite'"
         />
       </div>
       <div class="col-12 col-md-6">
@@ -185,7 +186,7 @@ const props = defineProps<{
 const formulario = defineModel<ClienteFormModel>('formulario', { required: true });
 
 const formRef = ref<QForm | null>(null);
-const { carteiraRestrita, usuario } = usePerfilAtual();
+const { carteiraRestrita, podeDefinirLimiteCredito, usuario } = usePerfilAtual();
 const {
   usuarios,
   carregando: carregandoUsuarios,
