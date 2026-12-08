@@ -54,6 +54,18 @@
               <span class="text-metric valor">{{ formatarMoeda(saldoTotal) }}</span>
             </div>
           </div>
+          <div class="col-12 col-md-6">
+            <div class="resumo-item">
+              <span class="label">Vencidos a receber (entram hoje)</span>
+              <span class="text-metric valor">{{ formatarMoeda(fluxo.vencidosAReceber ?? 0) }}</span>
+            </div>
+          </div>
+          <div class="col-12 col-md-6">
+            <div class="resumo-item">
+              <span class="label">Vencidos a pagar (entram hoje)</span>
+              <span class="text-metric valor">{{ formatarMoeda(fluxo.vencidosAPagar ?? 0) }}</span>
+            </div>
+          </div>
         </div>
 
         <agro-table-skeleton v-if="carregando && !fluxo" :colunas="4" />
@@ -74,7 +86,13 @@
           :rows-per-page-options="[15, 30, 60]"
         >
           <template #body-cell-data="props">
-            <q-td :props="props">{{ formatarData(props.row.data) }}</q-td>
+            <q-td :props="props">{{ rotuloPeriodo(props.row) }}</q-td>
+          </template>
+          <template #body-cell-entradasRealizadas="props">
+            <q-td :props="props" class="text-metric">{{ formatarMoeda(props.row.entradasRealizadas ?? 0) }}</q-td>
+          </template>
+          <template #body-cell-saidasRealizadas="props">
+            <q-td :props="props" class="text-metric">{{ formatarMoeda(props.row.saidasRealizadas ?? 0) }}</q-td>
           </template>
           <template #body-cell-entradasPrevistas="props">
             <q-td :props="props" class="text-metric">
@@ -126,10 +144,19 @@ const saldoTotal = computed(() =>
 
 const colunas: QTableColumn<FluxoCaixaItemDto>[] = [
   { name: 'data', label: 'Data', field: 'data', align: 'left' },
-  { name: 'entradasPrevistas', label: 'Entradas', field: 'entradasPrevistas', align: 'right' },
-  { name: 'saidasPrevistas', label: 'Saídas', field: 'saidasPrevistas', align: 'right' },
+  { name: 'entradasPrevistas', label: 'Entradas previstas', field: 'entradasPrevistas', align: 'right' },
+  { name: 'entradasRealizadas', label: 'Entradas realizadas', field: 'entradasRealizadas', align: 'right' },
+  { name: 'saidasPrevistas', label: 'Saídas previstas', field: 'saidasPrevistas', align: 'right' },
+  { name: 'saidasRealizadas', label: 'Saídas realizadas', field: 'saidasRealizadas', align: 'right' },
   { name: 'saldoProjetado', label: 'Saldo projetado', field: 'saldoProjetado', align: 'right' },
 ];
+
+function rotuloPeriodo(item: FluxoCaixaItemDto): string {
+  if (item.dataFim && item.dataFim !== item.data) {
+    return `${formatarData(item.data)} a ${formatarData(item.dataFim)}`;
+  }
+  return formatarData(item.data);
+}
 
 async function carregarFluxo(): Promise<void> {
   await carregar({

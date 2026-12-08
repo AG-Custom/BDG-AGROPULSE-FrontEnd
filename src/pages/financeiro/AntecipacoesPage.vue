@@ -53,6 +53,9 @@
               <q-input v-model="desagio" outlined dense label="Deságio %" />
             </div>
             <div class="col-12 col-md-3">
+              <q-input v-model="cedente" outlined dense label="Cessionário (banco ou factoring)" />
+            </div>
+            <div class="col-12 col-md-3">
               <agro-btn
                 color="primary"
                 unelevated
@@ -117,22 +120,37 @@
                 label="Ceder"
                 descricao="Ceder antecipação"
                 :loading="salvando"
-                @click="ceder(props.row.id)"
+                @click="abrirCessao(props.row)"
               />
             </q-td>
           </template>
         </q-table>
       </agro-card>
     </section>
+
+    <conta-bancaria-destino-dialog
+      v-model="dialogCeder"
+      titulo="Ceder antecipação"
+      mensagem="Cada título é recebido pelo valor cheio. O líquido entra na conta bancária escolhida e o deságio é lançado como despesa financeira em contas a pagar."
+      texto-confirmar="Ceder"
+      rotulo-data="Data da cessão"
+      obrigatoria
+      :conta-opcoes="contaOpcoes"
+      :loading="salvando"
+      @confirmar="onCeder"
+      @atualizar-contas="carregarContas()"
+    />
   </q-page>
 </template>
 
 <script setup lang="ts">
+import ContaBancariaDestinoDialog from 'components/financeiro/ContaBancariaDestinoDialog.vue';
 import AgroBadge from 'components/ui/AgroBadge.vue';
 import AgroCard from 'components/ui/AgroCard.vue';
 import AgroTableSkeleton from 'components/ui/AgroTableSkeleton.vue';
 import EmptyState from 'components/ui/EmptyState.vue';
 import { useAntecipacoes } from 'composables/useAntecipacoes';
+import { useContasBancarias } from 'composables/useContasBancarias';
 import { StatusAntecipacao } from 'constants/enums';
 import type { QTableColumn } from 'quasar';
 import type {
@@ -154,15 +172,20 @@ const {
   ceder,
 } = useAntecipacoes();
 
+const { contaOpcoes, carregar: carregarContas } = useContasBancarias();
 const selecionados = ref<AntecipacaoCarteiraItemDto[]>([]);
 const desagio = ref('2.5');
+const cedente = ref('');
+const dialogCeder = ref(false);
+const antecipacaoCeder = ref<AntecipacaoDto | null>(null);
 
 const colunasCarteira: QTableColumn<AntecipacaoCarteiraItemDto>[] = [
-  { name: 'clienteId', label: 'Cliente', field: 'clienteId', align: 'left' },
+  { name: 'clienteNome', label: 'Cliente', field: 'clienteNome', align: 'left' },
   { name: 'valor', label: 'Valor', field: 'valor', align: 'right' },
   { name: 'vencimento', label: 'Vencimento', field: 'vencimento', align: 'left' },
 ];
 const colunasAnt: QTableColumn<AntecipacaoDto>[] = [
+  { name: 'cedente', label: 'Cessionário', field: 'cedente', align: 'left' },
   { name: 'valorBruto', label: 'Bruto', field: 'valorBruto', align: 'right' },
   { name: 'desagioPercentual', label: 'Deságio %', field: 'desagioPercentual', align: 'right' },
   { name: 'valorLiquido', label: 'Líquido', field: 'valorLiquido', align: 'right' },
@@ -174,11 +197,27 @@ async function onSimular(): Promise<void> {
   await simular(
     selecionados.value.map((i) => i.contaReceberId),
     Number(desagio.value.replace(',', '.')),
+    cedente.value.trim() || null,
   );
   await carregar();
 }
 
+function abrirCessao(item: AntecipacaoDto): void {
+  antecipacaoCeder.value = item;
+  dialogCeder.value = true;
+}
+
+async function onCeder(payload: { contaBancariaId: string | null; data: string | null }): Promise<void> {
+  if (!antecipacaoCeder.value || !payload.contaBancariaId) return;
+  const ok = await ceder(antecipacaoCeder.value.id, {
+    contaBancariaId: payload.contaBancariaId,
+    dataCessao: payload.data,
+  });
+  if (ok) dialogCeder.value = false;
+}
+
 onMounted(() => {
+  void carregarContas();
   void carregarCarteira();
   void carregar();
 });

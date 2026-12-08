@@ -2,7 +2,7 @@
   <q-page class="agro-page">
     <app-page-header
       titulo="Régua de cobrança"
-      subtitulo="Configuração de etapas e painel de títulos em atraso."
+      subtitulo="Etapas de cobrança, e-mail ao cliente e painel de títulos em atraso. O processamento roda todo dia automaticamente."
     >
       <agro-btn
         color="primary"
@@ -37,11 +37,14 @@
             <div class="col-6 col-md-2 flex flex-center">
               <q-toggle v-model="etapa.avisarGerente" label="Aviso gerente" />
             </div>
-            <div class="col-6 col-md-2 flex flex-center">
-              <q-toggle v-model="etapa.avisarVendedor" label="Aviso vendedor" />
+            <div class="col-6 col-md-1 flex flex-center">
+              <q-toggle v-model="etapa.avisarVendedor" label="Vendedor" />
             </div>
             <div class="col-6 col-md-2 flex flex-center">
-              <q-toggle v-model="etapa.bloquearPedidos" label="Bloquear pedidos" />
+              <q-toggle v-model="etapa.enviarEmailCliente" label="E-mail ao cliente" />
+            </div>
+            <div class="col-6 col-md-1 flex flex-center">
+              <q-toggle v-model="etapa.bloquearPedidos" label="Bloquear" />
             </div>
             <div class="col-6 col-md-1 flex flex-center">
               <q-toggle v-model="etapa.ativo" label="Ativa" />
@@ -71,6 +74,13 @@
             />
           </div>
         </template>
+      </agro-card>
+
+      <agro-card v-if="ultimosAvisos.length" class="q-mb-md">
+        <template #header>
+          <h3 class="secao-titulo">Avisos gerados agora</h3>
+        </template>
+        <avisos-regua-lista :avisos="ultimosAvisos" />
       </agro-card>
 
       <agro-card>
@@ -115,6 +125,7 @@
 </template>
 
 <script setup lang="ts">
+import AvisosReguaLista from 'components/financeiro/AvisosReguaLista.vue';
 import AgroCard from 'components/ui/AgroCard.vue';
 import AgroFormSkeleton from 'components/ui/AgroFormSkeleton.vue';
 import AgroTableSkeleton from 'components/ui/AgroTableSkeleton.vue';
@@ -132,6 +143,7 @@ const {
   config,
   painel,
   itensPainel,
+  ultimosAvisos,
   carregando,
   salvando,
   carregarConfig,
@@ -150,6 +162,7 @@ const form = reactive<ReguaCobrancaConfigFormModel>({
       avisarVendedor: true,
       bloquearPedidos: false,
       ativo: true,
+      enviarEmailCliente: false,
     },
     {
       etapaDias: '5',
@@ -158,6 +171,7 @@ const form = reactive<ReguaCobrancaConfigFormModel>({
       avisarVendedor: true,
       bloquearPedidos: false,
       ativo: true,
+      enviarEmailCliente: false,
     },
     {
       etapaDias: '15',
@@ -166,13 +180,14 @@ const form = reactive<ReguaCobrancaConfigFormModel>({
       avisarVendedor: true,
       bloquearPedidos: true,
       ativo: true,
+      enviarEmailCliente: true,
     },
   ],
 });
 
 const colunas: QTableColumn<ReguaCobrancaPainelItemDto>[] = [
   { name: 'nomeEtapa', label: 'Etapa', field: 'nomeEtapa', align: 'left' },
-  { name: 'clienteId', label: 'Cliente', field: 'clienteId', align: 'left' },
+  { name: 'clienteNome', label: 'Cliente', field: 'clienteNome', align: 'left' },
   { name: 'parcela', label: 'Parcela', field: 'parcela', align: 'right' },
   { name: 'vencimento', label: 'Vencimento', field: 'vencimento', align: 'left' },
   { name: 'valor', label: 'Valor', field: 'valor', align: 'right' },
@@ -188,6 +203,7 @@ function addEtapa(): void {
     avisarVendedor: true,
     bloquearPedidos: true,
     ativo: true,
+    enviarEmailCliente: true,
   });
 }
 
@@ -207,6 +223,7 @@ watch(
       avisarVendedor: e.avisarVendedor,
       bloquearPedidos: e.bloquearPedidos,
       ativo: e.ativo,
+      enviarEmailCliente: e.enviarEmailCliente,
     }));
   },
   { immediate: true },

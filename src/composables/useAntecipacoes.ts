@@ -4,6 +4,7 @@ import { financeiroGestaoService } from 'services/financeiro-gestao.service';
 import type {
   AntecipacaoCarteiraDto,
   AntecipacaoDto,
+  CederAntecipacaoPayload,
   EscopoListagemParams,
   SimularAntecipacaoResultDto,
 } from 'types/dtos/financeiro-gestao.dto';
@@ -33,7 +34,18 @@ export function useAntecipacoes() {
   async function carregarCarteira(): Promise<void> {
     carregando.value = true;
     try {
-      carteira.value = await financeiroGestaoService.obterCarteiraAntecipacao();
+      const titulos = await financeiroGestaoService.listarCarteiraAntecipacao();
+      carteira.value = {
+        itens: titulos.map((t) => ({
+          contaReceberId: t.id,
+          clienteId: t.clienteId,
+          clienteNome: t.clienteNome ?? '—',
+          valor: t.saldo,
+          vencimento: t.vencimento,
+          elegivel: true,
+        })),
+        valorTotal: titulos.reduce((total, t) => total + t.saldo, 0),
+      };
     } catch (e) {
       erro(mensagem(e));
       carteira.value = null;
@@ -43,14 +55,16 @@ export function useAntecipacoes() {
   }
 
   async function simular(
-    contasReceberIds: string[],
+    contaReceberIds: string[],
     desagioPercentual: number,
+    cedente: string | null,
   ): Promise<boolean> {
     salvando.value = true;
     try {
       simulacao.value = await financeiroGestaoService.simularAntecipacao({
-        contasReceberIds,
+        contaReceberIds,
         desagioPercentual,
+        cedente,
       });
       sucesso('Simulação concluída.');
       return true;
@@ -62,12 +76,12 @@ export function useAntecipacoes() {
     }
   }
 
-  async function ceder(id: string): Promise<boolean> {
+  async function ceder(id: string, payload: CederAntecipacaoPayload): Promise<boolean> {
     salvando.value = true;
     try {
-      await financeiroGestaoService.cederAntecipacao(id);
-      sucesso('Antecipação cedida.');
-      await carregar();
+      await financeiroGestaoService.cederAntecipacao(id, payload);
+      sucesso('Antecipação cedida: títulos baixados e líquido creditado na conta.');
+      await Promise.all([carregar(), carregarCarteira()]);
       return true;
     } catch (e) {
       erro(mensagem(e));

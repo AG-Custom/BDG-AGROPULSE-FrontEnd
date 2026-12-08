@@ -16,6 +16,13 @@ function lerArquivoBase64(arquivo: File): Promise<string> {
   });
 }
 
+function percentual(valor: string): number | null {
+  const texto = valor.trim().replace(',', '.');
+  if (!texto) return null;
+  const numero = Number(texto);
+  return Number.isFinite(numero) ? numero : null;
+}
+
 export function useConfiguracaoFinanceira() {
   const configuracao = ref<ConfiguracaoFinanceiraDto | null>(null);
   const carregando = ref(false);
@@ -52,6 +59,8 @@ export function useConfiguracaoFinanceira() {
         sicoobCertificadoSenha: form.sicoobCertificadoSenha || null,
         removerCertificado: form.removerCertificado,
         sicoobContaBancariaId: form.sicoobContaBancariaId || null,
+        multaAtrasoPercentual: percentual(form.multaAtrasoPercentual),
+        jurosMoraMensalPercentual: percentual(form.jurosMoraMensalPercentual),
       });
       configuracao.value = resposta;
       sucesso('Configuração financeira salva.');

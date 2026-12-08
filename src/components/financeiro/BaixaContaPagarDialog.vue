@@ -38,11 +38,14 @@
                 @atualizar="emit('atualizarContas')"
               />
             </div>
-            <div class="col-6">
+            <div class="col-12 col-md-4">
               <AgroMoneyInput v-model="form.juros" label="Juros" />
             </div>
-            <div class="col-6">
+            <div class="col-12 col-md-4">
               <AgroMoneyInput v-model="form.multa" label="Multa" />
+            </div>
+            <div class="col-12 col-md-4">
+              <AgroMoneyInput v-model="form.desconto" label="Desconto" />
             </div>
             <div class="col-12">
               <q-input v-model="form.observacao" outlined label="Observação" type="textarea" autogrow />
@@ -94,6 +97,7 @@ const form = reactive<BaixaContaPagarFormModel>({
   dataPagamento: '',
   juros: '',
   multa: '',
+  desconto: '',
   observacao: '',
 });
 
@@ -107,6 +111,7 @@ watch(
       form.dataPagamento = new Date().toISOString().slice(0, 10);
       form.juros = '';
       form.multa = '';
+      form.desconto = '';
       form.observacao = '';
     }
   },
@@ -120,6 +125,7 @@ function confirmar(): void {
     dataPagamento: form.dataPagamento || null,
     juros: parseMascaraMoeda(form.juros),
     multa: parseMascaraMoeda(form.multa),
+    desconto: parseMascaraMoeda(form.desconto) ?? 0,
     observacao: form.observacao.trim() || null,
   });
 }

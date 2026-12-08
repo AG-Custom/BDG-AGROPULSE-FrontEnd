@@ -103,6 +103,15 @@ export const RELATORIOS_CATALOGO: readonly RelatorioCatalogoItem[] = [
     exigeVerCustos: true,
   },
   {
+    id: 'dre-centro-custo',
+    titulo: 'DRE por Centro de Custo',
+    descricao:
+      'Receitas e despesas baixadas no mês por centro de custo (regime de caixa), com filtro por centro e seus filhos.',
+    icon: 'account_tree',
+    routeName: 'relatorio-dre-centro-custo',
+    categoria: RelatorioCategoria.Financeiros,
+  },
+  {
     id: 'centro-custo',
     titulo: 'Despesas por Centro de Custo',
     descricao:

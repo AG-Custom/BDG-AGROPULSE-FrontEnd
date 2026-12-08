@@ -578,19 +578,21 @@ export const StatusTransferenciaOpcoes = [
 ];
 
 export const StatusCheque = {
-  EmCarteira: 'EmCarteira',
+  EmCustodia: 'EmCustodia',
   Depositado: 'Depositado',
   Compensado: 'Compensado',
   Devolvido: 'Devolvido',
+  Cancelado: 'Cancelado',
 } as const;
 
 export type StatusChequeValor = (typeof StatusCheque)[keyof typeof StatusCheque];
 
 export const StatusChequeOpcoes = [
-  { label: 'Em carteira', value: StatusCheque.EmCarteira },
+  { label: 'Em custódia', value: StatusCheque.EmCustodia },
   { label: 'Depositado', value: StatusCheque.Depositado },
   { label: 'Compensado', value: StatusCheque.Compensado },
   { label: 'Devolvido', value: StatusCheque.Devolvido },
+  { label: 'Cancelado', value: StatusCheque.Cancelado },
 ];
 
 export const TipoCheque = {

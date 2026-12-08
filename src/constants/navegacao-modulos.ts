@@ -122,6 +122,11 @@ const SECOES_FINANCEIRO: SecaoNavegacao[] = [
         permissao: Permissoes.Financeiro.Visualizar,
       },
       {
+        label: 'Lançamentos recorrentes',
+        routeName: 'lancamentos-recorrentes',
+        permissao: Permissoes.Financeiro.Visualizar,
+      },
+      {
         label: 'Orçamento vs. Realizado',
         routeName: 'orcamento-financeiro',
         permissao: Permissoes.Financeiro.Visualizar,

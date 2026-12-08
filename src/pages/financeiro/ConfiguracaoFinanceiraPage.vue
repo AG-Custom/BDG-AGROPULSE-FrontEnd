@@ -2,10 +2,21 @@
   <q-page class="agro-page">
     <app-page-header
       titulo="Configuração financeira"
-      subtitulo="Credenciais e dados da conta Sicoob desta empresa."
+      subtitulo="Encargos de atraso e credenciais da conta Sicoob desta empresa."
     />
 
     <section class="agro-section configuracao">
+      <agro-card>
+        <h3 class="titulo">Encargos de atraso</h3>
+        <agro-form-skeleton v-if="carregando && !configuracao" :campos="2" />
+        <encargos-atraso-form
+          v-else
+          v-model:multa="formulario.multaAtrasoPercentual"
+          v-model:juros="formulario.jurosMoraMensalPercentual"
+          :salvando="salvando"
+          @salvar="onSalvar(null)"
+        />
+      </agro-card>
       <agro-card>
         <h3 class="titulo">Sicoob</h3>
         <agro-form-skeleton v-if="carregando && !configuracao" :campos="6" />
@@ -26,6 +37,7 @@
 
 <script setup lang="ts">
 import ConfiguracaoSicoobForm from 'components/financeiro/ConfiguracaoSicoobForm.vue';
+import EncargosAtrasoForm from 'components/financeiro/EncargosAtrasoForm.vue';
 import AgroCard from 'components/ui/AgroCard.vue';
 import AgroFormSkeleton from 'components/ui/AgroFormSkeleton.vue';
 import { useConfiguracaoFinanceira } from 'composables/useConfiguracaoFinanceira';
@@ -47,6 +59,8 @@ const formulario = ref<ConfiguracaoFinanceiraFormModel>({
   sicoobCertificadoSenha: '',
   removerCertificado: false,
   sicoobContaBancariaId: '',
+  multaAtrasoPercentual: '',
+  jurosMoraMensalPercentual: '',
 });
 
 watch(
@@ -64,6 +78,8 @@ watch(
       sicoobCertificadoSenha: '',
       removerCertificado: false,
       sicoobContaBancariaId: cfg.sicoobContaBancariaId ?? '',
+      multaAtrasoPercentual: String(cfg.multaAtrasoPercentual ?? 0).replace('.', ','),
+      jurosMoraMensalPercentual: String(cfg.jurosMoraMensalPercentual ?? 0).replace('.', ','),
     };
   },
   { immediate: true },

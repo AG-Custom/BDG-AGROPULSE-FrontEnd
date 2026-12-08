@@ -73,19 +73,19 @@
           <template #body-cell-acoes="props">
             <q-td :props="props" class="acoes">
               <agro-acoes-menu :mostrar-editar="false" :mostrar-status="false" @visualizar="abrirDialogVisualizar(props.row)">
-                <q-item v-if="props.row.status === StatusCheque.EmCarteira" v-close-popup clickable dense class="agro-acoes-menu__item" :disable="salvando" @click="depositar(props.row.id)">
+                <q-item v-if="props.row.status === StatusCheque.EmCustodia" v-close-popup clickable dense class="agro-acoes-menu__item" :disable="salvando" @click="depositar(props.row.id)">
                   <q-item-section avatar><span class="agro-acoes-menu__icon agro-acoes-menu__icon--edit"><q-icon name="account_balance" size="16px" /></span></q-item-section>
                   <q-item-section>Depositar</q-item-section>
                   <q-item-section v-if="salvando" side><q-spinner size="16px" color="primary" /></q-item-section>
                 </q-item>
-                <q-item v-if="props.row.status === StatusCheque.Depositado" v-close-popup clickable dense class="agro-acoes-menu__item" :disable="salvando" @click="compensar(props.row.id)">
+                <q-item v-if="props.row.status === StatusCheque.EmCustodia || props.row.status === StatusCheque.Depositado" v-close-popup clickable dense class="agro-acoes-menu__item" :disable="salvando" @click="abrirCompensacao(props.row)">
                   <q-item-section avatar><span class="agro-acoes-menu__icon agro-acoes-menu__icon--success"><q-icon name="done_all" size="16px" /></span></q-item-section>
                   <q-item-section>Compensar</q-item-section>
                   <q-item-section v-if="salvando" side><q-spinner size="16px" color="primary" /></q-item-section>
                 </q-item>
                 <q-item
                 v-if="
-                  props.row.status === StatusCheque.EmCarteira ||
+                  props.row.status === StatusCheque.EmCustodia ||
                   props.row.status === StatusCheque.Depositado
                 "
                   v-close-popup
@@ -142,7 +142,10 @@
                 <q-input v-model="formulario.banco" outlined label="Banco" class="field-required" :rules="[obrigatorio]" :readonly="somenteLeitura" />
               </div>
               <div class="col-12 col-md-4">
-                <q-input v-model="formulario.agencia" outlined label="Agência" :readonly="somenteLeitura" />
+                <q-input v-model="formulario.agencia" outlined label="Agência" class="field-required" :rules="[obrigatorio]" :readonly="somenteLeitura" />
+              </div>
+              <div class="col-12 col-md-4">
+                <q-input v-model="formulario.conta" outlined label="Conta" class="field-required" :rules="[obrigatorio]" :readonly="somenteLeitura" />
               </div>
               <div class="col-12 col-md-4">
                 <q-input
@@ -153,22 +156,12 @@
                   class="field-required"
                   :rules="[obrigatorio]" :readonly="somenteLeitura" />
               </div>
-              <div class="col-12 col-md-6">
-                <q-input v-model="formulario.emitente" outlined label="Emitente" :readonly="somenteLeitura" />
-              </div>
-              <div class="col-12 col-md-6">
-                <agro-select-cadastro
-                  v-model="formulario.contaBancariaId"
-                  entidade="contaBancaria"
-                  clearable
-                  label="Conta bancária"
-                  :options="contaOpcoes"
-                  :readonly="somenteLeitura"
-                  @atualizar="carregarContas()"
-                />
-              </div>
               <div class="col-12">
-                <q-input v-model="formulario.observacao" outlined label="Observação" :readonly="somenteLeitura" />
+                <titulo-cheque-select
+                  v-model="formulario.tituloId"
+                  :tipo="formulario.tipo || null"
+                  :readonly="somenteLeitura"
+                />
               </div>
             </div>
             <div class="agro-form-actions">
@@ -184,6 +177,17 @@
         </q-card-section>
       </q-card>
     </q-dialog>
+    <conta-bancaria-destino-dialog
+      v-model="dialogCompensar"
+      titulo="Compensar cheque"
+      mensagem="Baixa o título vinculado ao cheque (forma Cheque) e movimenta a conta bancária: crédito para cheque recebido, débito para emitido."
+      texto-confirmar="Compensar"
+      rotulo-data="Data da compensação"
+      :conta-opcoes="contaOpcoes"
+      :loading="salvando"
+      @confirmar="onCompensar"
+      @atualizar-contas="carregarContas()"
+    />
   </q-page>
 </template>
 
@@ -195,6 +199,8 @@ import AgroMoneyInput from 'components/ui/AgroMoneyInput.vue';
 import AgroSelectCadastro from 'components/ui/AgroSelectCadastro.vue';
 import AgroTableSkeleton from 'components/ui/AgroTableSkeleton.vue';
 import EmptyState from 'components/ui/EmptyState.vue';
+import ContaBancariaDestinoDialog from 'components/financeiro/ContaBancariaDestinoDialog.vue';
+import TituloChequeSelect from 'components/financeiro/TituloChequeSelect.vue';
 import { useCheques } from 'composables/useCheques';
 import { useContasBancarias } from 'composables/useContasBancarias';
 import {
@@ -216,6 +222,8 @@ const { cheques, carregando, salvando, carregar, criar, depositar, compensar, de
 const { contaOpcoes, carregar: carregarContas } = useContasBancarias();
 
 const dialog = ref(false);
+const dialogCompensar = ref(false);
+const chequeCompensar = ref<ChequeDto | null>(null);
 const somenteLeitura = ref(false);
 const filtroTipo = ref<TipoChequeValor | null>(null);
 const filtroStatus = ref<StatusChequeValor | null>(null);
@@ -230,6 +238,20 @@ const colunas: QTableColumn<ChequeDto>[] = [
   { name: 'status', label: 'Status', field: 'status', align: 'left' },
   { name: 'acoes', label: 'Ações', field: 'id', align: 'right' },
 ];
+
+function abrirCompensacao(cheque: ChequeDto): void {
+  chequeCompensar.value = cheque;
+  dialogCompensar.value = true;
+}
+
+async function onCompensar(payload: { contaBancariaId: string | null; data: string | null }): Promise<void> {
+  if (!chequeCompensar.value) return;
+  const ok = await compensar(chequeCompensar.value.id, {
+    contaBancariaId: payload.contaBancariaId,
+    dataCompensacao: payload.data,
+  });
+  if (ok) dialogCompensar.value = false;
+}
 
 async function aplicarFiltro(): Promise<void> {
   await carregar({
@@ -252,11 +274,10 @@ function formVazio(): ChequeFormModel {
     numero: '',
     banco: '',
     agencia: '',
+    conta: '',
     valor: '',
     bomPara: '',
-    emitente: '',
-    contaBancariaId: '',
-    observacao: '',
+    tituloId: '',
   };
 }
 
@@ -273,11 +294,10 @@ function abrirDialogVisualizar(item: ChequeDto): void {
     numero: item.numero,
     banco: item.banco,
     agencia: item.agencia ?? '',
+    conta: item.conta ?? '',
     valor: formatarMoedaParaInput(item.valor),
     bomPara: item.bomPara.slice(0, 10),
-    emitente: item.emitente ?? '',
-    contaBancariaId: item.contaBancariaId ?? '',
-    observacao: item.observacao ?? '',
+    tituloId: item.contaReceberId ?? item.contaPagarId ?? '',
   };
   dialog.value = true;
 }

@@ -2,11 +2,12 @@ import { useNotificacao } from 'composables/useNotificacao';
 import { useTratarErroFormulario } from 'composables/useTratarErroFormulario';
 import { financeiroGestaoService } from 'services/financeiro-gestao.service';
 import type {
+  CompensarChequePayload,
   ChequeDto,
   ChequeFormModel,
   ListarChequesParams,
 } from 'types/dtos/financeiro-gestao.dto';
-import type { TipoChequeValor } from 'constants/enums';
+import { TipoCheque, type TipoChequeValor } from 'constants/enums';
 import { parseMascaraMoeda } from 'utils/formatters';
 import { ref } from 'vue';
 
@@ -37,11 +38,11 @@ export function useCheques() {
         numero: form.numero.trim(),
         banco: form.banco.trim(),
         agencia: form.agencia.trim(),
+        conta: form.conta.trim(),
         valor: parseMascaraMoeda(form.valor) ?? 0,
         bomPara: form.bomPara,
-        emitente: form.emitente.trim() || null,
-        contaBancariaId: form.contaBancariaId || null,
-        observacao: form.observacao.trim() || null,
+        contaReceberId: form.tipo === TipoCheque.Recebido ? form.tituloId || null : null,
+        contaPagarId: form.tipo === TipoCheque.Emitido ? form.tituloId || null : null,
       });
       sucesso('Cheque registrado.');
       await carregar();
@@ -69,11 +70,11 @@ export function useCheques() {
     }
   }
 
-  async function compensar(id: string): Promise<boolean> {
+  async function compensar(id: string, payload: CompensarChequePayload): Promise<boolean> {
     salvando.value = true;
     try {
-      await financeiroGestaoService.compensarCheque(id);
-      sucesso('Cheque compensado.');
+      await financeiroGestaoService.compensarCheque(id, payload);
+      sucesso('Cheque compensado. O título vinculado foi baixado.');
       await carregar();
       return true;
     } catch (e) {

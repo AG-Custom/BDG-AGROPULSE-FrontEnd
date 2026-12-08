@@ -1,5 +1,11 @@
 import { api } from 'services/api';
+import type { ExportacaoFormatoValor } from 'constants/enums';
 import type {
+  BaixaTituloDto,
+  EncargosAtrasoDto,
+  GerarRecorrentesDto,
+  LancamentoRecorrenteDto,
+  SalvarLancamentoRecorrentePayload,
   BaixarContaPagarPayload,
   EstornarBaixaTituloPayload,
   BaixarContaReceberPayload,
@@ -62,6 +68,25 @@ export const financeiroService = {
       .then((r) => r.data);
   },
 
+  exportarContasReceber(
+    formato: ExportacaoFormatoValor,
+    params?: ListarContasReceberParams,
+  ): Promise<Blob> {
+    return api
+      .get<Blob>('/contas-receber', { params: { ...params, exportar: formato }, responseType: 'blob' })
+      .then((r) => r.data);
+  },
+
+  listarBaixasContaReceber(id: string): Promise<BaixaTituloDto[]> {
+    return api.get<BaixaTituloDto[]>(`/contas-receber/${id}/baixas`).then((r) => r.data);
+  },
+
+  calcularEncargosContaReceber(id: string, dataPagamento?: string): Promise<EncargosAtrasoDto> {
+    return api
+      .get<EncargosAtrasoDto>(`/contas-receber/${id}/encargos`, { params: { dataPagamento } })
+      .then((r) => r.data);
+  },
+
   baixarContaReceber(
     id: string,
     payload: BaixarContaReceberPayload,
@@ -89,6 +114,19 @@ export const financeiroService = {
       .then((r) => r.data);
   },
 
+  exportarContasPagar(
+    formato: ExportacaoFormatoValor,
+    params?: ListarContasPagarParams,
+  ): Promise<Blob> {
+    return api
+      .get<Blob>('/contas-pagar', { params: { ...params, exportar: formato }, responseType: 'blob' })
+      .then((r) => r.data);
+  },
+
+  listarBaixasContaPagar(id: string): Promise<BaixaTituloDto[]> {
+    return api.get<BaixaTituloDto[]>(`/contas-pagar/${id}/baixas`).then((r) => r.data);
+  },
+
   criarContaPagar(payload: CriarContaPagarPayload): Promise<ContaPagarDto> {
     return api.post<ContaPagarDto>('/contas-pagar', payload).then((r) => r.data);
   },
@@ -113,6 +151,28 @@ export const financeiroService = {
     return api
       .post<ContaPagarDto>(`/contas-pagar/${id}/cancelar`)
       .then((r) => r.data);
+  },
+
+  listarRecorrentes(): Promise<LancamentoRecorrenteDto[]> {
+    return api.get<LancamentoRecorrenteDto[]>('/financeiro/recorrentes').then((r) => r.data);
+  },
+
+  criarRecorrente(payload: SalvarLancamentoRecorrentePayload): Promise<LancamentoRecorrenteDto> {
+    return api.post<LancamentoRecorrenteDto>('/financeiro/recorrentes', payload).then((r) => r.data);
+  },
+
+  editarRecorrente(id: string, payload: SalvarLancamentoRecorrentePayload): Promise<LancamentoRecorrenteDto> {
+    return api.put<LancamentoRecorrenteDto>(`/financeiro/recorrentes/${id}`, payload).then((r) => r.data);
+  },
+
+  definirRecorrenteAtivo(id: string, ativo: boolean): Promise<void> {
+    return api
+      .patch(`/financeiro/recorrentes/${id}/${ativo ? 'ativar' : 'inativar'}`)
+      .then(() => undefined);
+  },
+
+  gerarRecorrentes(mes: number, ano: number): Promise<GerarRecorrentesDto> {
+    return api.post<GerarRecorrentesDto>('/financeiro/recorrentes/gerar', { mes, ano }).then((r) => r.data);
   },
 
   listarFormasPagamentoConfig(): Promise<ConfigFormaPagamentoDto[]> {

@@ -151,12 +151,14 @@ export interface ChequeDto {
   numero: string;
   banco: string;
   agencia: string;
+  conta: string;
   valor: number;
   bomPara: string;
   status: StatusChequeValor;
-  emitente: string | null;
+  contaReceberId: string | null;
+  contaPagarId: string | null;
   contaBancariaId: string | null;
-  observacao: string | null;
+  dataCompensacao: string | null;
 }
 
 export interface ChequeFormModel {
@@ -164,11 +166,10 @@ export interface ChequeFormModel {
   numero: string;
   banco: string;
   agencia: string;
+  conta: string;
   valor: string;
   bomPara: string;
-  emitente: string;
-  contaBancariaId: string;
-  observacao: string;
+  tituloId: string;
 }
 
 export interface CriarChequePayload {
@@ -176,11 +177,11 @@ export interface CriarChequePayload {
   numero: string;
   banco: string;
   agencia: string;
+  conta: string;
   valor: number;
   bomPara: string;
-  emitente?: string | null;
-  contaBancariaId?: string | null;
-  observacao?: string | null;
+  contaReceberId: string | null;
+  contaPagarId: string | null;
 }
 
 export interface ListarChequesParams extends FiltroEscopoFinanceiro {
@@ -193,6 +194,9 @@ export interface FluxoCaixaItemDto {
   entradasPrevistas: number;
   saidasPrevistas: number;
   saldoProjetado: number;
+  dataFim?: string | null;
+  entradasRealizadas?: number;
+  saidasRealizadas?: number;
 }
 
 export interface FluxoCaixaDto {
@@ -203,6 +207,8 @@ export interface FluxoCaixaDto {
   itens: FluxoCaixaItemDto[];
   stub: boolean;
   mensagemStub: string | null;
+  vencidosAReceber?: number;
+  vencidosAPagar?: number;
 }
 
 export interface ListarFluxoCaixaParams extends FiltroEscopoFinanceiro {
@@ -383,6 +389,7 @@ export interface ReguaCobrancaConfigEtapaDto {
   avisarVendedor: boolean;
   bloquearPedidos: boolean;
   ativo: boolean;
+  enviarEmailCliente: boolean;
 }
 
 export interface ReguaCobrancaConfigFormEtapa {
@@ -392,6 +399,7 @@ export interface ReguaCobrancaConfigFormEtapa {
   avisarVendedor: boolean;
   bloquearPedidos: boolean;
   ativo: boolean;
+  enviarEmailCliente: boolean;
 }
 
 export interface ReguaCobrancaConfigFormModel {
@@ -406,6 +414,7 @@ export interface ReguaCobrancaEtapaPayload {
   avisarVendedor: boolean;
   bloquearPedidos: boolean;
   ativo: boolean;
+  enviarEmailCliente: boolean;
 }
 
 export interface UpsertReguaCobrancaConfigPayload {
@@ -415,6 +424,7 @@ export interface UpsertReguaCobrancaConfigPayload {
 export interface ReguaPainelTituloDto {
   id: string;
   clienteId: string;
+  clienteNome?: string | null;
   parcela: number;
   valor: number;
   saldo: number;
@@ -435,6 +445,7 @@ export interface ReguaCobrancaPainelDto {
 export interface ReguaCobrancaPainelItemDto {
   id: string;
   clienteId: string;
+  clienteNome: string;
   parcela: number;
   valor: number;
   saldo: number;
@@ -452,6 +463,9 @@ export interface AvisoCobrancaDto {
   mensagem: string;
   dataAviso: string;
   destinatarioTipo: string;
+  emailDestino?: string | null;
+  emailEnviadoEm?: string | null;
+  erroEnvioEmail?: string | null;
 }
 
 export interface ProcessarReguaDiaDto {
@@ -496,6 +510,7 @@ export interface CriarRenegociacaoPayload {
 export interface AntecipacaoCarteiraItemDto {
   contaReceberId: string;
   clienteId: string;
+  clienteNome: string;
   valor: number;
   vencimento: string;
   elegivel: boolean;
@@ -510,24 +525,33 @@ export interface AntecipacaoDto {
   id: string;
   empresaId: string;
   unidadeId: string;
-  contasReceberIds: string[];
+  status: StatusAntecipacaoValor;
   valorBruto: number;
   desagioPercentual: number;
   valorLiquido: number;
-  status: StatusAntecipacaoValor;
-  criadoEm: string;
+  dataSimulacao: string;
+  dataCessao: string | null;
+  cedente: string;
+  contaReceberIds: string[];
+  contaBancariaId: string | null;
 }
 
 export interface SimularAntecipacaoPayload {
-  contasReceberIds: string[];
+  contaReceberIds: string[];
   desagioPercentual: number;
+  cedente: string | null;
 }
 
-export interface SimularAntecipacaoResultDto {
-  valorBruto: number;
-  desagioPercentual: number;
-  valorLiquido: number;
-  contasReceberIds: string[];
+export type SimularAntecipacaoResultDto = AntecipacaoDto;
+
+export interface CederAntecipacaoPayload {
+  contaBancariaId: string;
+  dataCessao?: string | null;
+}
+
+export interface CompensarChequePayload {
+  contaBancariaId: string | null;
+  dataCompensacao?: string | null;
 }
 
 export interface OrcamentoFinanceiroDto {
@@ -644,6 +668,8 @@ export interface ConfiguracaoFinanceiraDto {
   possuiCertificado: boolean;
   certificadoValidoAte: string | null;
   sicoobContaBancariaId: string | null;
+  multaAtrasoPercentual: number;
+  jurosMoraMensalPercentual: number;
 }
 
 export interface SalvarConfiguracaoFinanceiraPayload {
@@ -658,6 +684,8 @@ export interface SalvarConfiguracaoFinanceiraPayload {
   sicoobCertificadoSenha: string | null;
   removerCertificado: boolean;
   sicoobContaBancariaId: string | null;
+  multaAtrasoPercentual?: number | null;
+  jurosMoraMensalPercentual?: number | null;
 }
 
 export interface ConfiguracaoFinanceiraFormModel {
@@ -671,4 +699,6 @@ export interface ConfiguracaoFinanceiraFormModel {
   sicoobCertificadoSenha: string;
   removerCertificado: boolean;
   sicoobContaBancariaId: string;
+  multaAtrasoPercentual: string;
+  jurosMoraMensalPercentual: string;
 }

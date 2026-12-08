@@ -122,6 +122,30 @@ export interface DreParams {
   cnpjEmpresaId?: string;
 }
 
+export interface DreCentroCustoParams extends DreParams {
+  centroCustoId?: string;
+}
+
+export interface DreCentroCustoLinhaDto {
+  centroCustoId: string | null;
+  codigo: string | null;
+  nome: string;
+  receitas: number;
+  despesas: number;
+  resultado: number;
+}
+
+export interface DreCentroCustoDto {
+  mes: number;
+  ano: number;
+  visao: string;
+  centroCustoId: string | null;
+  linhas: DreCentroCustoLinhaDto[];
+  totalReceitas: number;
+  totalDespesas: number;
+  resultado: number;
+}
+
 export interface RankingUnidadeItemDto {
   unidadeId: string;
   unidadeNome: string;

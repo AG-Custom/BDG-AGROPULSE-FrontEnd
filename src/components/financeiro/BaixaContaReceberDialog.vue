@@ -18,11 +18,20 @@
             <div class="col-12 col-md-6">
               <q-input v-model="form.dataPagamento" outlined label="Data pagamento" type="date" />
             </div>
-            <div class="col-6">
+            <div class="col-12 col-md-4">
               <AgroMoneyInput v-model="form.juros" label="Juros" />
             </div>
-            <div class="col-6">
+            <div class="col-12 col-md-4">
               <AgroMoneyInput v-model="form.multa" label="Multa" />
+            </div>
+            <div class="col-12 col-md-4">
+              <AgroMoneyInput v-model="form.desconto" label="Desconto" />
+            </div>
+            <div v-if="encargos && encargos.diasAtraso > 0" class="col-12">
+              <div class="encargos-aviso">
+                {{ encargos.diasAtraso }} dia(s) de atraso: multa {{ formatarMoeda(encargos.multa) }} e juros
+                {{ formatarMoeda(encargos.juros) }} pela configuração financeira (total {{ formatarMoeda(encargos.saldoComEncargos) }}).
+              </div>
             </div>
             <div class="col-12">
               <q-input v-model="form.observacao" outlined label="Observação" type="textarea" autogrow />
@@ -94,19 +103,21 @@
 <script setup lang="ts">
 import AgroMoneyInput from 'components/ui/AgroMoneyInput.vue';
 import AgroSelectCadastro from 'components/ui/AgroSelectCadastro.vue';
+import { useBaixasTitulo } from 'composables/useBaixasTitulo';
 import { FormaPagamentoOpcoes, type FormaPagamentoValor } from 'constants/enums';
 import type {
   BaixaContaReceberFormModel,
   BaixarContaReceberPayload,
   FormaBaixaReceberFormModel,
 } from 'types/dtos/financeiro.dto';
-import { formatarMoedaParaInput, parseMascaraMoeda } from 'utils/formatters';
+import { formatarMoeda, formatarMoedaParaInput, parseMascaraMoeda } from 'utils/formatters';
 import { obrigatorio } from 'utils/validators';
 import { reactive, watch } from 'vue';
 
 const props = defineProps<{
   modelValue: boolean;
   valorSugerido?: number;
+  contaId?: string | null;
   contaOpcoes: Array<{ label: string; value: string }>;
   loading?: boolean;
 }>();
@@ -121,11 +132,14 @@ function formaVazia(): FormaBaixaReceberFormModel {
   return { formaPagamento: '', valor: '', contaBancariaId: '' };
 }
 
+const { encargos, calcularEncargos } = useBaixasTitulo();
+
 const form = reactive<BaixaContaReceberFormModel>({
   valor: '',
   dataPagamento: '',
   juros: '',
   multa: '',
+  desconto: '',
   observacao: '',
   formas: [formaVazia()],
 });
@@ -138,6 +152,7 @@ watch(
       form.dataPagamento = new Date().toISOString().slice(0, 10);
       form.juros = '';
       form.multa = '';
+      form.desconto = '';
       form.observacao = '';
       form.formas = [
         {
@@ -146,9 +161,30 @@ watch(
           contaBancariaId: '',
         },
       ];
+      void sugerirEncargos();
     }
   },
 );
+
+watch(
+  () => form.dataPagamento,
+  (data, anterior) => {
+    if (props.modelValue && anterior) void sugerirEncargos(data);
+  },
+);
+
+async function sugerirEncargos(data?: string): Promise<void> {
+  if (!props.contaId) {
+    encargos.value = null;
+    return;
+  }
+  const resultado = await calcularEncargos(props.contaId, data || undefined);
+  if (!resultado) return;
+  form.juros = formatarMoedaParaInput(resultado.juros);
+  form.multa = formatarMoedaParaInput(resultado.multa);
+  form.valor = formatarMoedaParaInput(resultado.saldoComEncargos);
+  if (form.formas.length === 1) form.formas[0]!.valor = form.valor;
+}
 
 function adicionarForma(): void {
   form.formas.push(formaVazia());
@@ -164,8 +200,9 @@ function confirmar(): void {
   emit('confirmar', {
     valor: parseMascaraMoeda(form.valor) ?? undefined,
     dataPagamento: form.dataPagamento || null,
-    juros: parseMascaraMoeda(form.juros),
-    multa: parseMascaraMoeda(form.multa),
+    juros: parseMascaraMoeda(form.juros) ?? 0,
+    multa: parseMascaraMoeda(form.multa) ?? 0,
+    desconto: parseMascaraMoeda(form.desconto) ?? 0,
     observacao: form.observacao.trim() || null,
     formas: form.formas
       .filter((f) => f.formaPagamento && f.valor)
@@ -191,6 +228,13 @@ function confirmar(): void {
   margin: 0;
   font-size: var(--font-size-sm);
   color: var(--color-text-secondary);
+}
+.encargos-aviso {
+  padding: var(--spacing-2) var(--spacing-3);
+  border-radius: var(--radius-md);
+  background: var(--color-warning-50);
+  color: var(--color-warning-700);
+  font-size: var(--font-size-sm);
 }
 .formas-header {
   display: flex;
