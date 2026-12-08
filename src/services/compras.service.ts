@@ -1,5 +1,6 @@
 import { api } from 'services/api';
 import type {
+  EstornarRecebimentoCompraPayload,
   AlcadaAprovacaoCompraDto,
   AtualizarItensRecebimentoPayload,
   ComparativoCotacaoDto,
@@ -277,6 +278,15 @@ export const comprasService = {
   ): Promise<RecebimentoCompraDto> {
     return api
       .post<RecebimentoCompraDto>(`/compras/recebimentos/${id}/divergencias`, payload)
+      .then((r) => r.data);
+  },
+
+  estornarRecebimento(
+    id: string,
+    payload: EstornarRecebimentoCompraPayload,
+  ): Promise<RecebimentoCompraDto> {
+    return api
+      .post<RecebimentoCompraDto>(`/compras/recebimentos/${id}/estornar`, payload)
       .then((r) => r.data);
   },
 

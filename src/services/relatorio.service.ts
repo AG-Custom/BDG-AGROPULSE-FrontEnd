@@ -106,6 +106,10 @@ export const relatorioService = {
     return api.get<DreDto>('/relatorios/dre', { params }).then((r) => r.data);
   },
 
+  exportarDre(formato: ExportacaoFormatoValor, params?: DreParams): Promise<Blob> {
+    return exportarBlob('/relatorios/dre', formato, { ...params });
+  },
+
   rankingUnidades(params?: RankingUnidadesParams): Promise<RankingUnidadeItemDto[]> {
     return api
       .get<RankingUnidadeItemDto[]>('/relatorios/ranking-unidades', { params })
@@ -134,6 +138,10 @@ export const relatorioService = {
 
   inadimplencia(): Promise<InadimplenciaDto> {
     return api.get<InadimplenciaDto>('/relatorios/inadimplencia').then((r) => r.data);
+  },
+
+  exportarInadimplencia(formato: ExportacaoFormatoValor): Promise<Blob> {
+    return exportarBlob('/relatorios/inadimplencia', formato);
   },
 
   barter(): Promise<RelatorioBarterDto> {

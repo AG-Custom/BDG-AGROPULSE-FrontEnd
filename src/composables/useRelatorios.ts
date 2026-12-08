@@ -275,6 +275,17 @@ export function useRelatorios() {
     );
   }
 
+  function exportarDre(formato: ExportacaoFormatoValor, params?: DreParams): Promise<boolean> {
+    const sufixo = params?.ano && params?.mes ? `-${params.ano}-${String(params.mes).padStart(2, '0')}` : '';
+    return baixarExportacao(`dre${sufixo}`, formato, () => relatorioService.exportarDre(formato, params));
+  }
+
+  function exportarInadimplencia(formato: ExportacaoFormatoValor): Promise<boolean> {
+    return baixarExportacao('inadimplencia', formato, () =>
+      relatorioService.exportarInadimplencia(formato),
+    );
+  }
+
   function exportarDesempenhoEquipe(
     formato: ExportacaoFormatoValor,
     params?: Omit<DesempenhoEquipeParams, 'exportar'>,
@@ -320,5 +331,7 @@ export function useRelatorios() {
     exportarRankingUnidades,
     exportarRentabilidade,
     exportarDesempenhoEquipe,
+    exportarDre,
+    exportarInadimplencia,
   };
 }

@@ -92,7 +92,7 @@ const mes = ref(agora.getMonth() + 1);
 const ano = ref(agora.getFullYear());
 
 const colunas: QTableColumn<DesempenhoEquipeItemDto>[] = [
-  { name: 'vendedorUsuarioId', label: 'Vendedor', field: 'vendedorUsuarioId', align: 'left' },
+  { name: 'vendedorUsuarioId', label: 'Vendedor', field: (row) => row.vendedorNome ?? '—', align: 'left' },
   { name: 'pedidosFaturados', label: 'Pedidos', field: 'pedidosFaturados', align: 'right' },
   { name: 'faturamento', label: 'Faturamento', field: 'faturamento', align: 'right' },
   { name: 'ticketMedio', label: 'Ticket médio', field: 'ticketMedio', align: 'right' },

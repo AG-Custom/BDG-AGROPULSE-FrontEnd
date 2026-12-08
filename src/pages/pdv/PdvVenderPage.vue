@@ -1,8 +1,23 @@
 <template>
   <q-page class="agro-page">
-    <app-page-header titulo="PDV" subtitulo="Venda de balcão com barcode, pagamentos e troco." />
+    <app-page-header titulo="PDV" subtitulo="Venda de balcão com barcode, pagamentos e troco.">
+      <agro-btn flat icon="history" label="Caixas" descricao="Histórico de caixas" :to="{ name: 'pdv-caixas' }" />
+    </app-page-header>
 
     <section class="agro-section">
+      <agro-form-skeleton v-if="carregandoCaixa && !caixa" />
+      <caixa-pdv-painel
+        v-else
+        :caixa="caixa"
+        :salvando="salvandoCaixa"
+        @abrir="abrirCaixa"
+        @suprimento="suprimento"
+        @sangria="sangria"
+        @fechar="fecharCaixa"
+      />
+    </section>
+
+    <section v-if="caixa" class="agro-section">
       <agro-card>
         <q-form greedy class="agro-formulario" @submit.prevent="salvar">
           <div class="row q-col-gutter-md">
@@ -201,6 +216,9 @@
 
 <script setup lang="ts">
 import AgroCard from 'components/ui/AgroCard.vue';
+import AgroFormSkeleton from 'components/ui/AgroFormSkeleton.vue';
+import CaixaPdvPainel from 'components/pdv/CaixaPdvPainel.vue';
+import { useCaixaPdv } from 'composables/useCaixaPdv';
 import AgroMoneyInput from 'components/ui/AgroMoneyInput.vue';
 import AgroSelectCadastro from 'components/ui/AgroSelectCadastro.vue';
 import { useClientes } from 'composables/useClientes';
@@ -245,6 +263,16 @@ function novoPagamento(): PdvPagamentoFormModel {
 
 const router = useRouter();
 const { salvando, vender } = usePdv();
+const {
+  caixa,
+  carregando: carregandoCaixa,
+  salvando: salvandoCaixa,
+  carregar: carregarCaixa,
+  abrir: abrirCaixa,
+  suprimento,
+  sangria,
+  fechar: fecharCaixa,
+} = useCaixaPdv();
 const { clientes, carregando: carregandoClientes, carregar: carregarClientes } = useClientes();
 const { produtos, carregar: carregarProdutos } = useProdutos();
 const {
@@ -514,6 +542,7 @@ watch(
 );
 
 onMounted(async () => {
+  void carregarCaixa();
   void carregarClientes({ ativo: true });
   void carregarProdutos({ ativo: true });
   await carregarTabelasPermitidas();

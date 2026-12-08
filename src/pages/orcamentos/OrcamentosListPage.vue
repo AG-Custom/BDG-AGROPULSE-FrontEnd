@@ -30,7 +30,7 @@
           />
         </div>
 
-        <agro-table-skeleton v-if="carregando && orcamentos.length === 0" :colunas="6" />
+        <agro-table-skeleton v-if="carregando && orcamentos.length === 0" :colunas="7" />
 
         <empty-state
           v-else-if="!carregando && orcamentos.length === 0"
@@ -121,6 +121,7 @@ const mapaClientes = computed(() => {
 });
 
 const colunas: QTableColumn<OrcamentoResumoDto>[] = [
+  { name: 'numero', label: 'Nº', field: 'numero', align: 'left', sortable: true, format: (v: number) => (v > 0 ? String(v) : '—') },
   { name: 'createdAt', label: 'Criado em', field: 'createdAt', align: 'left', sortable: true },
   { name: 'clienteId', label: 'Cliente', field: 'clienteId', align: 'left' },
   { name: 'valorTotal', label: 'Total', field: 'valorTotal', align: 'right', sortable: true },

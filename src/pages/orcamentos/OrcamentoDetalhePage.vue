@@ -3,6 +3,15 @@
     <app-page-header :titulo="tituloPagina" :subtitulo="subtituloPagina">
       <div class="orcamento-detalhe__acoes">
         <agro-btn
+          v-if="orcamento"
+          flat
+          icon="picture_as_pdf"
+          label="Baixar PDF"
+          descricao="Baixar o orçamento em PDF para enviar ao cliente"
+          :loading="baixandoPdf"
+          @click="baixarPdf(orcamentoId)"
+        />
+        <agro-btn
           v-if="ehAberto"
           flat
           icon="edit"
@@ -158,7 +167,8 @@ import { useRoute, useRouter } from 'vue-router';
 
 const route = useRoute();
 const router = useRouter();
-const { orcamento, carregando, salvando, obter, cancelar, converter } = useOrcamento();
+const { orcamento, carregando, salvando, baixandoPdf, baixarPdf, obter, cancelar, converter } =
+  useOrcamento();
 const { clientes, carregar: carregarClientes } = useClientes();
 const { produtos, carregar: carregarProdutos } = useProdutos();
 const { condicaoOpcoes, carregar: carregarCondicoes } = useCondicoesPagamento();
@@ -171,7 +181,9 @@ const converterForm = reactive({
 
 const orcamentoId = computed(() => route.params.id as string);
 const ehAberto = computed(() => orcamento.value?.status === OrcamentoStatus.Aberto);
-const tituloPagina = computed(() => 'Orçamento');
+const tituloPagina = computed(() =>
+  orcamento.value?.numero ? `Orçamento nº ${orcamento.value.numero}` : 'Orçamento',
+);
 const subtituloPagina = computed(() =>
   orcamento.value ? `Status: ${orcamento.value.status}` : 'Carregando...',
 );

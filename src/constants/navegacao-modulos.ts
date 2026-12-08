@@ -184,6 +184,21 @@ const SECOES_FISCAL: SecaoNavegacao[] = [
         routeName: 'fiscal-notas-entrada-saida',
         permissao: Permissoes.Fiscal.Visualizar,
       },
+      {
+        label: 'Inutilização de numeração',
+        routeName: 'fiscal-inutilizacoes',
+        permissao: Permissoes.Fiscal.Visualizar,
+      },
+      {
+        label: 'Contingência SEFAZ',
+        routeName: 'fiscal-contingencia',
+        permissao: Permissoes.Fiscal.Visualizar,
+      },
+      {
+        label: 'GNRE',
+        routeName: 'fiscal-gnre',
+        permissao: Permissoes.Fiscal.Visualizar,
+      },
     ],
   },
   {
@@ -316,6 +331,11 @@ export const NAVEGACAO_GRUPOS: GrupoNavegacao[] = [
           {
             label: 'PDV — Balcão',
             routeName: 'pdv-vender',
+            permissao: Permissoes.Pdv.Visualizar,
+          },
+          {
+            label: 'Caixas do PDV',
+            routeName: 'pdv-caixas',
             permissao: Permissoes.Pdv.Visualizar,
           },
           {

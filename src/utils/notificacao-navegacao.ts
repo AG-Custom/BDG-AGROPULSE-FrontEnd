@@ -24,6 +24,7 @@ export function rotaDaNotificacao(item: NotificacaoDto): RouteLocationRaw | null
     (tipo === NotificacaoTipo.PedidoAprovado ||
       tipo === NotificacaoTipo.PedidoRecusado ||
       tipo === NotificacaoTipo.PedidoExpirado ||
+      tipo === NotificacaoTipo.PedidoCancelado ||
       modelo.includes('pedido')) &&
     item.idReferencia
   ) {
@@ -102,7 +103,7 @@ export function rotaDaNotificacao(item: NotificacaoDto): RouteLocationRaw | null
   }
 
   if (tipo === NotificacaoTipo.ContingenciaSefaz) {
-    return null;
+    return { name: 'fiscal-contingencia' };
   }
 
   if (tipo === NotificacaoTipo.RecomendacaoPendente) {

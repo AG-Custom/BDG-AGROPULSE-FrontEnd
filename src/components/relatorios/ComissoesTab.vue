@@ -58,7 +58,7 @@ const colunas = computed(() => {
   const base: QTableColumn<ComissaoRepasseItemDto>[] = [
     { name: 'produtoCodigo', label: 'Código', field: 'produtoCodigo', align: 'left' },
     { name: 'produtoDescricao', label: 'Produto', field: 'produtoDescricao', align: 'left' },
-    { name: 'vendedorUsuarioId', label: 'Vendedor', field: 'vendedorUsuarioId', align: 'left' },
+    { name: 'vendedorUsuarioId', label: 'Vendedor', field: (row) => row.vendedorNome ?? '—', align: 'left' },
     { name: 'valorVendido', label: 'Vendido', field: 'valorVendido', align: 'right' },
     { name: 'valorComissao', label: 'Comissão', field: 'valorComissao', align: 'right' },
   ];

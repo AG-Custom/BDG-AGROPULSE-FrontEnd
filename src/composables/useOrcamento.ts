@@ -4,12 +4,14 @@ import { messageService } from 'services/message.service';
 import { orcamentoService } from 'services/orcamento.service';
 import type { ConverterOrcamentoPayload, OrcamentoDto } from 'types/dtos/orcamento.dto';
 import type { PedidoVendaDto } from 'types/dtos/pedido-venda.dto';
+import { baixarArquivo } from 'utils/download';
 import { ref } from 'vue';
 
 export function useOrcamento() {
   const orcamento = ref<OrcamentoDto | null>(null);
   const carregando = ref(false);
   const salvando = ref(false);
+  const baixandoPdf = ref(false);
   const { sucesso, erro } = useNotificacao();
   const { mensagem } = useTratarErroFormulario();
 
@@ -84,10 +86,25 @@ export function useOrcamento() {
     }
   }
 
+  async function baixarPdf(orcamentoId: string): Promise<void> {
+    baixandoPdf.value = true;
+
+    try {
+      const blob = await orcamentoService.baixarPdf(orcamentoId);
+      baixarArquivo(blob, `orcamento-${orcamento.value?.numero ?? orcamentoId}.pdf`);
+    } catch (e) {
+      erro(mensagem(e));
+    } finally {
+      baixandoPdf.value = false;
+    }
+  }
+
   return {
     orcamento,
     carregando,
     salvando,
+    baixandoPdf,
+    baixarPdf,
     obter,
     cancelar,
     converter,

@@ -52,6 +52,12 @@ export interface MovimentacaoEstoqueDto {
   saldoProdutoApos: number;
   justificativa: string | null;
   ocorridoEm: string;
+  estornadaPorMovimentacaoId: string | null;
+  podeSerEstornada: boolean;
+}
+
+export interface EstornarMovimentacaoEstoquePayload {
+  motivo: string;
 }
 
 export interface EstoqueInicialStatusDto {

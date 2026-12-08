@@ -179,6 +179,36 @@ export function useRecebimentosCompra() {
     }
   }
 
+  async function estornar(id: string): Promise<boolean> {
+    const motivo = await messageService.confirmarComJustificativa({
+      titulo: 'Estornar recebimento',
+      mensagem:
+        'Os itens saem do estoque, as contas a pagar deste recebimento são canceladas e o pedido de compra volta a aguardar entrega. A nota fiscal de entrada é mantida. Informe o motivo.',
+      textoConfirmar: 'Estornar recebimento',
+      textoCancelar: 'Voltar',
+      minimoCaracteres: 5,
+      maximoCaracteres: 500,
+      placeholder: 'Ex.: nota lançada em duplicidade',
+    });
+
+    if (!motivo) {
+      return false;
+    }
+
+    salvando.value = true;
+
+    try {
+      recebimento.value = await comprasService.estornarRecebimento(id, { motivo });
+      sucesso('Recebimento estornado.');
+      return true;
+    } catch (e) {
+      erro(mensagem(e));
+      return false;
+    } finally {
+      salvando.value = false;
+    }
+  }
+
   function limparPreview(): void {
     previewXml.value = null;
   }
@@ -289,6 +319,7 @@ export function useRecebimentosCompra() {
     atualizarItens,
     registrarDivergencia,
     confirmar,
+    estornar,
     limparPreview,
     lembrarConversao,
     sincronizarConversoes,

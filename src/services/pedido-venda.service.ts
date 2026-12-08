@@ -1,6 +1,7 @@
 import { api } from 'services/api';
 import type { TravaAprovacaoDto } from 'types/dtos/aprovacao.dto';
 import type {
+  CancelarPedidoVendaPayload,
   CriarPedidoVendaPayload,
   EditarPedidoVendaPayload,
   ListarPedidosVendaParams,
@@ -33,6 +34,12 @@ export const pedidoVendaService = {
     return api.get<PedidoVendaDto>(`/pedidos-venda/${id}`).then((r) => r.data);
   },
 
+  baixarPdf(id: string): Promise<Blob> {
+    return api
+      .get<Blob>(`/pedidos-venda/${id}/pdf`, { responseType: 'blob' })
+      .then((r) => r.data);
+  },
+
   obterTravas(id: string): Promise<TravaAprovacaoDto[]> {
     return api
       .get<TravaAprovacaoDto[]>(`/pedidos-venda/${id}/travas`)
@@ -60,6 +67,12 @@ export const pedidoVendaService = {
   recusar(id: string, payload?: RecusarPedidoVendaPayload): Promise<PedidoVendaDto> {
     return api
       .post<PedidoVendaDto>(`/pedidos-venda/${id}/recusar`, payload ?? {})
+      .then((r) => r.data);
+  },
+
+  cancelar(id: string, payload: CancelarPedidoVendaPayload): Promise<PedidoVendaDto> {
+    return api
+      .post<PedidoVendaDto>(`/pedidos-venda/${id}/cancelar`, payload)
       .then((r) => r.data);
   },
 

@@ -5,6 +5,7 @@
       subtitulo="Status, fila de pendentes e alerta de 168h."
     >
       <agro-btn
+        v-if="podeOperar"
         color="primary"
         unelevated
         icon="sync"
@@ -43,7 +44,7 @@
               <p>{{ status.ativoAte ? formatarData(status.ativoAte) : '—' }}</p>
             </div>
           </div>
-          <div class="row q-col-gutter-md items-end">
+          <div v-if="podeOperar" class="row q-col-gutter-md items-end">
             <div class="col-12 col-md-4">
               <q-select
                 v-model="modoAtivar"
@@ -147,15 +148,17 @@ import AgroCard from 'components/ui/AgroCard.vue';
 import AgroFormSkeleton from 'components/ui/AgroFormSkeleton.vue';
 import AgroTableSkeleton from 'components/ui/AgroTableSkeleton.vue';
 import EmptyState from 'components/ui/EmptyState.vue';
+import { useAuth } from 'composables/useAuth';
 import { useContingenciaFiscal } from 'composables/useContingenciaFiscal';
 import {
   ModoContingenciaAtivarOpcoes,
   type ModoContingenciaFiscalValor,
 } from 'constants/enums';
+import { Permissoes } from 'constants/permissoes';
 import type { QTableColumn } from 'quasar';
 import type { FilaContingenciaDto, NotaFiscalGestaoDto } from 'types/dtos/fiscal-gestao.dto';
 import { formatarData, formatarMoeda } from 'utils/formatters';
-import { onMounted, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 
 const {
   status,
@@ -169,6 +172,8 @@ const {
   reprocessar,
 } = useContingenciaFiscal();
 
+const { possuiPermissao } = useAuth();
+const podeOperar = computed(() => possuiPermissao(Permissoes.Fiscal.Editar));
 const modoAtivar = ref<ModoContingenciaFiscalValor | ''>('');
 
 const colunasPendentes: QTableColumn<FilaContingenciaDto>[] = [

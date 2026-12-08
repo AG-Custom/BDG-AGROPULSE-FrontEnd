@@ -5,6 +5,7 @@ import { pedidoVendaService } from 'services/pedido-venda.service';
 import type { TravaAprovacaoDto } from 'types/dtos/aprovacao.dto';
 import type { PedidoVendaDto } from 'types/dtos/pedido-venda.dto';
 import { PedidoVendaStatus } from 'constants/enums';
+import { baixarArquivo } from 'utils/download';
 import { ref } from 'vue';
 
 export function usePedidoVenda() {
@@ -13,6 +14,7 @@ export function usePedidoVenda() {
   const carregando = ref(false);
   const carregandoTravas = ref(false);
   const salvando = ref(false);
+  const baixandoPdf = ref(false);
   const { sucesso, erro } = useNotificacao();
   const { mensagem } = useTratarErroFormulario();
 
@@ -173,6 +175,36 @@ export function usePedidoVenda() {
     }
   }
 
+  async function cancelar(pedidoId: string): Promise<boolean> {
+    const motivo = await messageService.confirmarComJustificativa({
+      titulo: 'Cancelar pedido',
+      mensagem:
+        'O pedido será cancelado e a reserva de estoque, se houver, será devolvida. Essa ação não pode ser desfeita.',
+      textoConfirmar: 'Cancelar pedido',
+      textoCancelar: 'Voltar',
+      minimoCaracteres: 5,
+      maximoCaracteres: 500,
+      placeholder: 'Informe o motivo do cancelamento',
+    });
+
+    if (!motivo) {
+      return false;
+    }
+
+    salvando.value = true;
+
+    try {
+      pedido.value = await pedidoVendaService.cancelar(pedidoId, { motivo });
+      sucesso('Pedido cancelado.');
+      return true;
+    } catch (e) {
+      erro(mensagem(e));
+      return false;
+    } finally {
+      salvando.value = false;
+    }
+  }
+
   async function faturar(pedidoId: string): Promise<boolean> {
     const confirmou = await messageService.confirmar({
       titulo: 'Faturar pedido',
@@ -200,18 +232,34 @@ export function usePedidoVenda() {
     }
   }
 
+  async function baixarPdf(pedidoId: string): Promise<void> {
+    baixandoPdf.value = true;
+
+    try {
+      const blob = await pedidoVendaService.baixarPdf(pedidoId);
+      baixarArquivo(blob, `pedido-${pedido.value?.numero ?? pedidoId}.pdf`);
+    } catch (e) {
+      erro(mensagem(e));
+    } finally {
+      baixandoPdf.value = false;
+    }
+  }
+
   return {
     pedido,
     travas,
     carregando,
     carregandoTravas,
     salvando,
+    baixandoPdf,
+    baixarPdf,
     obter,
     carregarTravas,
     enviarAprovacao,
     aprovar,
     solicitarRecusa,
     expirar,
+    cancelar,
     faturar,
   };
 }

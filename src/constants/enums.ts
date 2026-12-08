@@ -364,6 +364,7 @@ export const OrigemMovimentacaoEstoque = {
   NfeEntrada: 'NfeEntrada',
   Manutencao: 'Manutencao',
   Contrato: 'Contrato',
+  Estorno: 'Estorno',
 } as const;
 
 export type OrigemMovimentacaoEstoqueValor =
@@ -383,6 +384,7 @@ export const OrigemMovimentacaoEstoqueOpcoes = [
   { label: 'NF-e entrada', value: OrigemMovimentacaoEstoque.NfeEntrada },
   { label: 'Manutenção', value: OrigemMovimentacaoEstoque.Manutencao },
   { label: 'Contrato', value: OrigemMovimentacaoEstoque.Contrato },
+  { label: 'Estorno', value: OrigemMovimentacaoEstoque.Estorno },
 ];
 
 export const MotivoSaidaEstoqueOpcoes = [
@@ -477,6 +479,7 @@ export const PedidoVendaStatus = {
   Faturado: 'Faturado',
   Recusado: 'Recusado',
   Expirado: 'Expirado',
+  Cancelado: 'Cancelado',
 } as const;
 
 export type PedidoVendaStatusValor =
@@ -490,6 +493,7 @@ export const PedidoVendaStatusOpcoes = [
   { label: 'Faturado', value: PedidoVendaStatus.Faturado },
   { label: 'Recusado', value: PedidoVendaStatus.Recusado },
   { label: 'Expirado', value: PedidoVendaStatus.Expirado },
+  { label: 'Cancelado', value: PedidoVendaStatus.Cancelado },
 ];
 
 export const ContaReceberStatus = {
@@ -742,6 +746,7 @@ export const RecebimentoCompraStatus = {
   EmConferencia: 'EmConferencia',
   Confirmado: 'Confirmado',
   Cancelado: 'Cancelado',
+  Estornado: 'Estornado',
 } as const;
 
 export type RecebimentoCompraStatusValorEnum =
@@ -751,6 +756,7 @@ export const RecebimentoCompraStatusOpcoes = [
   { label: 'Em conferência', value: RecebimentoCompraStatus.EmConferencia },
   { label: 'Confirmado', value: RecebimentoCompraStatus.Confirmado },
   { label: 'Cancelado', value: RecebimentoCompraStatus.Cancelado },
+  { label: 'Estornado', value: RecebimentoCompraStatus.Estornado },
 ];
 
 export const PedidoCompraStatus = {
@@ -813,6 +819,7 @@ export const NotificacaoTipo = {
   PedidoAprovado: 'PedidoAprovado',
   PedidoRecusado: 'PedidoRecusado',
   PedidoExpirado: 'PedidoExpirado',
+  PedidoCancelado: 'PedidoCancelado',
   RevisaoLimiteCredito: 'RevisaoLimiteCredito',
   PosVenda: 'PosVenda',
   AniversarioCliente: 'AniversarioCliente',
@@ -845,6 +852,7 @@ export const NotificacaoTipoOpcoes = [
   { label: 'Pedido aprovado', value: NotificacaoTipo.PedidoAprovado },
   { label: 'Pedido recusado', value: NotificacaoTipo.PedidoRecusado },
   { label: 'Pedido expirado', value: NotificacaoTipo.PedidoExpirado },
+  { label: 'Pedido cancelado', value: NotificacaoTipo.PedidoCancelado },
   { label: 'Revisão de limite de crédito', value: NotificacaoTipo.RevisaoLimiteCredito },
   { label: 'Pós-venda', value: NotificacaoTipo.PosVenda },
   { label: 'Aniversário de cliente', value: NotificacaoTipo.AniversarioCliente },
@@ -956,6 +964,22 @@ export const OrcamentoStatusOpcoes = [
   { label: 'Convertido', value: OrcamentoStatus.Convertido },
   { label: 'Cancelado', value: OrcamentoStatus.Cancelado },
 ];
+
+export const SessaoCaixaStatus = {
+  Aberta: 'Aberta',
+  Fechada: 'Fechada',
+} as const;
+
+export type SessaoCaixaStatusValor = (typeof SessaoCaixaStatus)[keyof typeof SessaoCaixaStatus];
+
+export const TipoMovimentoCaixa = {
+  Suprimento: 'Suprimento',
+  Sangria: 'Sangria',
+  Venda: 'Venda',
+  CancelamentoVenda: 'CancelamentoVenda',
+} as const;
+
+export type TipoMovimentoCaixaValor = (typeof TipoMovimentoCaixa)[keyof typeof TipoMovimentoCaixa];
 
 export const PdvVendaStatus = {
   Concluida: 'Concluida',
