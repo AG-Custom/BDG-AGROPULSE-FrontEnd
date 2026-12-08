@@ -36,7 +36,6 @@
             </template>
           </q-select>
           <q-banner v-if="cliente" class="bg-grey-2">{{ cliente.nomeRazao }} — {{ cliente.documento }}</q-banner>
-          <q-select v-model="form.homologacao" outlined label="Ambiente" :options="[{ label: 'Homologação (teste)', value: true }, { label: 'Produção (nota com validade fiscal)', value: false }]" emit-value map-options />
           <q-select
             v-model="form.enderecoId"
             outlined
@@ -57,6 +56,10 @@
             </template>
           </q-select>
           <q-banner v-if="sugestao" class="sugestao-modelo">{{ sugestao.motivo }}</q-banner>
+          <q-banner v-if="sugestao" :class="sugestao.homologacao ? 'bg-grey-2' : 'bg-orange-1'">
+            Ambiente: {{ sugestao.homologacao ? 'Homologação (teste, sem validade fiscal)' : 'Produção (nota com validade fiscal)' }}.
+            Definido na configuração fiscal da empresa.
+          </q-banner>
           <q-select
             v-model="documento"
             outlined

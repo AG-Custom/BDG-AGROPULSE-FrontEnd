@@ -53,6 +53,8 @@ export interface SugestaoModeloDocumentoDto {
   motivo: string;
   nfceDisponivel: boolean;
   motivoNfceIndisponivel?: string | null;
+  /** Ambiente travado pela configuração fiscal da empresa (true = homologação). */
+  homologacao: boolean;
 }
 
 export interface NotaFiscalEventoDto {

@@ -49,7 +49,7 @@ import type {
 } from 'types/dtos/fiscal-gestao.dto';
 
 export interface EmitirNfePayload {
-  homologacao: boolean; enderecoId: string; indicadorInscricaoEstadual: number;
+  enderecoId: string; indicadorInscricaoEstadual: number;
   codigoMunicipioDestinatario: string; inscricaoEstadualDestinatario: string | null;
   consumidorFinal: boolean; presencaComprador: number; naturezaOperacao: string; formaPagamento: string;
 }
