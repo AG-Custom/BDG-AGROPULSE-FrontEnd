@@ -52,7 +52,7 @@
             @atualizar="carregarTabelasPermitidas({ clienteId: formulario.clienteId || null })"
           />
         </div>
-        <div class="col-12 col-md-6">
+        <div v-if="podeVerContratos" class="col-12 col-md-6">
           <q-select
             v-model="formulario.contratoId"
             outlined
@@ -115,6 +115,7 @@
 
 <script setup lang="ts">
 import AgroSelectCadastro from 'components/ui/AgroSelectCadastro.vue';
+import { useAuth } from 'composables/useAuth';
 import { useClientes } from 'composables/useClientes';
 import { useCondicoesPagamento } from 'composables/useCondicoesPagamento';
 import {
@@ -128,6 +129,7 @@ import {
   isPerfilCarteiraVendedor,
   UsuarioStatus,
 } from 'constants/enums';
+import { Permissoes } from 'constants/permissoes';
 import type { QForm } from 'quasar';
 import type { PedidoVendaFormModel } from 'types/dtos/pedido-venda.dto';
 import { formatarMoeda } from 'utils/formatters';
@@ -143,6 +145,10 @@ const formulario = defineModel<PedidoVendaFormModel>('formulario', { required: t
 const formRef = ref<QForm | null>(null);
 const contratosCliente = ref<ContratoComTipo[]>([]);
 const carregandoContratos = ref(false);
+const { possuiPermissao } = useAuth();
+const podeVerContratos = computed(() =>
+  possuiPermissao(Permissoes.Contratos.Visualizar),
+);
 
 const {
   clientes,
@@ -201,7 +207,7 @@ const contratoOpcoes = computed(() =>
 );
 
 async function carregarContratosCliente(clienteId: string): Promise<void> {
-  if (!clienteId) {
+  if (!clienteId || !podeVerContratos.value) {
     contratosCliente.value = [];
     return;
   }

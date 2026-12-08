@@ -20,6 +20,7 @@ const CONFIGURAR_TUDO: MatrizPerfil = {
   [AreaAcesso.Crm]: NivelAcesso.Configurar,
   [AreaAcesso.Bi]: NivelAcesso.Configurar,
   [AreaAcesso.Configuracoes]: NivelAcesso.Configurar,
+  [AreaAcesso.Contratos]: NivelAcesso.Configurar,
 };
 
 const MATRIZ_GERENTE: MatrizPerfil = {
@@ -37,6 +38,7 @@ const MATRIZ_GERENTE: MatrizPerfil = {
   [AreaAcesso.Crm]: NivelAcesso.Editar,
   [AreaAcesso.Bi]: NivelAcesso.Editar,
   [AreaAcesso.Configuracoes]: NivelAcesso.SemAcesso,
+  [AreaAcesso.Contratos]: NivelAcesso.Aprovar,
 };
 
 const MATRIZ_ADMINISTRATIVO: MatrizPerfil = {
@@ -54,6 +56,7 @@ const MATRIZ_ADMINISTRATIVO: MatrizPerfil = {
   [AreaAcesso.Crm]: NivelAcesso.SemAcesso,
   [AreaAcesso.Bi]: NivelAcesso.Editar,
   [AreaAcesso.Configuracoes]: NivelAcesso.SemAcesso,
+  [AreaAcesso.Contratos]: NivelAcesso.Visualizar,
 };
 
 const MATRIZ_OPERACIONAL: MatrizPerfil = {
@@ -62,8 +65,8 @@ const MATRIZ_OPERACIONAL: MatrizPerfil = {
   [AreaAcesso.Compras]: NivelAcesso.Editar,
   [AreaAcesso.Vendas]: NivelAcesso.Editar,
   [AreaAcesso.Producao]: NivelAcesso.Editar,
-  [AreaAcesso.Financeiro]: NivelAcesso.Visualizar,
-  [AreaAcesso.Fiscal]: NivelAcesso.Editar,
+  [AreaAcesso.Financeiro]: NivelAcesso.SemAcesso,
+  [AreaAcesso.Fiscal]: NivelAcesso.SemAcesso,
   [AreaAcesso.Safras]: NivelAcesso.Visualizar,
   [AreaAcesso.Logistica]: NivelAcesso.Editar,
   [AreaAcesso.Rh]: NivelAcesso.SemAcesso,
@@ -71,6 +74,7 @@ const MATRIZ_OPERACIONAL: MatrizPerfil = {
   [AreaAcesso.Crm]: NivelAcesso.Visualizar,
   [AreaAcesso.Bi]: NivelAcesso.SemAcesso,
   [AreaAcesso.Configuracoes]: NivelAcesso.SemAcesso,
+  [AreaAcesso.Contratos]: NivelAcesso.SemAcesso,
 };
 
 const MATRIZ_VENDEDOR: MatrizPerfil = {
@@ -88,6 +92,7 @@ const MATRIZ_VENDEDOR: MatrizPerfil = {
   [AreaAcesso.Crm]: NivelAcesso.Editar,
   [AreaAcesso.Bi]: NivelAcesso.Visualizar,
   [AreaAcesso.Configuracoes]: NivelAcesso.SemAcesso,
+  [AreaAcesso.Contratos]: NivelAcesso.Visualizar,
 };
 
 const MATRIZ_CONSULTOR: MatrizPerfil = {
@@ -105,6 +110,7 @@ const MATRIZ_CONSULTOR: MatrizPerfil = {
   [AreaAcesso.Crm]: NivelAcesso.Editar,
   [AreaAcesso.Bi]: NivelAcesso.Visualizar,
   [AreaAcesso.Configuracoes]: NivelAcesso.SemAcesso,
+  [AreaAcesso.Contratos]: NivelAcesso.Visualizar,
 };
 
 const MATRIZ_RH: MatrizPerfil = {
@@ -122,6 +128,7 @@ const MATRIZ_RH: MatrizPerfil = {
   [AreaAcesso.Crm]: NivelAcesso.SemAcesso,
   [AreaAcesso.Bi]: NivelAcesso.Visualizar,
   [AreaAcesso.Configuracoes]: NivelAcesso.SemAcesso,
+  [AreaAcesso.Contratos]: NivelAcesso.SemAcesso,
 };
 
 export const MatrizPermissoesPorPerfil: Record<PerfilUsuarioValor, MatrizPerfil> =

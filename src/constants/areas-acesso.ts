@@ -15,6 +15,7 @@ export const AreaAcesso = {
   Crm: 'Crm',
   Bi: 'Bi',
   Configuracoes: 'Configuracoes',
+  Contratos: 'Contratos',
 } as const;
 
 export type AreaAcessoValor = (typeof AreaAcesso)[keyof typeof AreaAcesso];
@@ -34,8 +35,6 @@ export const ModulosPorArea: Record<AreaAcessoValor, ModuloPermissao[]> = {
     Permissoes.CategoriasProduto,
     Permissoes.UnidadesMedida,
     Permissoes.TabelasPreco,
-    Permissoes.Unidades,
-    Permissoes.Cnpjs,
   ],
   [AreaAcesso.Estoque]: [Permissoes.Estoque],
   [AreaAcesso.Compras]: [Permissoes.Compras],
@@ -49,7 +48,7 @@ export const ModulosPorArea: Record<AreaAcessoValor, ModuloPermissao[]> = {
     Permissoes.RegrasComissao,
     Permissoes.DevolucoesVenda,
   ],
-  [AreaAcesso.Producao]: [Permissoes.Producao, Permissoes.Contratos],
+  [AreaAcesso.Producao]: [Permissoes.Producao],
   [AreaAcesso.Financeiro]: [
     Permissoes.Financeiro,
     Permissoes.CobrancaCredito,
@@ -66,5 +65,8 @@ export const ModulosPorArea: Record<AreaAcessoValor, ModuloPermissao[]> = {
     Permissoes.Usuarios,
     Permissoes.PermissoesGranulares,
     Permissoes.Auditoria,
+    Permissoes.Unidades,
+    Permissoes.Cnpjs,
   ],
+  [AreaAcesso.Contratos]: [Permissoes.Contratos],
 };
