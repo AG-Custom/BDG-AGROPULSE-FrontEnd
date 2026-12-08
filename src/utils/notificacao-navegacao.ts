@@ -102,6 +102,10 @@ export function rotaDaNotificacao(item: NotificacaoDto): RouteLocationRaw | null
     return { name: 'fiscal-notas-fiscais' };
   }
 
+  if (tipo === NotificacaoTipo.CertificadoVencendo) {
+    return { name: 'fiscal-config' };
+  }
+
   if (tipo === NotificacaoTipo.ContingenciaSefaz) {
     return { name: 'fiscal-contingencia' };
   }

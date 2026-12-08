@@ -560,6 +560,12 @@ export interface CceFormModel {
 
 export type FiltroNfeRecebida = 'Todas' | 'Pendente' | 'SemCiencia';
 
+export interface XmlNfeRecebidaDto {
+  id: string;
+  chaveAcesso: string;
+  xml: string;
+}
+
 export interface NfeRecebidaDto {
   id: string;
   nomeEmitente: string;
@@ -578,6 +584,7 @@ export interface NfeRecebidaDto {
   dataCartaCorrecao: string | null;
   dataCancelamento: string | null;
   justificativaCancelamento: string | null;
+  podeDarEntrada: boolean;
 }
 
 export interface SincronizarNfesRecebidasDto {
