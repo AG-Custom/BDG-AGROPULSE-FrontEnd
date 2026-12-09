@@ -45,7 +45,10 @@
             <q-td :props="props" class="text-metric">{{ props.row.itens.length }}</q-td>
           </template>
           <template #body-cell-status="props">
-            <q-td :props="props"><agro-badge :label="props.row.status" variant="default" /></q-td>
+            <q-td :props="props"><agro-badge
+                :label="rotuloSolicitacaoCompraStatus(props.row.status)"
+                :variant="varianteSolicitacaoCompraStatus(props.row.status)"
+              /></q-td>
           </template>
           <template #body-cell-acoes="props">
             <q-td :props="props">
@@ -63,6 +66,7 @@
 </template>
 
 <script setup lang="ts">
+import { rotuloSolicitacaoCompraStatus, varianteSolicitacaoCompraStatus } from 'utils/compras.helpers';
 import AgroAcoesMenu from 'components/ui/AgroAcoesMenu.vue';
 import AgroBadge from 'components/ui/AgroBadge.vue';
 import AgroCard from 'components/ui/AgroCard.vue';

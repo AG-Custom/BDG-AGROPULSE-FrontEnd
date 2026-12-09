@@ -1,31 +1,57 @@
-import type { PedidoVendaStatusValor } from 'constants/enums';
+import type { PedidoVendaStatusValor, StatusExpedicaoValor } from 'constants/enums';
 
 export interface ExpedicaoPedidoDto {
-  id: string;
+  pedidoId: string;
+  numero: number;
   clienteId: string;
-  vendedorUsuarioId: string;
-  valorTotal: number;
-  status: PedidoVendaStatusValor;
+  clienteNome: string;
+  cidade: string | null;
+  uf: string | null;
+  statusPedido: PedidoVendaStatusValor;
+  statusExpedicao: StatusExpedicaoValor;
   aprovadoEm: string | null;
-  createdAt: string;
+  faturadoEm: string | null;
+  separadoEm: string | null;
+  expedidoEm: string | null;
+  entregueEm: string | null;
+  quantidadeItens: number;
 }
 
-export interface RomaneioLoteSugeridoDto {
-  loteId: string;
+export interface RomaneioLoteDto {
+  loteId: string | null;
   numeroLote: string | null;
   dataValidade: string | null;
-  quantidadeDisponivel: number;
-  quantidadeSugerida: number;
+  quantidade: number;
 }
 
 export interface RomaneioItemDto {
   produtoId: string;
+  produtoCodigo: string;
+  produtoDescricao: string;
+  unidade: string | null;
   quantidade: number;
-  lotesSugeridos: RomaneioLoteSugeridoDto[];
+  lotes: RomaneioLoteDto[];
 }
 
 export interface RomaneioDto {
   pedidoId: string;
+  numero: number;
   clienteId: string;
+  clienteNome: string;
+  endereco: string | null;
+  cidade: string | null;
+  uf: string | null;
+  statusExpedicao: StatusExpedicaoValor;
+  observacao: string | null;
   itens: RomaneioItemDto[];
+}
+
+export interface ListarExpedicaoParams {
+  status?: StatusExpedicaoValor;
+  incluirEntregues?: boolean;
+}
+
+export interface SepararExpedicaoPayload {
+  itens: { produtoId: string; quantidade: number }[];
+  observacao?: string | null;
 }

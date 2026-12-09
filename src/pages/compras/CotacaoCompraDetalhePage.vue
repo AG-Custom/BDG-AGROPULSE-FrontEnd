@@ -26,6 +26,25 @@
           :loading="salvando"
           @click="encerrar"
         />
+        <agro-btn
+          v-if="podeGerarPedidos"
+          color="primary"
+          unelevated
+          icon="shopping_cart"
+          label="Gerar pedidos"
+          descricao="Gerar um pedido de compra em rascunho por fornecedor vencedor"
+          :loading="salvando"
+          @click="gerarPedidos"
+        />
+        <agro-btn
+          v-if="podeCancelar"
+          flat
+          color="negative"
+          label="Cancelar"
+          descricao="Cancelar cotação"
+          :loading="salvando"
+          @click="cancelarCotacao(id)"
+        />
       </div>
     </app-page-header>
 
@@ -36,11 +55,15 @@
           <div class="row q-col-gutter-md">
             <div class="col-md-4">
               <div class="text-caption">Status</div>
-              <agro-badge :label="cotacao.status" variant="default" />
+              <agro-badge :label="rotuloCotacaoStatus(cotacao.status)" variant="default" />
             </div>
             <div class="col-md-4">
               <div class="text-caption">Data limite</div>
               <div>{{ formatarData(cotacao.dataLimite) }}</div>
+            </div>
+            <div v-if="cotacao.pedidosGeradosEm" class="col-md-4">
+              <div class="text-caption">Pedidos gerados em</div>
+              <div>{{ formatarDataHora(cotacao.pedidosGeradosEm) }}</div>
             </div>
             <div v-if="cotacao.enviadoEm" class="col-md-4">
               <div class="text-caption">Enviado em</div>
@@ -125,49 +148,14 @@
           </q-table>
         </agro-card>
 
-        <agro-card>
-          <h3 class="titulo">Comparativo</h3>
-          <empty-state
-            v-if="!comparativo || comparativo.itens.length === 0"
-            titulo="Sem comparativo"
-            descricao="Registre respostas para comparar propostas lado a lado."
-            icon="compare"
-          />
-          <div v-else class="comparativo-lista">
-            <div v-for="item in comparativo.itens" :key="item.itemCotacaoId" class="comparativo-item">
-              <div class="comparativo-item__titulo">
-                {{ rotuloProduto(item.produtoId) }}
-                <span class="text-metric"> — qtd {{ formatarDecimal(item.quantidade) }}</span>
-              </div>
-              <q-table
-                flat
-                bordered
-                hide-pagination
-                row-key="fornecedorId"
-                :rows="item.propostas"
-                :columns="colunasComparativo"
-                :pagination="{ rowsPerPage: 0 }"
-              >
-                <template #body-cell-fornecedorId="props">
-                  <q-td :props="props">{{ rotuloFornecedor(props.row.fornecedorId) }}</q-td>
-                </template>
-                <template #body-cell-precoUnitario="props">
-                  <q-td :props="props" class="text-metric">
-                    {{ formatarMoeda(props.row.precoUnitario) }}
-                  </q-td>
-                </template>
-                <template #body-cell-total="props">
-                  <q-td :props="props" class="text-metric">{{ formatarMoeda(props.row.total) }}</q-td>
-                </template>
-                <template #body-cell-validadeProposta="props">
-                  <q-td :props="props">
-                    {{ props.row.validadeProposta ? formatarData(props.row.validadeProposta) : '—' }}
-                  </q-td>
-                </template>
-              </q-table>
-            </div>
-          </div>
-        </agro-card>
+        <cotacao-comparativo-card
+          :comparativo="comparativo"
+          :pode-escolher="podeEscolherVencedor"
+          :loading="salvando"
+          :rotulo-produto="rotuloProduto"
+          :rotulo-fornecedor="rotuloFornecedor"
+          @escolher="definirVencedor(id, $event)"
+        />
       </template>
 
       <div class="agro-form-actions">
@@ -277,17 +265,18 @@ import AgroFormSkeleton from 'components/ui/AgroFormSkeleton.vue';
 import AgroMoneyInput from 'components/ui/AgroMoneyInput.vue';
 import AgroSelectCadastro from 'components/ui/AgroSelectCadastro.vue';
 import EmptyState from 'components/ui/EmptyState.vue';
+import CotacaoComparativoCard from 'components/compras/CotacaoComparativoCard.vue';
+import { rotuloCotacaoCompraStatus as rotuloCotacaoStatus } from 'utils/compras.helpers';
 import { useCompras } from 'composables/useCompras';
 import { useFornecedores } from 'composables/useFornecedores';
 import { useProdutos } from 'composables/useProdutos';
 import type { QTableColumn } from 'quasar';
 import type {
-  ComparativoCotacaoPropostaDto,
   EnvioCotacaoDto,
   ItemCotacaoDto,
   RespostaCotacaoDto,
 } from 'types/dtos/compras.dto';
-import { formatarData, formatarDecimal, formatarMoeda, parseMascaraMoeda } from 'utils/formatters';
+import { formatarData, formatarDataHora, formatarDecimal, formatarMoeda, parseMascaraMoeda } from 'utils/formatters';
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
@@ -303,6 +292,9 @@ const {
   responderCotacao,
   encerrarCotacao,
   enviarCotacao,
+  cancelarCotacao,
+  definirVencedor,
+  gerarPedidosDaCotacao,
 } = useCompras();
 const { produtos, carregar: carregarProdutos } = useProdutos();
 const { fornecedores, carregar: carregarFornecedores } = useFornecedores();
@@ -330,8 +322,19 @@ const podeResponder = computed(
     cotacao.value?.status === 'EmResposta',
 );
 const podeEncerrar = computed(() => podeResponder.value);
+const podeEscolherVencedor = computed(
+  () =>
+    (cotacao.value?.status === 'EmResposta' || cotacao.value?.status === 'Encerrada') &&
+    !cotacao.value.pedidosGeradosEm,
+);
+const podeGerarPedidos = computed(
+  () => podeEscolherVencedor.value && (cotacao.value?.respostas ?? []).some((r) => r.vencedora),
+);
+const podeCancelar = computed(
+  () => !!cotacao.value && !cotacao.value.pedidosGeradosEm && !['Cancelada', 'Encerrada'].includes(cotacao.value.status),
+);
 const subtitulo = computed(() =>
-  cotacao.value ? `Status: ${cotacao.value.status}` : 'Carregando...',
+  cotacao.value ? `Status: ${rotuloCotacaoStatus(cotacao.value.status)}` : 'Carregando...',
 );
 
 const mapaProdutos = computed(() => {
@@ -370,14 +373,6 @@ const colunasRespostas: QTableColumn<RespostaCotacaoDto>[] = [
   { name: 'condicoesComerciais', label: 'Condições', field: 'condicoesComerciais', align: 'left' },
   { name: 'validadeProposta', label: 'Validade', field: 'validadeProposta', align: 'left' },
 ];
-const colunasComparativo: QTableColumn<ComparativoCotacaoPropostaDto>[] = [
-  { name: 'fornecedorId', label: 'Fornecedor', field: 'fornecedorId', align: 'left' },
-  { name: 'precoUnitario', label: 'Preço', field: 'precoUnitario', align: 'right' },
-  { name: 'total', label: 'Total', field: 'total', align: 'right' },
-  { name: 'prazoEntregaDias', label: 'Prazo', field: 'prazoEntregaDias', align: 'right' },
-  { name: 'condicoesComerciais', label: 'Condições', field: 'condicoesComerciais', align: 'left' },
-  { name: 'validadeProposta', label: 'Validade', field: 'validadeProposta', align: 'left' },
-];
 
 function rotuloProduto(pid: string): string {
   return mapaProdutos.value.get(pid) ?? pid;
@@ -396,6 +391,12 @@ async function salvarResposta(): Promise<void> {
     validadeProposta: resposta.validadeProposta || null,
   });
   if (ok) dialogResposta.value = false;
+}
+
+async function gerarPedidos(): Promise<void> {
+  const gerados = await gerarPedidosDaCotacao(id.value);
+  if (gerados?.length === 1) await router.push({ name: 'pedido-compra-detalhe', params: { id: gerados[0]!.id } });
+  else if (gerados && gerados.length > 1) await router.push({ name: 'pedidos-compra' });
 }
 
 async function encerrar(): Promise<void> {
@@ -441,13 +442,5 @@ onMounted(async () => {
 }
 .dialog {
   min-width: min(440px, 90vw);
-}
-.comparativo-lista {
-  display: grid;
-  gap: var(--spacing-4);
-}
-.comparativo-item__titulo {
-  margin-bottom: var(--spacing-2);
-  font-weight: var(--font-weight-medium);
 }
 </style>

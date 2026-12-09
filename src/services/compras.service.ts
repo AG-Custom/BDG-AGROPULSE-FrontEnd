@@ -1,3 +1,4 @@
+import type { ExportacaoFormatoValor } from 'constants/enums';
 import { api } from 'services/api';
 import type {
   EstornarRecebimentoCompraPayload,
@@ -16,6 +17,8 @@ import type {
   CriarRecebimentoPayload,
   CriarSolicitacaoCompraPayload,
   DefinirAlcadasAprovacaoPayload,
+  DefinirVencedorCotacaoPayload,
+  RecusarSolicitacaoCompraPayload,
   EnviarCotacaoPayload,
   EvolucaoPrecoCompraDto,
   HistoricoCompraDto,
@@ -73,6 +76,24 @@ export const comprasService = {
     return api.post(`/compras/solicitacoes/${id}/cancelar`).then(() => undefined);
   },
 
+  aprovarSolicitacao(id: string): Promise<SolicitacaoCompraDto> {
+    return api
+      .post<SolicitacaoCompraDto>(`/compras/solicitacoes/${id}/aprovar`)
+      .then((r) => r.data);
+  },
+
+  recusarSolicitacao(id: string, payload: RecusarSolicitacaoCompraPayload): Promise<SolicitacaoCompraDto> {
+    return api
+      .post<SolicitacaoCompraDto>(`/compras/solicitacoes/${id}/recusar`, payload)
+      .then((r) => r.data);
+  },
+
+  atenderSolicitacao(id: string): Promise<SolicitacaoCompraDto> {
+    return api
+      .post<SolicitacaoCompraDto>(`/compras/solicitacoes/${id}/atender`)
+      .then((r) => r.data);
+  },
+
   listarCotacoes(params?: ListarCotacoesCompraParams): Promise<CotacaoCompraDto[]> {
     return api
       .get<CotacaoCompraDto[]>('/compras/cotacoes', { params })
@@ -106,6 +127,22 @@ export const comprasService = {
 
   encerrarCotacao(id: string): Promise<void> {
     return api.post(`/compras/cotacoes/${id}/encerrar`).then(() => undefined);
+  },
+
+  cancelarCotacao(id: string): Promise<CotacaoCompraDto> {
+    return api.post<CotacaoCompraDto>(`/compras/cotacoes/${id}/cancelar`).then((r) => r.data);
+  },
+
+  definirVencedorCotacao(id: string, payload: DefinirVencedorCotacaoPayload): Promise<CotacaoCompraDto> {
+    return api
+      .post<CotacaoCompraDto>(`/compras/cotacoes/${id}/vencedores`, payload)
+      .then((r) => r.data);
+  },
+
+  gerarPedidosDaCotacao(id: string): Promise<PedidoCompraDto[]> {
+    return api
+      .post<PedidoCompraDto[]>(`/compras/cotacoes/${id}/gerar-pedidos`)
+      .then((r) => r.data);
   },
 
   enviarCotacao(id: string, payload: EnviarCotacaoPayload): Promise<CotacaoCompraDto> {
@@ -167,6 +204,22 @@ export const comprasService = {
 
   obterPedido(id: string): Promise<PedidoCompraDto> {
     return api.get<PedidoCompraDto>(`/compras/pedidos/${id}`).then((r) => r.data);
+  },
+
+  atualizarPedido(id: string, payload: CriarPedidoCompraPayload): Promise<PedidoCompraDto> {
+    return api.put<PedidoCompraDto>(`/compras/pedidos/${id}`, payload).then((r) => r.data);
+  },
+
+  baixarPdfPedido(id: string): Promise<Blob> {
+    return api
+      .get<Blob>(`/compras/pedidos/${id}/pdf`, { responseType: 'blob' })
+      .then((r) => r.data);
+  },
+
+  exportarPedidos(formato: ExportacaoFormatoValor, params?: ListarPedidosCompraParams): Promise<Blob> {
+    return api
+      .get<Blob>('/compras/pedidos', { params: { ...params, exportar: formato }, responseType: 'blob' })
+      .then((r) => r.data);
   },
 
   criarPedido(payload: CriarPedidoCompraPayload): Promise<PedidoCompraDto> {

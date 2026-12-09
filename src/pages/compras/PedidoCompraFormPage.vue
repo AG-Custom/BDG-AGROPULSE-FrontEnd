@@ -1,6 +1,6 @@
 <template>
   <q-page class="agro-page agro-page--form-wide">
-    <app-page-header titulo="Novo pedido de compra" subtitulo="Informe fornecedor e itens." />
+    <app-page-header :titulo="titulo" subtitulo="Informe fornecedor, condições comerciais e itens." />
 
     <section class="agro-section">
       <agro-card>
@@ -21,6 +21,8 @@
               <q-input v-model="observacao" outlined label="Observação" />
             </div>
           </div>
+
+          <pedido-compra-dados-comerciais v-model="dadosComerciais" :responsavel-opcoes="responsavelOpcoes" />
 
           <div class="header">
             <h3 class="titulo">Itens</h3>
@@ -61,7 +63,14 @@
 
           <div class="agro-form-actions">
             <agro-btn flat label="Cancelar" descricao="Voltar" :to="{ name: 'pedidos-compra' }" />
-            <agro-btn color="primary" unelevated label="Criar" descricao="Criar pedido" type="submit" :loading="salvando" />
+            <agro-btn
+              color="primary"
+              unelevated
+              :label="editando ? 'Salvar' : 'Criar'"
+              :descricao="editando ? 'Salvar alterações do rascunho' : 'Criar pedido'"
+              type="submit"
+              :loading="salvando"
+            />
           </div>
         </q-form>
       </agro-card>
@@ -73,13 +82,19 @@
 import AgroCard from 'components/ui/AgroCard.vue';
 import AgroMoneyInput from 'components/ui/AgroMoneyInput.vue';
 import AgroSelectCadastro from 'components/ui/AgroSelectCadastro.vue';
+import PedidoCompraDadosComerciais, {
+  type DadosComerciaisForm,
+} from 'components/compras/PedidoCompraDadosComerciais.vue';
+import { useAuth } from 'composables/useAuth';
 import { useCompras } from 'composables/useCompras';
 import { useFornecedores } from 'composables/useFornecedores';
 import { useProdutos } from 'composables/useProdutos';
-import { parseMascaraMoeda } from 'utils/formatters';
+import { useUsuarios } from 'composables/useUsuarios';
+import type { CriarPedidoCompraPayload } from 'types/dtos/compras.dto';
+import { formatarMoedaParaInput, parseMascaraMoeda } from 'utils/formatters';
 import { obrigatorio } from 'utils/validators';
 import { computed, onMounted, ref } from 'vue';
-import { useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 
 interface ItemForm {
   chave: string;
@@ -88,8 +103,11 @@ interface ItemForm {
   precoUnitario: string;
 }
 
+const route = useRoute();
 const router = useRouter();
-const { salvando, criarPedido } = useCompras();
+const { pedido, salvando, criarPedido, atualizarPedido, obterPedido } = useCompras();
+const { usuarios, carregar: carregarUsuarios } = useUsuarios();
+const { usuario } = useAuth();
 const { fornecedores, carregar: carregarFornecedores } = useFornecedores();
 const { produtos, carregar: carregarProdutos } = useProdutos();
 
@@ -98,6 +116,22 @@ const observacao = ref('');
 const itens = ref<ItemForm[]>([
   { chave: crypto.randomUUID(), produtoId: '', quantidade: '1', precoUnitario: '' },
 ]);
+const dadosComerciais = ref<DadosComerciaisForm>({
+  previsaoEntrega: '',
+  condicaoPagamento: '',
+  tipoFrete: null,
+  valorFrete: '',
+  responsavelUsuarioId: usuario.value?.id ?? null,
+});
+
+const pedidoId = computed(() => (route.params.id as string | undefined) ?? null);
+const editando = computed(() => pedidoId.value !== null);
+const titulo = computed(() =>
+  editando.value ? `Editar pedido de compra${pedido.value?.numero ? ` nº ${pedido.value.numero}` : ''}` : 'Novo pedido de compra',
+);
+const responsavelOpcoes = computed(() =>
+  usuarios.value.map((u) => ({ label: `${u.nome} ${u.sobrenome}`.trim(), value: u.id })),
+);
 
 const fornecedorOpcoes = computed(() =>
   fornecedores.value.map((f) => ({ label: f.razaoSocial, value: f.id })),
@@ -115,22 +149,60 @@ function adicionar(): void {
   });
 }
 
-async function salvar(): Promise<void> {
-  const criado = await criarPedido({
+function montarPayload(): CriarPedidoCompraPayload {
+  const dados = dadosComerciais.value;
+  return {
     fornecedorId: fornecedorId.value,
+    cotacaoCompraId: pedido.value?.cotacaoCompraId ?? null,
     observacao: observacao.value.trim() || null,
+    previsaoEntrega: dados.previsaoEntrega || null,
+    condicaoPagamento: dados.condicaoPagamento.trim() || null,
+    tipoFrete: dados.tipoFrete,
+    valorFrete: parseMascaraMoeda(dados.valorFrete) ?? 0,
+    responsavelUsuarioId: dados.responsavelUsuarioId,
     itens: itens.value.map((i) => ({
       produtoId: i.produtoId,
       quantidade: Number(i.quantidade),
       precoUnitario: parseMascaraMoeda(i.precoUnitario) ?? 0,
     })),
-  });
-  if (criado) await router.push({ name: 'pedido-compra-detalhe', params: { id: criado.id } });
+  };
+}
+
+async function salvar(): Promise<void> {
+  const salvo = pedidoId.value
+    ? await atualizarPedido(pedidoId.value, montarPayload())
+    : await criarPedido(montarPayload());
+  if (salvo) await router.push({ name: 'pedido-compra-detalhe', params: { id: salvo.id } });
+}
+
+async function carregarParaEdicao(id: string): Promise<void> {
+  if (!(await obterPedido(id)) || !pedido.value) {
+    await router.replace({ name: 'pedidos-compra' });
+    return;
+  }
+  const atual = pedido.value;
+  fornecedorId.value = atual.fornecedorId;
+  observacao.value = atual.observacao ?? '';
+  dadosComerciais.value = {
+    previsaoEntrega: atual.previsaoEntrega ?? '',
+    condicaoPagamento: atual.condicaoPagamento ?? '',
+    tipoFrete: atual.tipoFrete,
+    valorFrete: atual.valorFrete ? formatarMoedaParaInput(atual.valorFrete) : '',
+    responsavelUsuarioId: atual.responsavelUsuarioId,
+  };
+  itens.value = atual.itens.map((i) => ({
+    chave: crypto.randomUUID(),
+    produtoId: i.produtoId,
+    quantidade: String(i.quantidade),
+    precoUnitario: formatarMoedaParaInput(i.precoUnitario),
+  }));
 }
 
 onMounted(() => {
   void carregarFornecedores();
   void carregarProdutos();
+  void carregarUsuarios();
+  if (pedidoId.value) void carregarParaEdicao(pedidoId.value);
 });
 </script>
 
