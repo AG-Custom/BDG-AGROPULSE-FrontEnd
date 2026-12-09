@@ -68,6 +68,7 @@ export function usePdv() {
           produtoId: item.produtoId,
           quantidade: Number(item.quantidade),
           precoUnitario: parsePrecoOpcional(item.precoUnitario),
+          descontoPercentual: Number(item.descontoPercentual) || 0,
           numeroLote: item.numeroLote.trim() || null,
           loteId: item.loteId.trim() || null,
         })),

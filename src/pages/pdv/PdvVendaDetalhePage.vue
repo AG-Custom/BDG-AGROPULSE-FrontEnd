@@ -177,6 +177,7 @@ const colunas: QTableColumn<PdvVendaItemDto>[] = [
   { name: 'produtoId', label: 'Produto', field: 'produtoId', align: 'left' },
   { name: 'quantidade', label: 'Qtd', field: 'quantidade', align: 'right' },
   { name: 'precoUnitario', label: 'Preço', field: 'precoUnitario', align: 'right' },
+  { name: 'descontoPercentual', label: 'Desconto', field: 'descontoPercentual', align: 'right', format: (v: number) => (v > 0 ? `${v}%` : '—') },
   { name: 'subtotal', label: 'Subtotal', field: 'subtotal', align: 'right' },
 ];
 

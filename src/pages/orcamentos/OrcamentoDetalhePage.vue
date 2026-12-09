@@ -24,7 +24,8 @@
           color="primary"
           unelevated
           label="Converter"
-          descricao="Converter em pedido de venda"
+          :disable="orcamento?.vencido"
+          :descricao="orcamento?.vencido ? 'Orçamento vencido: edite a validade para converter' : 'Converter em pedido de venda'"
           :loading="salvando"
           @click="abrirConverter"
         />
@@ -53,10 +54,15 @@
             <div class="col-12 col-md-4">
               <div class="text-caption">Status</div>
               <agro-badge :label="orcamento.status" variant="default" />
+              <agro-badge v-if="orcamento.vencido" label="Vencido" variant="warning" class="q-ml-xs" />
             </div>
             <div class="col-12 col-md-4">
               <div class="text-caption">Total</div>
               <div class="text-metric">{{ formatarMoeda(orcamento.valorTotal) }}</div>
+            </div>
+            <div class="col-12 col-md-4">
+              <div class="text-caption">Válido até</div>
+              <div>{{ formatarData(orcamento.validoAte) }}</div>
             </div>
             <div v-if="orcamento.observacao" class="col-12">
               <div class="text-caption">Observação</div>
@@ -161,7 +167,7 @@ import {
 } from 'constants/enums';
 import type { QTableColumn } from 'quasar';
 import type { OrcamentoItemDto } from 'types/dtos/orcamento.dto';
-import { formatarDecimal, formatarMoeda } from 'utils/formatters';
+import { formatarData, formatarDecimal, formatarMoeda } from 'utils/formatters';
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
@@ -202,6 +208,7 @@ const colunasItens: QTableColumn<OrcamentoItemDto>[] = [
   { name: 'produtoId', label: 'Produto', field: 'produtoId', align: 'left' },
   { name: 'quantidade', label: 'Qtd', field: 'quantidade', align: 'right' },
   { name: 'precoUnitario', label: 'Preço', field: 'precoUnitario', align: 'right' },
+  { name: 'descontoPercentual', label: 'Desconto', field: 'descontoPercentual', align: 'right', format: (v: number) => (v > 0 ? `${v}%` : '—') },
   { name: 'subtotal', label: 'Subtotal', field: 'subtotal', align: 'right' },
 ];
 

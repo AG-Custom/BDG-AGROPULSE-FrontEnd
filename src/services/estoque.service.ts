@@ -1,3 +1,4 @@
+import type { ExportacaoFormatoValor } from 'constants/enums';
 import { api } from 'services/api';
 
 import type {
@@ -55,6 +56,18 @@ export const estoqueService = {
   listarMovimentacoes(params?: ListarMovimentacoesParams): Promise<MovimentacaoEstoqueDto[]> {
     return api
       .get<MovimentacaoEstoqueDto[]>('/estoque/movimentacoes', { params })
+      .then((r) => r.data);
+  },
+
+  exportarMovimentacoes(
+    formato: ExportacaoFormatoValor,
+    params?: ListarMovimentacoesParams,
+  ): Promise<Blob> {
+    return api
+      .get<Blob>('/estoque/movimentacoes', {
+        params: { ...params, exportar: formato },
+        responseType: 'blob',
+      })
       .then((r) => r.data);
   },
 
@@ -122,6 +135,12 @@ export const estoqueService = {
   ): Promise<InventarioDto> {
     return api
       .put<InventarioDto>(`/estoque/inventarios/${inventarioId}/itens/${itemId}`, payload)
+      .then((r) => r.data);
+  },
+
+  cancelarInventario(inventarioId: string): Promise<InventarioDto> {
+    return api
+      .post<InventarioDto>(`/estoque/inventarios/${inventarioId}/cancelar`)
       .then((r) => r.data);
   },
 

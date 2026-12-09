@@ -94,7 +94,7 @@
             :key="item.chave"
             class="row q-col-gutter-md pdv-vender__item"
           >
-            <div class="col-12 col-md-4">
+            <div class="col-12 col-md-3">
               <agro-select-cadastro
                 v-model="item.produtoId"
                 entidade="produto"
@@ -117,6 +117,18 @@
                 label="Preço"
                 :loading="resolvendoPreco"
                 :rules="[obrigatorio]"
+              />
+            </div>
+            <div class="col-6 col-md-2">
+              <q-input
+                v-model="item.descontoPercentual"
+                outlined
+                dense
+                label="Desconto %"
+                type="number"
+                min="0"
+                max="99.99"
+                step="0.01"
               />
             </div>
             <div class="col-6 col-md-2">
@@ -248,6 +260,7 @@ function novoItem(): PdvItemFormModel {
     produtoId: '',
     quantidade: '1',
     precoUnitario: '',
+    descontoPercentual: '0',
     numeroLote: '',
     loteId: '',
   };
@@ -340,7 +353,8 @@ const totalItens = computed(() =>
   formulario.value.itens.reduce((acc, item) => {
     const qtd = Number(item.quantidade) || 0;
     const preco = parseMascaraMoeda(item.precoUnitario) ?? 0;
-    return acc + qtd * preco;
+    const desconto = Number(item.descontoPercentual) || 0;
+    return acc + Math.round(qtd * preco * (1 - desconto / 100) * 100) / 100;
   }, 0),
 );
 
@@ -458,6 +472,7 @@ async function sincronizarItensComTabela(): Promise<void> {
             produtoId: linha.produtoId,
             quantidade: linha.quantidade,
             precoUnitario: linha.precoUnitario,
+            descontoPercentual: '0',
             numeroLote: '',
             loteId: '',
           }))

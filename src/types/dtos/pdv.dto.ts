@@ -5,6 +5,7 @@ export interface PdvVendaItemDto {
   produtoId: string;
   quantidade: number;
   precoUnitario: number;
+  descontoPercentual: number;
   subtotal: number;
 }
 
@@ -50,6 +51,7 @@ export interface PdvItemPayload {
   produtoId: string;
   quantidade: number;
   precoUnitario?: number | null;
+  descontoPercentual: number;
   numeroLote?: string | null;
   loteId?: string | null;
 }
@@ -78,6 +80,7 @@ export interface PdvItemFormModel {
   produtoId: string;
   quantidade: string;
   precoUnitario: string;
+  descontoPercentual: string;
   numeroLote: string;
   loteId: string;
 }

@@ -54,6 +54,9 @@ export interface MovimentacaoEstoqueDto {
   ocorridoEm: string;
   estornadaPorMovimentacaoId: string | null;
   podeSerEstornada: boolean;
+  produtoCodigo?: string | null;
+  produtoDescricao?: string | null;
+  numeroLote?: string | null;
 }
 
 export interface EstornarMovimentacaoEstoquePayload {
@@ -76,6 +79,8 @@ export interface InventarioItemDto {
   quantidadeContada: number | null;
   diferenca: number | null;
   ajustado: boolean;
+  loteId?: string | null;
+  numeroLote?: string | null;
 }
 
 export interface InventarioDto {
@@ -87,6 +92,7 @@ export interface InventarioDto {
   concluidoEm: string | null;
   categoriaProdutoId: string | null;
   itens: InventarioItemDto[];
+  canceladoEm?: string | null;
 }
 
 export interface AlertaEstoqueMinimoDto {

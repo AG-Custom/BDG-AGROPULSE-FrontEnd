@@ -35,6 +35,25 @@ export interface CurvaAbcLucratividadeParams {
   exportar?: ExportacaoFormatoValor;
 }
 
+export interface ComissaoVendedorPedidoDto {
+  pedidoId: string;
+  numero: number;
+  faturadoEm: string;
+  clienteId: string;
+  clienteNome: string | null;
+  vendedorUsuarioId: string;
+  vendedorNome: string | null;
+  valorTotal: number;
+  valorComissao: number;
+}
+
+export interface ComissoesVendedorParams {
+  de?: string;
+  ate?: string;
+  vendedorUsuarioId?: string;
+  exportar?: ExportacaoFormatoValor;
+}
+
 export interface ComissoesRepasseParams {
   produtoId?: string;
   exportar?: ExportacaoFormatoValor;

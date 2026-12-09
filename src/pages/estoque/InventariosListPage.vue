@@ -50,7 +50,7 @@
             <q-td :props="props">
               <agro-badge
                 :label="rotuloStatus(props.row.status)"
-                :variant="props.row.status === InventarioStatus.Aberto ? 'accent' : 'success'"
+                :variant="props.row.status === InventarioStatus.Aberto ? 'accent' : props.row.status === InventarioStatus.Cancelado ? 'default' : 'success'"
               />
             </q-td>
           </template>

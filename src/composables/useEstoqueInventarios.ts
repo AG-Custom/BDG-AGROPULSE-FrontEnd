@@ -110,6 +110,32 @@ export function useEstoqueInventarios() {
     }
   }
 
+  async function solicitarCancelamento(inventarioId: string): Promise<boolean> {
+    const confirmou = await messageService.confirmar({
+      titulo: 'Cancelar inventário',
+      mensagem: 'O inventário será cancelado sem ajustar o estoque. As contagens feitas serão descartadas. Deseja continuar?',
+      textoConfirmar: 'Cancelar inventário',
+      icone: 'warning',
+    });
+
+    if (!confirmou) {
+      return false;
+    }
+
+    salvando.value = true;
+
+    try {
+      inventario.value = await estoqueService.cancelarInventario(inventarioId);
+      sucesso('Inventário cancelado.');
+      return true;
+    } catch (e) {
+      erro(mensagem(e));
+      return false;
+    } finally {
+      salvando.value = false;
+    }
+  }
+
   return {
     inventarios,
     inventario,
@@ -120,5 +146,6 @@ export function useEstoqueInventarios() {
     iniciar,
     registrarContagem,
     solicitarConclusao,
+    solicitarCancelamento,
   };
 }

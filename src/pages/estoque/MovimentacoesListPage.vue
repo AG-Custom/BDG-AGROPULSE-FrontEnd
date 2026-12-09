@@ -71,6 +71,8 @@
             class="estoque-movimentacoes__periodo"
             :options="AtalhoPeriodoEstoqueOpcoes"
           />
+
+          <relatorio-export-buttons :loading="exportando" @exportar="onExportar" />
         </div>
 
         <agro-table-skeleton v-if="carregando && movimentacoes.length === 0" :colunas="7" />
@@ -101,7 +103,10 @@
 
           <template #body-cell-produtoId="props">
             <q-td :props="props">
-              {{ rotuloProduto(props.row.produtoId) }}
+              {{ props.row.produtoDescricao ?? rotuloProduto(props.row.produtoId) }}
+              <div v-if="props.row.numeroLote" class="text-caption text-secondary">
+                Lote {{ props.row.numeroLote }}
+              </div>
             </q-td>
           </template>
 
@@ -209,6 +214,7 @@
 
 <script setup lang="ts">
 import AjusteEstoqueFormulario from 'components/estoque/AjusteEstoqueFormulario.vue';
+import RelatorioExportButtons from 'components/relatorios/RelatorioExportButtons.vue';
 import EntradaEstoqueFormulario from 'components/estoque/EntradaEstoqueFormulario.vue';
 import SaidaEstoqueFormulario from 'components/estoque/SaidaEstoqueFormulario.vue';
 import AgroAcoesMenu from 'components/ui/AgroAcoesMenu.vue';
@@ -225,6 +231,7 @@ import {
   TipoMovimentacaoEstoque,
   TipoMovimentacaoEstoqueOpcoes,
   type AtalhoPeriodoEstoqueValor,
+  type ExportacaoFormatoValor,
   type OrigemMovimentacaoEstoqueValor,
   type TipoMovimentacaoEstoqueValor,
 } from 'constants/enums';
@@ -250,6 +257,8 @@ const {
   registrarSaida,
   registrarAjuste,
   estornar,
+  exportar,
+  exportando,
 } = useEstoqueMovimentacoes();
 
 const { possuiPermissao } = useAuth();
@@ -336,12 +345,20 @@ function varianteTipo(
   return 'accent';
 }
 
-async function recarregar(): Promise<void> {
-  await carregar({
+function filtrosAtuais() {
+  return {
     produtoId: filtroProduto.value || undefined,
     tipo: filtroTipo.value || undefined,
     atalho: filtroAtalho.value || undefined,
-  });
+  };
+}
+
+async function recarregar(): Promise<void> {
+  await carregar(filtrosAtuais());
+}
+
+async function onExportar(formato: ExportacaoFormatoValor): Promise<void> {
+  await exportar(formato, filtrosAtuais());
 }
 
 function abrirDialog(modo: ModoDialog): void {
