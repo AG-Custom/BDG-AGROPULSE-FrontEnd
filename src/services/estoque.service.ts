@@ -20,6 +20,8 @@ import type {
   LoteDto,
   EstornarMovimentacaoEstoquePayload,
   MovimentacaoEstoqueDto,
+  PaginaDto,
+  PaginaMovimentacoesDto,
   ProdutoPorCodigoDto,
   RegistrarContagemInventarioPayload,
   ReservaStatusDto,
@@ -33,6 +35,10 @@ import type { GenealogiaLoteDto } from 'types/dtos/producao.dto';
 export const estoqueService = {
   listarLotes(params?: ListarLotesParams): Promise<LoteDto[]> {
     return api.get<LoteDto[]>('/estoque/lotes', { params }).then((r) => r.data);
+  },
+
+  listarLotesPaginado(params: ListarLotesParams): Promise<PaginaDto<LoteDto>> {
+    return api.get<PaginaDto<LoteDto>>('/estoque/lotes', { params }).then((r) => r.data);
   },
 
   garantirLote(payload: GarantirLoteProdutoPayload): Promise<LoteDto> {
@@ -53,9 +59,13 @@ export const estoqueService = {
     return api.get<SaldoProdutoDto[]>('/estoque/saldos', { params }).then((r) => r.data);
   },
 
-  listarMovimentacoes(params?: ListarMovimentacoesParams): Promise<MovimentacaoEstoqueDto[]> {
+  listarSaldosPaginado(params: ListarSaldosParams): Promise<PaginaDto<SaldoProdutoDto>> {
+    return api.get<PaginaDto<SaldoProdutoDto>>('/estoque/saldos', { params }).then((r) => r.data);
+  },
+
+  listarMovimentacoes(params: ListarMovimentacoesParams): Promise<PaginaMovimentacoesDto> {
     return api
-      .get<MovimentacaoEstoqueDto[]>('/estoque/movimentacoes', { params })
+      .get<PaginaMovimentacoesDto>('/estoque/movimentacoes', { params })
       .then((r) => r.data);
   },
 

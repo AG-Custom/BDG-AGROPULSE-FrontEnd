@@ -9,6 +9,10 @@ export function useEstoqueLotes() {
   const lotes = ref<LoteDto[]>([]);
   const genealogia = ref<GenealogiaLoteDto | null>(null);
   const carregando = ref(false);
+  const total = ref(0);
+  const pagina = ref(1);
+  const tamanho = ref(25);
+  const ultimosParams = ref<ListarLotesParams | undefined>();
   const carregandoGenealogia = ref(false);
   const { erro } = useNotificacao();
   const { mensagem } = useTratarErroFormulario();
@@ -23,6 +27,31 @@ export function useEstoqueLotes() {
     } finally {
       carregando.value = false;
     }
+  }
+
+  async function carregarPagina(params?: ListarLotesParams): Promise<void> {
+    ultimosParams.value = params;
+    carregando.value = true;
+
+    try {
+      const resposta = await estoqueService.listarLotesPaginado({
+        ...params,
+        pagina: pagina.value,
+        tamanho: tamanho.value,
+      });
+      lotes.value = resposta.itens;
+      total.value = resposta.total;
+    } catch (e) {
+      erro(mensagem(e));
+    } finally {
+      carregando.value = false;
+    }
+  }
+
+  async function irParaPagina(novaPagina: number, novoTamanho: number): Promise<void> {
+    pagina.value = novaPagina;
+    tamanho.value = novoTamanho;
+    await carregarPagina(ultimosParams.value);
   }
 
   async function garantirLote(payload: GarantirLoteProdutoPayload): Promise<LoteDto | null> {
@@ -54,6 +83,11 @@ export function useEstoqueLotes() {
     carregando,
     carregandoGenealogia,
     carregar,
+    carregarPagina,
+    irParaPagina,
+    total,
+    pagina,
+    tamanho,
     garantirLote,
     obterGenealogia,
   };

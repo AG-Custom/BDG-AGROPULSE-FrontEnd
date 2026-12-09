@@ -50,7 +50,9 @@
           :rows="saldos"
           :columns="colunas"
           :loading="carregando"
+          v-model:pagination="paginacao"
           :rows-per-page-options="[10, 25, 50]"
+          @request="aoPaginar"
         >
           <template #body-cell-produtoId="props">
             <q-td :props="props">
@@ -106,7 +108,18 @@ import type { SaldoProdutoDto } from 'types/dtos/estoque.dto';
 import { formatarDecimal, formatarMoeda } from 'utils/formatters';
 import { computed, onMounted, ref, watch } from 'vue';
 
-const { saldos, carregando, carregar } = useEstoqueSaldos();
+const { saldos, carregando, carregar, total, pagina, tamanho, irParaPagina } = useEstoqueSaldos();
+
+const paginacao = computed(() => ({
+  page: pagina.value,
+  rowsPerPage: tamanho.value,
+  rowsNumber: total.value,
+}));
+
+async function aoPaginar(props: { pagination: { page: number; rowsPerPage: number } }): Promise<void> {
+  await irParaPagina(props.pagination.page, props.pagination.rowsPerPage);
+}
+
 const {
   produtoOpcoes,
   carregando: carregandoProdutos,
@@ -151,6 +164,7 @@ const descricaoVazia = computed(() =>
 const importacaoAberta = ref(false);
 
 async function recarregar(): Promise<void> {
+  pagina.value = 1;
   await carregar({
     produtoId: filtroProduto.value || undefined,
   });

@@ -5,6 +5,9 @@
   >
     <div class="painel">
       <div class="agro-filter-bar">
+        <q-input v-model="de" outlined dense label="De" type="date" class="filtro" />
+        <q-input v-model="ate" outlined dense label="Até" type="date" class="filtro" />
+        <filtro-cliente-select v-model="clienteId" />
         <agro-btn
           color="primary"
           unelevated
@@ -13,6 +16,7 @@
           :loading="carregando"
           @click="atualizar"
         />
+        <relatorio-export-buttons :loading="exportando" @exportar="exportar" />
       </div>
 
       <agro-form-skeleton v-if="carregando && !barter" :campos="4" />
@@ -102,9 +106,24 @@ import { useRelatorios } from 'composables/useRelatorios';
 import type { QTableColumn } from 'quasar';
 import type { RelatorioBarterItemDto } from 'types/dtos/relatorio.dto';
 import { formatarDecimal, formatarMoeda } from 'utils/formatters';
-import { onMounted } from 'vue';
+import FiltroClienteSelect from 'components/relatorios/FiltroClienteSelect.vue';
+import RelatorioExportButtons from 'components/relatorios/RelatorioExportButtons.vue';
+import type { ExportacaoFormatoValor } from 'constants/enums';
+import { onMounted, ref } from 'vue';
 
-const { barter, carregando, carregarBarter } = useRelatorios();
+const { barter, carregando, exportando, carregarBarter, exportarBarter } = useRelatorios();
+
+const clienteId = ref<string | null>(null);
+const de = ref('');
+const ate = ref('');
+
+function filtros(): { de?: string; ate?: string; clienteId?: string } {
+  return {
+    de: de.value || undefined,
+    ate: ate.value || undefined,
+    clienteId: clienteId.value || undefined,
+  };
+}
 
 const colunas: QTableColumn<RelatorioBarterItemDto>[] = [
   { name: 'clienteNome', label: 'Cliente', field: 'clienteNome', align: 'left' },
@@ -116,7 +135,11 @@ const colunas: QTableColumn<RelatorioBarterItemDto>[] = [
 ];
 
 async function atualizar(): Promise<void> {
-  await carregarBarter();
+  await carregarBarter(filtros());
+}
+
+async function exportar(formato: ExportacaoFormatoValor): Promise<void> {
+  await exportarBarter(formato, filtros());
 }
 
 onMounted(() => {
@@ -127,5 +150,8 @@ onMounted(() => {
 <style scoped>
 .painel {
   padding-top: var(--spacing-4);
+}
+.filtro {
+  min-width: 160px;
 }
 </style>

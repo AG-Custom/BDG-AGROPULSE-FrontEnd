@@ -1,6 +1,9 @@
 <template>
   <div class="painel">
     <div class="agro-filter-bar">
+      <q-input v-model="de" outlined dense label="Vencimento de" type="date" class="filtro-data" />
+      <q-input v-model="ate" outlined dense label="Vencimento até" type="date" class="filtro-data" />
+      <filtro-cliente-select v-model="clienteId" />
       <agro-btn
         color="primary"
         unelevated
@@ -9,7 +12,7 @@
         :loading="carregando"
         @click="atualizar"
       />
-      <relatorio-export-buttons :loading="exportando" @exportar="exportarInadimplencia" />
+      <relatorio-export-buttons :loading="exportando" @exportar="exportar" />
     </div>
 
     <agro-form-skeleton v-if="carregando && !inadimplencia" :campos="3" />
@@ -134,6 +137,7 @@
 </template>
 
 <script setup lang="ts">
+import FiltroClienteSelect from 'components/relatorios/FiltroClienteSelect.vue';
 import RelatorioExportButtons from 'components/relatorios/RelatorioExportButtons.vue';
 import AgroFormSkeleton from 'components/ui/AgroFormSkeleton.vue';
 import AgroTableSkeleton from 'components/ui/AgroTableSkeleton.vue';
@@ -146,9 +150,22 @@ import type {
   InadimplenciaPorVendedorDto,
 } from 'types/dtos/relatorio.dto';
 import { formatarDecimal, formatarMoeda } from 'utils/formatters';
-import { computed, onMounted } from 'vue';
+import type { ExportacaoFormatoValor } from 'constants/enums';
+import { computed, onMounted, ref } from 'vue';
 
 const { inadimplencia, carregando, exportando, carregarInadimplencia, exportarInadimplencia } = useRelatorios();
+
+const de = ref('');
+const ate = ref('');
+const clienteId = ref<string | null>(null);
+
+function filtros(): { de?: string; ate?: string; clienteId?: string } {
+  return {
+    de: de.value || undefined,
+    ate: ate.value || undefined,
+    clienteId: clienteId.value || undefined,
+  };
+}
 
 const aging = computed(() => {
   const d = inadimplencia.value;
@@ -193,7 +210,11 @@ const colunasCliente: QTableColumn<InadimplenciaClienteRiscoDto>[] = [
 ];
 
 async function atualizar(): Promise<void> {
-  await carregarInadimplencia();
+  await carregarInadimplencia(filtros());
+}
+
+async function exportar(formato: ExportacaoFormatoValor): Promise<void> {
+  await exportarInadimplencia(formato, filtros());
 }
 
 onMounted(() => {
@@ -202,6 +223,9 @@ onMounted(() => {
 </script>
 
 <style scoped>
+.filtro-data {
+  min-width: 160px;
+}
 .painel {
   padding-top: var(--spacing-4);
 }

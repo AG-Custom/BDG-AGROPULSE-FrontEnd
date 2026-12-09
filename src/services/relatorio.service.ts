@@ -27,6 +27,7 @@ import type {
   RankingUnidadesParams,
   RelatorioBarterDto,
   RentabilidadeItemDto,
+  PeriodoRelatorioParams,
   RentabilidadeParams,
 } from 'types/dtos/relatorio.dto';
 
@@ -161,16 +162,28 @@ export const relatorioService = {
     return exportarBlob('/relatorios/rentabilidade', formato, params);
   },
 
-  inadimplencia(): Promise<InadimplenciaDto> {
-    return api.get<InadimplenciaDto>('/relatorios/inadimplencia').then((r) => r.data);
+  inadimplencia(params?: PeriodoRelatorioParams): Promise<InadimplenciaDto> {
+    return api
+      .get<InadimplenciaDto>('/relatorios/inadimplencia', { params })
+      .then((r) => r.data);
   },
 
-  exportarInadimplencia(formato: ExportacaoFormatoValor): Promise<Blob> {
-    return exportarBlob('/relatorios/inadimplencia', formato);
+  exportarInadimplencia(
+    formato: ExportacaoFormatoValor,
+    params?: PeriodoRelatorioParams,
+  ): Promise<Blob> {
+    return exportarBlob('/relatorios/inadimplencia', formato, { ...params });
   },
 
-  barter(): Promise<RelatorioBarterDto> {
-    return api.get<RelatorioBarterDto>('/relatorios/barter').then((r) => r.data);
+  barter(params?: PeriodoRelatorioParams): Promise<RelatorioBarterDto> {
+    return api.get<RelatorioBarterDto>('/relatorios/barter', { params }).then((r) => r.data);
+  },
+
+  exportarBarter(
+    formato: ExportacaoFormatoValor,
+    params?: PeriodoRelatorioParams,
+  ): Promise<Blob> {
+    return exportarBlob('/relatorios/barter', formato, { ...params });
   },
 
   despesasCentroCusto(params?: {
@@ -182,10 +195,24 @@ export const relatorioService = {
       .then((r) => r.data);
   },
 
-  contasFinanceiras(): Promise<ContasFinanceirasDto> {
+  exportarDespesasCentroCusto(
+    formato: ExportacaoFormatoValor,
+    params?: { de?: string; ate?: string },
+  ): Promise<Blob> {
+    return exportarBlob('/relatorios/despesas-centro-custo', formato, params);
+  },
+
+  contasFinanceiras(params?: PeriodoRelatorioParams): Promise<ContasFinanceirasDto> {
     return api
-      .get<ContasFinanceirasDto>('/relatorios/contas-financeiras')
+      .get<ContasFinanceirasDto>('/relatorios/contas-financeiras', { params })
       .then((r) => r.data);
+  },
+
+  exportarContasFinanceiras(
+    formato: ExportacaoFormatoValor,
+    params?: PeriodoRelatorioParams,
+  ): Promise<Blob> {
+    return exportarBlob('/relatorios/contas-financeiras', formato, { ...params });
   },
 
   desempenhoEquipe(params?: DesempenhoEquipeParams): Promise<DesempenhoEquipeItemDto[]> {

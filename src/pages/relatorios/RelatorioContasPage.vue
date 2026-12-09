@@ -5,6 +5,9 @@
   >
     <div class="painel">
       <div class="agro-filter-bar">
+        <q-input v-model="de" outlined dense label="Vencimento de" type="date" class="filtro" />
+        <q-input v-model="ate" outlined dense label="Vencimento até" type="date" class="filtro" />
+        <filtro-cliente-select v-model="clienteId" />
         <agro-btn
           color="primary"
           unelevated
@@ -13,6 +16,7 @@
           :loading="carregando"
           @click="atualizar"
         />
+        <relatorio-export-buttons :loading="exportando" @exportar="exportar" />
       </div>
 
       <agro-form-skeleton v-if="carregando && !contasFinanceiras" :campos="4" />
@@ -72,9 +76,30 @@ import { useRelatorios } from 'composables/useRelatorios';
 import type { QTableColumn } from 'quasar';
 import type { ContasFinanceirasFaixaDto } from 'types/dtos/relatorio.dto';
 import { formatarMoeda } from 'utils/formatters';
-import { computed, onMounted } from 'vue';
+import FiltroClienteSelect from 'components/relatorios/FiltroClienteSelect.vue';
+import RelatorioExportButtons from 'components/relatorios/RelatorioExportButtons.vue';
+import type { ExportacaoFormatoValor } from 'constants/enums';
+import { computed, onMounted, ref } from 'vue';
 
-const { contasFinanceiras, carregando, carregarContasFinanceiras } = useRelatorios();
+const {
+  contasFinanceiras,
+  carregando,
+  exportando,
+  carregarContasFinanceiras,
+  exportarContasFinanceiras,
+} = useRelatorios();
+
+const clienteId = ref<string | null>(null);
+const de = ref('');
+const ate = ref('');
+
+function filtros(): { de?: string; ate?: string; clienteId?: string } {
+  return {
+    de: de.value || undefined,
+    ate: ate.value || undefined,
+    clienteId: clienteId.value || undefined,
+  };
+}
 
 interface LinhaFaixa extends ContasFinanceirasFaixaDto {
   faixa: string;
@@ -106,7 +131,11 @@ const linhasPagar = computed(() =>
 );
 
 async function atualizar(): Promise<void> {
-  await carregarContasFinanceiras();
+  await carregarContasFinanceiras(filtros());
+}
+
+async function exportar(formato: ExportacaoFormatoValor): Promise<void> {
+  await exportarContasFinanceiras(formato, filtros());
 }
 
 onMounted(() => {
@@ -117,6 +146,9 @@ onMounted(() => {
 <style scoped>
 .painel {
   padding-top: var(--spacing-4);
+}
+.filtro {
+  min-width: 160px;
 }
 .secao-titulo {
   font-family: var(--font-display);
