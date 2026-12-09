@@ -50,7 +50,7 @@
           <div class="row q-col-gutter-md">
             <div class="col-6 col-md-3 col-lg-2">
               <div class="text-caption">Status</div>
-              <agro-badge :label="rotuloStatus(recebimento.status)" variant="default" />
+              <agro-badge :label="rotuloStatus(recebimento.status)" :variant="varianteStatus(recebimento.status)" />
             </div>
             <div class="col-6 col-md-3 col-lg-3">
               <div class="text-caption">Fornecedor</div>
@@ -251,6 +251,7 @@
 </template>
 
 <script setup lang="ts">
+import { varianteStatus } from 'utils/status-badge';
 import RecebimentoNfeItemCard, {
   type RecebimentoNfeItemFormModel,
 } from 'components/compras/RecebimentoNfeItemCard.vue';

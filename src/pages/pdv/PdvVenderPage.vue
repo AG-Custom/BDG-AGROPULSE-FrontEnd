@@ -183,7 +183,13 @@
                 />
               </div>
               <div class="col-8 col-md-5">
-                <AgroMoneyInput v-model="pagamento.valor" dense label="Valor" :rules="[obrigatorio]" />
+                <AgroMoneyInput
+                  v-model="pagamento.valor"
+                  dense
+                  label="Valor"
+                  :rules="[obrigatorio]"
+                  @update:model-value="marcarPagamentoManual(pagamento.chave)"
+                />
               </div>
               <div class="col-4 col-md-2">
                 <agro-btn
@@ -367,6 +373,34 @@ const totalPago = computed(() =>
 
 const troco = computed(() => Math.max(0, totalPago.value - totalItens.value));
 
+const pagamentosEditadosManualmente = new Set<string>();
+
+function marcarPagamentoManual(chave: string): void {
+  pagamentosEditadosManualmente.add(chave);
+}
+
+function preencherValorDoPagamento(): void {
+  const pagamentos = formulario.value.pagamentos;
+  const automatico = [...pagamentos]
+    .reverse()
+    .find((p) => !pagamentosEditadosManualmente.has(p.chave));
+  if (!automatico) {
+    return;
+  }
+
+  const jaPagoNosOutros = pagamentos
+    .filter((p) => p !== automatico)
+    .reduce((acc, p) => acc + (parseMascaraMoeda(p.valor) ?? 0), 0);
+  const restante = Math.round((totalItens.value - jaPagoNosOutros) * 100) / 100;
+  automatico.valor = restante > 0 ? formatarMoedaParaInput(restante) : '';
+}
+
+watch(
+  [totalItens, () => formulario.value.pagamentos.length, () => formulario.value.aPrazo],
+  preencherValorDoPagamento,
+  { immediate: true },
+);
+
 function filtrarClientes(val: string, update: (fn: () => void) => void): void {
   update(() => {
     filtroCliente.value = val;
@@ -433,7 +467,10 @@ function adicionarPagamento(): void {
 
 function removerPagamento(index: number): void {
   if (formulario.value.pagamentos.length > 1) {
-    formulario.value.pagamentos.splice(index, 1);
+    const [removido] = formulario.value.pagamentos.splice(index, 1);
+    if (removido) {
+      pagamentosEditadosManualmente.delete(removido.chave);
+    }
   }
 }
 

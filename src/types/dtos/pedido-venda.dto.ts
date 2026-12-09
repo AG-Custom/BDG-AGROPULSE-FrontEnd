@@ -1,4 +1,4 @@
-import type { FormaPagamentoValor, PedidoVendaStatusValor, ExportacaoPedidoFormatoValor } from 'constants/enums';
+import type { FormaPagamentoValor, OrigemVendaValor, PedidoVendaStatusValor, ExportacaoPedidoFormatoValor } from 'constants/enums';
 import type { TravaAprovacaoDto } from 'types/dtos/aprovacao.dto';
 
 export interface PedidoVendaItemDto {
@@ -92,6 +92,28 @@ export interface PedidoVendaFormModel {
   tabelaPrecoId: string;
   contratoId: string;
   itens: PedidoVendaItemFormModel[];
+}
+
+export interface VendaConsolidadaDto {
+  origem: OrigemVendaValor;
+  id: string;
+  numero: number;
+  clienteId: string | null;
+  clienteNome: string | null;
+  vendedorUsuarioId: string | null;
+  valorTotal: number;
+  status: string;
+  createdAt: string;
+  dataExpiracao: string | null;
+}
+
+export interface ListarVendasParams {
+  de?: string;
+  ate?: string;
+  clienteId?: string;
+  origem?: OrigemVendaValor;
+  status?: string;
+  vendedorId?: string;
 }
 
 export interface ListarPedidosVendaParams {

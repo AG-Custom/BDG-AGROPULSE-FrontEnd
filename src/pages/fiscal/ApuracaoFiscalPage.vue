@@ -37,7 +37,7 @@
           <agro-badge
             v-if="apuracao"
             :label="fechada ? 'Fechada' : 'Aberta'"
-            :variant="fechada ? 'success' : 'warning'"
+            :variant="varianteStatus(fechada ? 'Fechada' : 'Aberta')"
           />
         </div>
       </agro-card>
@@ -107,6 +107,7 @@
 </template>
 
 <script setup lang="ts">
+import { varianteStatus } from 'utils/status-badge';
 import AjusteApuracaoDialog from 'components/fiscal/AjusteApuracaoDialog.vue';
 import ApuracaoAjustesTable from 'components/fiscal/ApuracaoAjustesTable.vue';
 import ApuracaoLancamentosTable from 'components/fiscal/ApuracaoLancamentosTable.vue';

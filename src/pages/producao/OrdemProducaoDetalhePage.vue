@@ -47,7 +47,7 @@
           <div class="row q-col-gutter-md">
             <div class="col-md-3">
               <div class="text-caption">Status</div>
-              <agro-badge :label="ordem.status" variant="default" />
+              <agro-badge :label="ordem.status" :variant="varianteStatus(ordem.status)" />
             </div>
             <div class="col-md-4">
               <div class="text-caption">Produto saída</div>
@@ -253,6 +253,7 @@
 </template>
 
 <script setup lang="ts">
+import { varianteStatus } from 'utils/status-badge';
 import AgroBadge from 'components/ui/AgroBadge.vue';
 import AgroCard from 'components/ui/AgroCard.vue';
 import AgroFormSkeleton from 'components/ui/AgroFormSkeleton.vue';

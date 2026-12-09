@@ -66,6 +66,7 @@
 </template>
 
 <script setup lang="ts">
+import { varianteStatus, type AgroBadgeVariant } from 'utils/status-badge';
 import AgroBadge from 'components/ui/AgroBadge.vue';
 import AgroAcoesMenu from 'components/ui/AgroAcoesMenu.vue';
 import AgroCard from 'components/ui/AgroCard.vue';
@@ -92,14 +93,8 @@ const colunas: QTableColumn<AlertaContratoDto>[] = [
   { name: 'acoes', label: '', field: 'id', align: 'right' },
 ];
 
-function variantSeveridade(
-  severidade: string,
-): 'error' | 'warning' | 'info' | 'default' {
-  const s = severidade.toLowerCase();
-  if (s.includes('crit')) return 'error';
-  if (s.includes('alerta')) return 'warning';
-  if (s.includes('aviso')) return 'info';
-  return 'default';
+function variantSeveridade(severidade: string): AgroBadgeVariant {
+  return varianteStatus(severidade);
 }
 </script>
 

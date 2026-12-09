@@ -13,25 +13,14 @@ import type {
   SolicitacaoCompraStatusValor,
   TipoFretePedidoCompraValor,
 } from 'types/dtos/compras.dto';
-import type { AgroBadgeVariant } from 'utils/pedido-venda.helpers';
+import { varianteStatus, type AgroBadgeVariant } from 'utils/status-badge';
 
 export function rotuloSolicitacaoCompraStatus(status: SolicitacaoCompraStatusValor): string {
   return SolicitacaoCompraStatusOpcoes.find((item) => item.value === status)?.label ?? status;
 }
 
 export function varianteSolicitacaoCompraStatus(status: SolicitacaoCompraStatusValor): AgroBadgeVariant {
-  switch (status) {
-    case SolicitacaoCompraStatus.Aprovada:
-    case SolicitacaoCompraStatus.Atendida:
-      return 'success';
-    case SolicitacaoCompraStatus.Recusada:
-    case SolicitacaoCompraStatus.Cancelada:
-      return 'error';
-    case SolicitacaoCompraStatus.EmCotacao:
-      return 'info';
-    default:
-      return 'warning';
-  }
+  return varianteStatus(status);
 }
 
 const ROTULOS_COTACAO: Record<CotacaoCompraStatusValor, string> = {
@@ -60,14 +49,5 @@ export function rotuloStatusExpedicao(status: StatusExpedicaoValor): string {
 }
 
 export function varianteStatusExpedicao(status: StatusExpedicaoValor): AgroBadgeVariant {
-  switch (status) {
-    case StatusExpedicao.Separado:
-      return 'info';
-    case StatusExpedicao.Expedido:
-      return 'accent';
-    case StatusExpedicao.Entregue:
-      return 'success';
-    default:
-      return 'warning';
-  }
+  return varianteStatus(status);
 }

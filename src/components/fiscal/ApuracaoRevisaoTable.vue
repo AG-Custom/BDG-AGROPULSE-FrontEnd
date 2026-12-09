@@ -27,7 +27,7 @@
           :label="rotuloDecisao(props.row.decisaoAtual)"
           variant="success"
         />
-        <agro-badge v-else label="Pendente" variant="error" />
+        <agro-badge v-else label="Pendente" variant="warning" />
       </q-td>
     </template>
     <template #body-cell-acoes="props">

@@ -3,6 +3,7 @@
 </template>
 
 <script setup lang="ts">
+import { varianteStatus } from 'utils/status-badge';
 import AgroBadge from 'components/ui/AgroBadge.vue';
 import {
   StatusCargaLogistica,
@@ -53,36 +54,5 @@ const rotulo = computed(() => {
   }
 });
 
-const variant = computed(() => {
-  const v = props.valor;
-  if (
-    v === StatusVeiculoLogistica.Disponivel ||
-    v === StatusCargaLogistica.Concluido ||
-    v === StatusRomaneioLogistica.Entregue ||
-    v === StatusDocTransporteLogistica.Autorizado
-  ) {
-    return 'success' as const;
-  }
-  if (
-    v === StatusVeiculoLogistica.EmRota ||
-    v === StatusCargaLogistica.EmRota ||
-    v === StatusRomaneioLogistica.EmRota ||
-    v === StatusCargaLogistica.Programado ||
-    v === StatusRomaneioLogistica.Pendente ||
-    v === StatusDocTransporteLogistica.Rascunho
-  ) {
-    return 'warning' as const;
-  }
-  if (
-    v === StatusVeiculoLogistica.Inativo ||
-    v === StatusVeiculoLogistica.Manutencao ||
-    v === StatusCargaLogistica.Cancelado ||
-    v === StatusRomaneioLogistica.Ocorrencia ||
-    v === StatusRomaneioLogistica.Devolvido ||
-    v === StatusDocTransporteLogistica.Cancelado
-  ) {
-    return 'error' as const;
-  }
-  return 'default' as const;
-});
+const variant = computed(() => varianteStatus(props.valor));
 </script>

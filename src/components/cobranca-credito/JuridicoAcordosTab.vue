@@ -52,7 +52,7 @@
       </template>
       <template #body-cell-status="props">
         <q-td :props="props">
-          <agro-badge :label="String(props.row.status)" variant="info" />
+          <agro-badge :label="String(props.row.status)" :variant="varianteStatus(props.row.status)" />
         </q-td>
       </template>
       <template #body-cell-acoes="props">
@@ -245,6 +245,7 @@
 </template>
 
 <script setup lang="ts">
+import { varianteStatus, type AgroBadgeVariant } from 'utils/status-badge';
 import EncaminhamentoAnexosDialog from 'components/cobranca-credito/EncaminhamentoAnexosDialog.vue';
 import AgroBadge from 'components/ui/AgroBadge.vue';
 import AgroMoneyInput from 'components/ui/AgroMoneyInput.vue';
@@ -343,11 +344,8 @@ function rotuloAcordo(status: string): string {
   return mapaAcordo.get(status as never) ?? status;
 }
 
-function varianteAcordo(status: string): 'success' | 'error' | 'info' | 'default' {
-  if (status === StatusAcordoJudicial.Cumprido) return 'success';
-  if (status === StatusAcordoJudicial.Inadimplido) return 'error';
-  if (status === StatusAcordoJudicial.Ativo) return 'info';
-  return 'default';
+function varianteAcordo(status: string): AgroBadgeVariant {
+  return varianteStatus(status);
 }
 
 async function salvarAcordo(): Promise<void> {

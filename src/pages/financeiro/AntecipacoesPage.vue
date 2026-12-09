@@ -108,7 +108,7 @@
           </template>
           <template #body-cell-status="props">
             <q-td :props="props">
-              <agro-badge :label="props.row.status" variant="default" />
+              <agro-badge :label="props.row.status" :variant="varianteStatus(props.row.status)" />
             </q-td>
           </template>
           <template #body-cell-acoes="props">
@@ -144,6 +144,7 @@
 </template>
 
 <script setup lang="ts">
+import { varianteStatus } from 'utils/status-badge';
 import ContaBancariaDestinoDialog from 'components/financeiro/ContaBancariaDestinoDialog.vue';
 import AgroBadge from 'components/ui/AgroBadge.vue';
 import AgroCard from 'components/ui/AgroCard.vue';

@@ -1,3 +1,4 @@
+import { varianteStatus, type AgroBadgeVariant } from 'utils/status-badge';
 import { useNotificacao } from 'composables/useNotificacao';
 import { useTratarErroFormulario } from 'composables/useTratarErroFormulario';
 import {
@@ -166,16 +167,8 @@ export function useUsuarios() {
     return PerfilUsuarioOpcoes.find((opcao) => opcao.value === perfil)?.label ?? perfil;
   }
 
-  function variantStatus(status: UsuarioStatusValor): 'success' | 'warning' | 'default' {
-    if (status === UsuarioStatus.Ativo) {
-      return 'success';
-    }
-
-    if (status === UsuarioStatus.PendenteConfirmacao) {
-      return 'warning';
-    }
-
-    return 'default';
+  function variantStatus(status: UsuarioStatusValor): AgroBadgeVariant {
+    return varianteStatus(status);
   }
 
   function podeInativar(status: UsuarioStatusValor): boolean {

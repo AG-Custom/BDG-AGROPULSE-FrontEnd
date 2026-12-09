@@ -150,7 +150,7 @@
             <q-td :props="props">
               <agro-badge
                 :label="props.row.status"
-                :variant="props.row.status === 'Ativa' ? 'success' : 'default'"
+                :variant="varianteStatus(props.row.status)"
               />
             </q-td>
           </template>
@@ -258,6 +258,7 @@
 </template>
 
 <script setup lang="ts">
+import { varianteStatus } from 'utils/status-badge';
 import FiltroEscopoSelect from 'components/financeiro/FiltroEscopoSelect.vue';
 import AgroBadge from 'components/ui/AgroBadge.vue';
 import AgroCard from 'components/ui/AgroCard.vue';

@@ -131,6 +131,7 @@
 </template>
 
 <script setup lang="ts">
+import { varianteStatus, type AgroBadgeVariant } from 'utils/status-badge';
 import AgroAcoesMenu from 'components/ui/AgroAcoesMenu.vue';
 import AgroBadge from 'components/ui/AgroBadge.vue';
 import AgroCard from 'components/ui/AgroCard.vue';
@@ -183,11 +184,8 @@ const colunas: QTableColumn<RenegociacaoDto>[] = [
   { name: 'acoes', label: 'Ações', field: 'id', align: 'right' },
 ];
 
-function variante(status: StatusRenegociacaoValor): 'success' | 'warning' | 'error' | 'default' {
-  if (status === StatusRenegociacao.Aprovada) return 'success';
-  if (status === StatusRenegociacao.Pendente) return 'warning';
-  if (status === StatusRenegociacao.Rejeitada) return 'error';
-  return 'default';
+function variante(status: StatusRenegociacaoValor): AgroBadgeVariant {
+  return varianteStatus(status);
 }
 
 async function onCliente(clienteId: unknown): Promise<void> {

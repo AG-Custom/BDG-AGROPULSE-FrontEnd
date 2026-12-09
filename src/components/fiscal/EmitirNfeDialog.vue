@@ -11,8 +11,8 @@
             fill-input
             hide-selected
             input-debounce="300"
-            label="Pedido aprovado ou faturado"
-            hint="Busque por cliente, data, valor ou situação"
+            label="Venda sem nota emitida"
+            hint="Pedidos aprovados ou faturados e vendas do PDV ainda sem nota. Busque por cliente, data, valor ou situação"
             :options="opcoesPedidosFiltradas"
             emit-value
             map-options
@@ -31,10 +31,12 @@
             </template>
             <template #no-option>
               <q-item>
-                <q-item-section>Nenhum pedido encontrado.</q-item-section>
+                <q-item-section>Nenhuma venda pendente de emissão.</q-item-section>
               </q-item>
             </template>
           </q-select>
+          <q-banner v-if="vendaPdv" class="bg-blue-1">Venda do PDV: a NFC-e é emitida com os itens, o CPF/CNPJ informado na venda e as formas de pagamento recebidas.</q-banner>
+          <template v-if="!vendaPdv">
           <q-banner v-if="cliente" class="bg-grey-2">{{ cliente.nomeRazao }} — {{ cliente.documento }}</q-banner>
           <q-select
             v-model="form.enderecoId"
@@ -80,6 +82,7 @@
           <q-select v-model="form.formaPagamento" outlined label="Pagamento informado na nota" :options="opcoesPagamento" emit-value map-options :rules="[obrigatorio]" />
           <q-checkbox v-model="form.consumidorFinal" :disable="nfce" label="Destinatário é consumidor final" />
           <q-banner class="bg-blue-1">{{ textoDocumento }}</q-banner>
+          </template>
           <div v-if="mensagemErro" class="emitir-nota-erro">
             <p class="emitir-nota-erro__texto">{{ mensagemErro }}</p>
             <p v-if="caminhoParametrizacao" class="emitir-nota-erro__dica">
@@ -91,7 +94,7 @@
           </div>
           <div class="row justify-end q-gutter-sm">
             <agro-btn flat label="Fechar" descricao="Fechar emissão" :disable="salvando" @click="emit('update:modelValue', false)" />
-            <agro-btn type="submit" color="primary" unelevated :label="rotuloEmitir" descricao="Enviar pedido para autorização fiscal" :loading="salvando" :disable="carregando || consultandoSugestao || !sugestao" />
+            <agro-btn type="submit" color="primary" unelevated :label="rotuloEmitir" descricao="Enviar pedido para autorização fiscal" :loading="salvando" :disable="carregando || (!vendaPdv && (consultandoSugestao || !sugestao))" />
           </div>
         </q-form>
       </q-card-section>
@@ -109,7 +112,7 @@ const { sucesso } = useNotificacao();
 const avisarSucesso = ref(false);
 const aberto = computed(() => props.modelValue);
 const {
-  pedidoId, cliente, sugestao, documento, form, nfce, carregando, carregandoCliente, consultandoSugestao,
+  pedidoId, vendaPdv, cliente, sugestao, documento, form, nfce, carregando, carregandoCliente, consultandoSugestao,
   salvando, resultado, mensagemErro, caminhoParametrizacao, opcoesPedidosFiltradas, opcoesEndereco, opcoesDocumento, opcoesPresenca, opcoesIndicador,
   opcoesPagamento, mensagemEndereco, textoDocumento, rotuloEmitir, aplicarMunicipio, aplicarModelo,
   aoMudarIndicador, carregarCliente, filtrarPedidos, enviar,

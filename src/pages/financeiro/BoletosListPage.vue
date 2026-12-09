@@ -68,6 +68,7 @@
 </template>
 
 <script setup lang="ts">
+import { varianteStatus as varianteDaLegenda, type AgroBadgeVariant } from 'utils/status-badge';
 import BoletoAcoes from 'components/financeiro/BoletoAcoes.vue';
 import EmitirBoletoDialog from 'components/financeiro/EmitirBoletoDialog.vue';
 import AgroBadge from 'components/ui/AgroBadge.vue';
@@ -102,11 +103,8 @@ const colunas: QTableColumn<BoletoDto>[] = [
   { name: 'acoes', label: 'Ações', field: 'id', align: 'right' },
 ];
 
-function varianteStatus(status: StatusBoletoValor): 'success' | 'warning' | 'error' | 'default' {
-  if (status === StatusBoleto.Pago) return 'success';
-  if (status === StatusBoleto.Registrado) return 'warning';
-  if (status === StatusBoleto.Cancelado) return 'error';
-  return 'default';
+function varianteStatus(status: StatusBoletoValor): AgroBadgeVariant {
+  return varianteDaLegenda(status);
 }
 
 async function onEmitir(contaReceberId: string): Promise<void> {

@@ -3,6 +3,7 @@
 </template>
 
 <script setup lang="ts">
+import { varianteStatus } from 'utils/status-badge';
 import AgroBadge from 'components/ui/AgroBadge.vue';
 import {
   StatusNotaFiscal,
@@ -19,23 +20,5 @@ const rotulo = computed(
   () => StatusNotaFiscalOpcoes.find((item) => item.value === props.valor)?.label ?? props.valor,
 );
 
-const variant = computed(() => {
-  switch (props.valor as StatusNotaFiscalValor) {
-    case StatusNotaFiscal.Emitida:
-      return 'success' as const;
-    case StatusNotaFiscal.Processando:
-      return 'info' as const;
-    case StatusNotaFiscal.Contingencia:
-    case StatusNotaFiscal.ResultadoDesconhecido:
-      return 'warning' as const;
-    case StatusNotaFiscal.Rejeitada:
-    case StatusNotaFiscal.Erro:
-      return 'error' as const;
-    case StatusNotaFiscal.Cancelada:
-    case StatusNotaFiscal.Inutilizada:
-      return 'accent' as const;
-    default:
-      return 'default' as const;
-  }
-});
+const variant = computed(() => varianteStatus(props.valor));
 </script>

@@ -204,7 +204,7 @@
               <div class="perfil-360__meta-grid">
                 <div>
                   <div class="text-caption text-secondary">Status</div>
-                  <agro-badge :label="credito.status" variant="info" />
+                  <agro-badge :label="credito.status" :variant="varianteStatus(credito.status)" />
                 </div>
                 <div>
                   <div class="text-caption text-secondary">Analisado em</div>
@@ -340,6 +340,7 @@
 </template>
 
 <script setup lang="ts">
+import { varianteStatus } from 'utils/status-badge';
 import ClienteHistoricoComercialSection from 'components/clientes/ClienteHistoricoComercialSection.vue';
 import AgroAcoesMenu from 'components/ui/AgroAcoesMenu.vue';
 import AgroBadge from 'components/ui/AgroBadge.vue';

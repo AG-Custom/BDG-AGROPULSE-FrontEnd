@@ -1,3 +1,4 @@
+import { varianteStatus, type AgroBadgeVariant } from 'utils/status-badge';
 import { StatusCobrancaPix, type StatusCobrancaPixValor } from 'constants/enums';
 import { apenasDigitos, formatarCnpj, formatarCpf } from 'utils/formatters';
 
@@ -19,9 +20,6 @@ export function mascararDocumentoPagador(documento: string | null | undefined): 
   return formatarCpf(digitos).replace(/^\d{3}/, '•••').replace(/\d{2}$/, '••');
 }
 
-export function varianteStatusPix(status: StatusCobrancaPixValor): 'success' | 'warning' | 'error' | 'default' {
-  if (status === StatusCobrancaPix.Paga) return 'success';
-  if (status === StatusCobrancaPix.Ativa) return 'warning';
-  if (status === StatusCobrancaPix.Cancelada) return 'error';
-  return 'default';
+export function varianteStatusPix(status: StatusCobrancaPixValor): AgroBadgeVariant {
+  return varianteStatus(status);
 }
