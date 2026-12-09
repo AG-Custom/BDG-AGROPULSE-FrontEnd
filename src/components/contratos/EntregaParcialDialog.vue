@@ -28,6 +28,25 @@
             <div class="col-12 col-md-6">
               <AgroMoneyInput v-model="form.precoEntrega" label="Preço na entrega" />
             </div>
+            <div class="col-12 col-md-6">
+              <q-input
+                v-model="form.umidadePct"
+                outlined
+                label="Umidade (%)"
+                type="number"
+                step="0.01"
+                hint="Opcional: informe com a impureza para descontar"
+              />
+            </div>
+            <div class="col-12 col-md-6">
+              <q-input
+                v-model="form.impurezaPct"
+                outlined
+                label="Impureza (%)"
+                type="number"
+                step="0.01"
+              />
+            </div>
             <div class="col-12">
               <q-input v-model="form.observacao" outlined label="Observação" type="textarea" autogrow />
             </div>
@@ -73,6 +92,8 @@ const form = reactive<EntregaFormModel>({
   notaFiscal: '',
   observacao: '',
   precoEntrega: '',
+  umidadePct: '',
+  impurezaPct: '',
 });
 
 function reset(): void {
@@ -81,6 +102,8 @@ function reset(): void {
   form.notaFiscal = '';
   form.observacao = '';
   form.precoEntrega = '';
+  form.umidadePct = '';
+  form.impurezaPct = '';
 }
 
 watch(
@@ -97,6 +120,8 @@ function confirmar(): void {
     numeroNfe: null,
     observacao: form.observacao.trim() || null,
     precoEntrega: parseMascaraMoeda(form.precoEntrega),
+    umidadePct: form.umidadePct === '' ? null : Number(form.umidadePct),
+    impurezaPct: form.impurezaPct === '' ? null : Number(form.impurezaPct),
   };
   emit('confirmar', payload);
 }
