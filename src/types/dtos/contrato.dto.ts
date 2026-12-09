@@ -47,14 +47,47 @@ export interface EntregaContratoDto {
   observacao?: string | null;
   precoEntrega?: number | null;
   stubNfe?: boolean;
+  quantidadeBruta?: number | null;
+  umidadePct?: number | null;
+  impurezaPct?: number | null;
+  descontoClassificacaoPct?: number | null;
 }
+
+export type PapelVinculoPedidoValor = 'Insumos' | 'Graos';
 
 export interface VinculoPedidoContratoDto {
   id: string;
-  pedidoId: string;
-  pedidoNumero?: string | null;
-  tipoVinculo?: string | null;
-  valor?: number | null;
+  contratoId: string;
+  pedidoVendaId: string;
+  papel: PapelVinculoPedidoValor;
+}
+
+export interface VincularPedidoPayload {
+  pedidoVendaId: string;
+  papel: PapelVinculoPedidoValor;
+}
+
+export interface AditivoContratoDto {
+  id: string;
+  contratoId: string;
+  texto: string;
+  vigenteEm: string;
+}
+
+export interface SalvarAditivoPayload {
+  texto: string;
+  vigenteEm?: string | null;
+}
+
+export interface ClassificacaoGraoDto {
+  produtoId: string;
+  umidadeBasePct: number;
+  impurezaBasePct: number;
+}
+
+export interface SalvarClassificacaoGraoPayload {
+  umidadeBasePct: number;
+  impurezaBasePct: number;
 }
 
 export interface ContratoDto extends CprCampos, BarterCampos, TermoCampos {
@@ -103,6 +136,8 @@ export interface EntregaPayload {
   observacao?: string | null;
   precoEntrega?: number | null;
   stubNfe?: boolean;
+  umidadePct?: number | null;
+  impurezaPct?: number | null;
 }
 
 export interface LiquidarContratoPayload {
@@ -200,6 +235,8 @@ export interface EntregaFormModel {
   notaFiscal: string;
   observacao: string;
   precoEntrega: string;
+  umidadePct: string;
+  impurezaPct: string;
 }
 
 export interface LiquidacaoFormModel {

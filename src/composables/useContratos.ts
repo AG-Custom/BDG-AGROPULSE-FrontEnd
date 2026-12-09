@@ -22,7 +22,6 @@ import type {
   LiquidarContratoPayload,
   PainelContratoItemDto,
   PainelSafraItemDto,
-  VinculoPedidoContratoDto,
 } from 'types/dtos/contrato.dto';
 import { formatarMoedaParaInput, parseMascaraMoeda } from 'utils/formatters';
 import { type Ref, ref, unref } from 'vue';
@@ -185,7 +184,6 @@ export function useContratos(tipo: TipoContratoValor | Ref<TipoContratoValor>) {
   const alertas = ref<AlertaContratoDto[]>([]);
   const painel = ref<PainelContratoItemDto[]>([]);
   const painelSafra = ref<PainelSafraItemDto[]>([]);
-  const vinculos = ref<VinculoPedidoContratoDto[]>([]);
   const entregas = ref<EntregaContratoDto[]>([]);
   const carregando = ref(false);
   const carregandoCotacao = ref(false);
@@ -397,14 +395,6 @@ export function useContratos(tipo: TipoContratoValor | Ref<TipoContratoValor>) {
     }
   }
 
-  async function carregarVinculos(id: string): Promise<void> {
-    try {
-      vinculos.value = await contratoService.vinculos(tipoAtual(), id);
-    } catch {
-      vinculos.value = [];
-    }
-  }
-
   async function calcularEquivalente(
     valorInsumos: number,
     precoReferencia: number,
@@ -446,7 +436,6 @@ export function useContratos(tipo: TipoContratoValor | Ref<TipoContratoValor>) {
     alertas,
     painel,
     painelSafra,
-    vinculos,
     entregas,
     carregando,
     carregandoCotacao,
@@ -463,7 +452,6 @@ export function useContratos(tipo: TipoContratoValor | Ref<TipoContratoValor>) {
     carregarAlertas,
     carregarPainel,
     carregarPainelSafra,
-    carregarVinculos,
     carregarEntregas,
     calcularEquivalente,
     recalcularEquivalenteBarter,

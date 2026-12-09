@@ -11,6 +11,13 @@
           :to="{ name: 'contrato-editar', params: { id }, query: { tipo } }"
         />
         <agro-btn
+          v-if="podeConfigurarClassificacao"
+          flat
+          label="Base de classificação"
+          descricao="Configurar umidade e impureza do produto"
+          @click="dialogClassificacao = true"
+        />
+        <agro-btn
           v-if="podeEntregaParcial"
           color="primary"
           flat
@@ -159,25 +166,22 @@
           </q-table>
         </agro-card>
 
-        <agro-card v-if="vinculos.length > 0" class="q-mb-md">
-          <div class="text-subtitle2 q-mb-sm">Vínculos com pedidos</div>
-          <q-table
-            flat
-            bordered
-            row-key="id"
-            :rows="vinculos"
-            :columns="colunasVinculo"
-            :rows-per-page-options="[5, 10]"
-            hide-pagination
-            :pagination="{ rowsPerPage: 0 }"
-          >
-            <template #body-cell-valor="props">
-              <q-td :props="props" class="text-metric">
-                {{ props.row.valor != null ? formatarMoeda(props.row.valor) : '—' }}
-              </q-td>
-            </template>
-          </q-table>
-        </agro-card>
+        <vinculos-pedido-card
+          :vinculos="vinculos"
+          :pedidos="pedidos"
+          :editavel="podeVincular"
+          :loading="salvandoComplemento"
+          @vincular="(payload) => vincularPedido(id, payload)"
+          @remover="(vinculoId) => removerVinculo(id, vinculoId)"
+        />
+
+        <aditivos-contrato-card
+          :aditivos="aditivos"
+          :editavel="podeAditivar"
+          :loading="salvandoComplemento"
+          @salvar="(payload, aditivoId) => salvarAditivo(id, payload, aditivoId)"
+          @remover="(aditivoId) => removerAditivo(id, aditivoId)"
+        />
       </template>
 
       <div class="agro-form-actions">
@@ -196,6 +200,12 @@
       :loading="salvando"
       @confirmar="onEntrega"
     />
+    <classificacao-grao-dialog
+      v-model="dialogClassificacao"
+      :classificacao="classificacao"
+      :loading="salvandoComplemento"
+      @confirmar="onSalvarClassificacao"
+    />
     <liquidacao-financeira-dialog
       v-model="dialogLiquidacao"
       :cotacao="cotacao"
@@ -209,14 +219,19 @@
 </template>
 
 <script setup lang="ts">
+import AditivosContratoCard from 'components/contratos/AditivosContratoCard.vue';
+import ClassificacaoGraoDialog from 'components/contratos/ClassificacaoGraoDialog.vue';
 import EntregaParcialDialog from 'components/contratos/EntregaParcialDialog.vue';
 import LiquidacaoFinanceiraDialog from 'components/contratos/LiquidacaoFinanceiraDialog.vue';
 import ProgressoEntregaBar from 'components/contratos/ProgressoEntregaBar.vue';
+import VinculosPedidoCard from 'components/contratos/VinculosPedidoCard.vue';
 import AgroBadge from 'components/ui/AgroBadge.vue';
 import AgroCard from 'components/ui/AgroCard.vue';
 import AgroFormSkeleton from 'components/ui/AgroFormSkeleton.vue';
 import { useClientes } from 'composables/useClientes';
 import { saldoContrato, useContratos } from 'composables/useContratos';
+import { useContratoComplementos } from 'composables/useContratoComplementos';
+import { usePedidosVenda } from 'composables/usePedidosVenda';
 import { useProdutos } from 'composables/useProdutos';
 import { useSafras } from 'composables/useSafras';
 import {
@@ -229,7 +244,7 @@ import type {
   EntregaContratoDto,
   EntregaPayload,
   LiquidarContratoPayload,
-  VinculoPedidoContratoDto,
+  SalvarClassificacaoGraoPayload,
 } from 'types/dtos/contrato.dto';
 import { formatarData, formatarDecimal, formatarMoeda } from 'utils/formatters';
 import { computed, onMounted, ref } from 'vue';
@@ -246,7 +261,6 @@ const id = computed(() => route.params.id as string);
 const {
   contrato,
   cotacao,
-  vinculos,
   entregas,
   carregando,
   salvando,
@@ -256,9 +270,25 @@ const {
   criarEntrega,
   cancelar,
   carregarCotacaoMercado,
-  carregarVinculos,
   carregarEntregas,
 } = useContratos(tipo);
+
+const {
+  aditivos,
+  vinculos,
+  classificacao,
+  salvando: salvandoComplemento,
+  carregarAditivos,
+  carregarVinculos,
+  carregarClassificacao,
+  salvarAditivo,
+  removerAditivo,
+  vincularPedido,
+  removerVinculo,
+  salvarClassificacao,
+} = useContratoComplementos(tipo);
+
+const { pedidos, carregar: carregarPedidos } = usePedidosVenda();
 
 const { clientes, carregar: carregarClientes } = useClientes();
 const { produtos, carregar: carregarProdutos } = useProdutos();
@@ -266,6 +296,7 @@ const { safras, carregar: carregarSafras } = useSafras();
 
 const dialogEntrega = ref(false);
 const dialogLiquidacao = ref(false);
+const dialogClassificacao = ref(false);
 
 const subtitulo = computed(() =>
   contrato.value ? `Status: ${contrato.value.status}` : 'Carregando...',
@@ -278,6 +309,12 @@ const saldo = computed(() =>
 const podeEditar = computed(() => contrato.value?.status === ContratoStatus.Aberto);
 const podeLiquidar = computed(() => contrato.value?.status === ContratoStatus.Aberto);
 const podeCancelar = computed(() => contrato.value?.status === ContratoStatus.Aberto);
+const podeVincular = computed(() => {
+  const s = contrato.value?.status;
+  return s === ContratoStatus.Aberto || s === ContratoStatus.ParcialmenteEntregue;
+});
+const podeAditivar = podeVincular;
+const podeConfigurarClassificacao = computed(() => contrato.value != null);
 const podeEntregaParcial = computed(() => {
   const s = contrato.value?.status;
   return (
@@ -310,14 +347,10 @@ const mapaSafras = computed(() => {
 const colunasEntrega: QTableColumn<EntregaContratoDto>[] = [
   { name: 'dataEntrega', label: 'Data', field: 'dataEntrega', align: 'left' },
   { name: 'quantidade', label: 'Quantidade', field: 'quantidade', align: 'right' },
+  { name: 'quantidadeBruta', label: 'Bruta', field: 'quantidadeBruta', align: 'right', format: (v: number | null) => (v == null ? '—' : formatarDecimal(v)) },
+  { name: 'descontoClassificacaoPct', label: 'Desconto (%)', field: 'descontoClassificacaoPct', align: 'right', format: (v: number | null) => (v == null ? '—' : formatarDecimal(v)) },
   { name: 'numeroNfe', label: 'NF', field: 'numeroNfe', align: 'left' },
   { name: 'observacao', label: 'Obs.', field: 'observacao', align: 'left' },
-];
-
-const colunasVinculo: QTableColumn<VinculoPedidoContratoDto>[] = [
-  { name: 'pedidoNumero', label: 'Pedido', field: 'pedidoNumero', align: 'left' },
-  { name: 'tipoVinculo', label: 'Tipo', field: 'tipoVinculo', align: 'left' },
-  { name: 'valor', label: 'Valor', field: 'valor', align: 'right' },
 ];
 
 function rotuloCliente(cid: string): string {
@@ -340,6 +373,12 @@ async function onEntrega(payload: EntregaPayload): Promise<void> {
   if (ok) dialogEntrega.value = false;
 }
 
+async function onSalvarClassificacao(payload: SalvarClassificacaoGraoPayload): Promise<void> {
+  if (!contrato.value) return;
+  const ok = await salvarClassificacao(contrato.value.produtoId, payload);
+  if (ok) dialogClassificacao.value = false;
+}
+
 async function onLiquidar(payload: LiquidarContratoPayload): Promise<void> {
   const ok = await liquidar(id.value, payload);
   if (ok) dialogLiquidacao.value = false;
@@ -355,6 +394,9 @@ onMounted(async () => {
     return;
   }
   void carregarVinculos(id.value);
+  void carregarAditivos(id.value);
+  void carregarClassificacao(contrato.value?.produtoId ?? '');
+  void carregarPedidos();
   void carregarEntregas(id.value);
 });
 </script>

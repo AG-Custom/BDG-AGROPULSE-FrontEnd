@@ -13,6 +13,11 @@ import type {
   LiquidarContratoPayload,
   PainelContratoItemDto,
   PainelSafraItemDto,
+  AditivoContratoDto,
+  ClassificacaoGraoDto,
+  SalvarAditivoPayload,
+  SalvarClassificacaoGraoPayload,
+  VincularPedidoPayload,
   VinculoPedidoContratoDto,
 } from 'types/dtos/contrato.dto';
 
@@ -79,6 +84,61 @@ export const contratoService = {
   vinculos(tipo: TipoContratoValor, id: string): Promise<VinculoPedidoContratoDto[]> {
     return api
       .get<VinculoPedidoContratoDto[]>(`/contratos/${tipo}/vinculos-pedido/${id}`)
+      .then((r) => r.data);
+  },
+
+  vincularPedido(
+    tipo: TipoContratoValor,
+    id: string,
+    payload: VincularPedidoPayload,
+  ): Promise<VinculoPedidoContratoDto> {
+    return api
+      .post<VinculoPedidoContratoDto>(`/contratos/${tipo}/vinculos-pedido/${id}`, payload)
+      .then((r) => r.data);
+  },
+
+  removerVinculo(vinculoId: string): Promise<void> {
+    return api.delete(`/contratos/vinculos-pedido/${vinculoId}`).then(() => undefined);
+  },
+
+  listarAditivos(tipo: TipoContratoValor, id: string): Promise<AditivoContratoDto[]> {
+    return api
+      .get<AditivoContratoDto[]>(`/contratos/${tipo}/aditivos/${id}`)
+      .then((r) => r.data);
+  },
+
+  criarAditivo(
+    tipo: TipoContratoValor,
+    id: string,
+    payload: SalvarAditivoPayload,
+  ): Promise<AditivoContratoDto> {
+    return api
+      .post<AditivoContratoDto>(`/contratos/${tipo}/aditivos/${id}`, payload)
+      .then((r) => r.data);
+  },
+
+  editarAditivo(aditivoId: string, payload: SalvarAditivoPayload): Promise<AditivoContratoDto> {
+    return api
+      .put<AditivoContratoDto>(`/contratos/aditivos/${aditivoId}`, payload)
+      .then((r) => r.data);
+  },
+
+  removerAditivo(aditivoId: string): Promise<void> {
+    return api.delete(`/contratos/aditivos/${aditivoId}`).then(() => undefined);
+  },
+
+  obterClassificacao(produtoId: string): Promise<ClassificacaoGraoDto | null> {
+    return api
+      .get<ClassificacaoGraoDto | null>(`/contratos/classificacao/${produtoId}`)
+      .then((r) => r.data);
+  },
+
+  salvarClassificacao(
+    produtoId: string,
+    payload: SalvarClassificacaoGraoPayload,
+  ): Promise<ClassificacaoGraoDto> {
+    return api
+      .put<ClassificacaoGraoDto>(`/contratos/classificacao/${produtoId}`, payload)
       .then((r) => r.data);
   },
 
