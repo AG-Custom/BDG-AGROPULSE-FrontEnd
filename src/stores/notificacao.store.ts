@@ -46,6 +46,24 @@ export const useNotificacaoStore = defineStore('notificacao', {
       }
     },
 
+    async marcarTodasComoLidas(): Promise<number> {
+      this.marcando = true;
+
+      try {
+        const { marcadas } = await notificacaoService.marcarTodasComoLidas();
+        const agora = new Date().toISOString();
+        this.itens.forEach((item) => {
+          if (!item.lida) {
+            item.lida = true;
+            item.lidaEm = agora;
+          }
+        });
+        return marcadas;
+      } finally {
+        this.marcando = false;
+      }
+    },
+
     async marcarComoLida(id: string): Promise<boolean> {
       this.marcando = true;
 

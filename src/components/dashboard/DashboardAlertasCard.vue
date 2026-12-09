@@ -7,8 +7,8 @@
         dense
         color="primary"
         label="Ver todos"
-        descricao="Ir para alertas"
-        :to="{ name: 'relatorios' }"
+        descricao="Ir para notificações"
+        :to="{ name: 'notificacoes' }"
       />
     </div>
     <empty-state

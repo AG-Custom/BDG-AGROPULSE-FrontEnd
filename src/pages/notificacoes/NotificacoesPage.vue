@@ -14,6 +14,15 @@
             color="primary"
           />
           <agro-btn
+            flat
+            color="primary"
+            label="Marcar todas como lidas"
+            descricao="Marcar todas as notificações como lidas"
+            :disable="quantidadeNaoLidas === 0"
+            :loading="marcando"
+            @click="marcarTodasComoLidas"
+          />
+          <agro-btn
             color="primary"
             unelevated
             label="Atualizar"
@@ -105,10 +114,12 @@ import { useRouter } from 'vue-router';
 const router = useRouter();
 const {
   notificacoes,
+  quantidadeNaoLidas,
   carregando,
   marcando,
   carregar,
   marcarComoLida,
+  marcarTodasComoLidas,
 } = useNotificacoes();
 
 const apenasNaoLidas = ref(false);

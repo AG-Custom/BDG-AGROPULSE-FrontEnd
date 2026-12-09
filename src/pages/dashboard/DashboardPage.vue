@@ -229,43 +229,56 @@ const tiles = computed(() => {
   const d = kpis.value;
   if (!d) return [];
 
-  const base = [
-    {
-      label: 'Faturamento',
-      value: formatarMoeda(d.faturamento),
+  const base: { label: string; value: string; icon: string; accent: boolean }[] = [];
+
+  if (d.verVendas) {
+    base.push({
+      label: d.somenteProprio ? 'Meu faturamento' : 'Faturamento',
+      value: formatarMoeda(d.faturamento ?? 0),
       icon: 'payments',
       accent: false,
-    },
-    {
-      label: 'Inadimplência',
-      value: `${formatarDecimal(d.inadimplenciaPercentual)}%`,
-      icon: 'money_off',
-      accent: true,
-    },
-    {
-      label: 'A receber',
-      value: formatarMoeda(d.totalAReceber),
-      icon: 'account_balance_wallet',
-      accent: false,
-    },
-    {
-      label: 'Alertas estoque',
-      value: String(d.estoqueItensAbaixoMinimo),
+    });
+  }
+
+  if (d.verFinanceiro) {
+    base.push(
+      {
+        label: 'Inadimplência',
+        value: `${formatarDecimal(d.inadimplenciaPercentual ?? 0)}%`,
+        icon: 'money_off',
+        accent: true,
+      },
+      {
+        label: 'A receber',
+        value: formatarMoeda(d.totalAReceber ?? 0),
+        icon: 'account_balance_wallet',
+        accent: false,
+      },
+    );
+  }
+
+  if (d.verEstoque) {
+    base.push({
+      label: 'Alertas de estoque',
+      value: String(d.estoqueItensAbaixoMinimo ?? 0),
       icon: 'inventory_2',
       accent: false,
-    },
-    {
-      label: 'Meta',
+    });
+  }
+
+  if (d.verVendas) {
+    base.push({
+      label: d.somenteProprio ? 'Minha meta' : 'Meta',
       value:
         d.metaAtingimentoPercentual != null
           ? `${formatarDecimal(d.metaAtingimentoPercentual)}%`
           : '—',
       icon: 'flag',
       accent: false,
-    },
-  ];
+    });
+  }
 
-  if (verCustos.value && d.margemPercentual != null) {
+  if (d.verVendas && verCustos.value && d.margemPercentual != null) {
     base.splice(1, 0, {
       label: 'Margem',
       value: `${formatarDecimal(d.margemPercentual)}%`,
