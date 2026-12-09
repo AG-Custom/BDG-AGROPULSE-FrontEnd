@@ -5,6 +5,7 @@ export interface OrcamentoItemDto {
   produtoId: string;
   quantidade: number;
   precoUnitario: number;
+  descontoPercentual: number;
   subtotal: number;
 }
 
@@ -17,6 +18,8 @@ export interface OrcamentoResumoDto {
   status: OrcamentoStatusValor;
   pedidoVendaId: string | null;
   tabelaPrecoId?: string | null;
+  validoAte: string | null;
+  vencido: boolean;
   createdAt: string;
 }
 
@@ -30,6 +33,7 @@ export interface OrcamentoItemPayload {
   produtoId: string;
   quantidade: number;
   precoUnitario?: number | null;
+  descontoPercentual: number;
 }
 
 export interface CriarOrcamentoPayload {
@@ -38,6 +42,7 @@ export interface CriarOrcamentoPayload {
   tabelaPrecoId?: string | null;
   itens: OrcamentoItemPayload[];
   observacao?: string | null;
+  validoAte?: string | null;
 }
 
 export type EditarOrcamentoPayload = CriarOrcamentoPayload;
@@ -57,6 +62,7 @@ export interface OrcamentoItemFormModel {
   produtoId: string;
   quantidade: string;
   precoUnitario: string;
+  descontoPercentual: string;
 }
 
 export interface OrcamentoFormModel {
@@ -64,5 +70,6 @@ export interface OrcamentoFormModel {
   vendedorUsuarioId: string;
   tabelaPrecoId: string;
   observacao: string;
+  validoAte: string;
   itens: OrcamentoItemFormModel[];
 }

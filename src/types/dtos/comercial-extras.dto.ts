@@ -44,6 +44,8 @@ export interface MetaVendedorDto {
   valorMeta: number;
   produtoId: string | null;
   quantidadeMeta: number | null;
+  realizado: number;
+  atingimentoPercentual: number;
 }
 
 export interface MetaVendedorFormModel {

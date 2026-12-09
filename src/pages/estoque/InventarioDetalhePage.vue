@@ -6,6 +6,15 @@
     >
       <agro-btn
         v-if="inventarioAberto"
+        flat
+        color="negative"
+        label="Cancelar inventário"
+        descricao="Cancelar sem ajustar o estoque"
+        :loading="salvando"
+        @click="cancelar"
+      />
+      <agro-btn
+        v-if="inventarioAberto"
         color="primary"
         unelevated
         label="Concluir inventário"
@@ -23,7 +32,7 @@
           <div class="estoque-inventario-detalhe__meta">
             <agro-badge
               :label="rotuloStatus(inventario.status)"
-              :variant="inventario.status === InventarioStatus.Aberto ? 'accent' : 'success'"
+              :variant="inventario.status === InventarioStatus.Aberto ? 'accent' : inventario.status === InventarioStatus.Cancelado ? 'default' : 'success'"
             />
             <span>Iniciado em {{ formatarDataHora(inventario.iniciadoEm) }}</span>
             <span v-if="inventario.concluidoEm">
@@ -177,6 +186,7 @@ const {
   obter,
   registrarContagem,
   solicitarConclusao,
+  solicitarCancelamento,
 } = useEstoqueInventarios();
 const { rotuloProduto } = useProdutoOpcoesEstoque();
 
@@ -205,6 +215,7 @@ const subtituloPagina = computed(() =>
 const colunas = computed(() => {
   const base: QTableColumn<InventarioItemDto>[] = [
     { name: 'produtoId', label: 'Produto', field: 'produtoId', align: 'left', sortable: true },
+    { name: 'numeroLote', label: 'Lote', field: (row) => row.numeroLote ?? '—', align: 'left', sortable: true },
     {
       name: 'quantidadeSistema',
       label: 'Sistema',
@@ -268,6 +279,10 @@ async function salvarContagem(): Promise<void> {
 
 async function concluir(): Promise<void> {
   await solicitarConclusao(inventarioId.value);
+}
+
+async function cancelar(): Promise<void> {
+  await solicitarCancelamento(inventarioId.value);
 }
 
 onMounted(async () => {

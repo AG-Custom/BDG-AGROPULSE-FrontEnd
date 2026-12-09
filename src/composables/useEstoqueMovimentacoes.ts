@@ -1,5 +1,6 @@
 import { useNotificacao } from 'composables/useNotificacao';
 import { useTratarErroFormulario } from 'composables/useTratarErroFormulario';
+import { ExportacaoFormato, type ExportacaoFormatoValor } from 'constants/enums';
 import { estoqueService } from 'services/estoque.service';
 import { messageService } from 'services/message.service';
 import type {
@@ -14,12 +15,14 @@ import {
   formParaEntradaPayload,
   formParaSaidaPayload,
 } from 'utils/mappers/estoque.mapper';
+import { baixarArquivo } from 'utils/download';
 import { ref } from 'vue';
 
 export function useEstoqueMovimentacoes() {
   const movimentacoes = ref<MovimentacaoEstoqueDto[]>([]);
   const carregando = ref(false);
   const salvando = ref(false);
+  const exportando = ref(false);
   const ultimosParams = ref<ListarMovimentacoesParams | undefined>();
   const { sucesso, erro } = useNotificacao();
   const { mensagem } = useTratarErroFormulario();
@@ -34,6 +37,22 @@ export function useEstoqueMovimentacoes() {
       erro(mensagem(e));
     } finally {
       carregando.value = false;
+    }
+  }
+
+  async function exportar(
+    formato: ExportacaoFormatoValor,
+    params?: ListarMovimentacoesParams,
+  ): Promise<void> {
+    exportando.value = true;
+    try {
+      const blob = await estoqueService.exportarMovimentacoes(formato, params);
+      baixarArquivo(blob, `movimentacoes-estoque.${formato === ExportacaoFormato.Excel ? 'xlsx' : 'pdf'}`);
+      sucesso('Exportação concluída.');
+    } catch (e) {
+      erro(mensagem(e));
+    } finally {
+      exportando.value = false;
     }
   }
 
@@ -122,6 +141,8 @@ export function useEstoqueMovimentacoes() {
 
   return {
     estornar,
+    exportar,
+    exportando,
     movimentacoes,
     carregando,
     salvando,

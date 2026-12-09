@@ -44,6 +44,16 @@
                 @atualizar="carregarTabelasPermitidas({ clienteId: formulario.clienteId || null })"
               />
             </div>
+            <div class="col-12 col-md-6">
+              <q-input
+                v-model="formulario.validoAte"
+                outlined
+                type="date"
+                label="Válido até"
+                hint="Opcional. Orçamento vencido não pode ser convertido em pedido"
+                stack-label
+              />
+            </div>
             <div class="col-12">
               <q-input
                 v-model="formulario.observacao"
@@ -71,7 +81,7 @@
             :key="item.chave"
             class="row q-col-gutter-md orcamento-form__item"
           >
-            <div class="col-12 col-md-5">
+            <div class="col-12 col-md-4">
               <agro-select-cadastro
                 v-model="item.produtoId"
                 entidade="produto"
@@ -103,7 +113,19 @@
                 :rules="[obrigatorio]"
               />
             </div>
-            <div class="col-12 col-md-2 orcamento-form__item-acoes">
+            <div class="col-6 col-md-2">
+              <q-input
+                v-model="item.descontoPercentual"
+                outlined
+                dense
+                label="Desconto %"
+                type="number"
+                min="0"
+                max="99.99"
+                step="0.01"
+              />
+            </div>
+            <div class="col-6 col-md-1 orcamento-form__item-acoes">
               <agro-btn
                 flat
                 round
@@ -167,6 +189,7 @@ function novoItem(): OrcamentoItemFormModel {
     produtoId: '',
     quantidade: '1',
     precoUnitario: '',
+    descontoPercentual: '0',
   };
 }
 
@@ -192,6 +215,7 @@ const formulario = ref<OrcamentoFormModel>({
   vendedorUsuarioId: '',
   tabelaPrecoId: '',
   observacao: '',
+  validoAte: '',
   itens: [novoItem()],
 });
 const carregandoPagina = ref(false);
@@ -282,6 +306,7 @@ async function sincronizarItensComTabela(): Promise<void> {
             produtoId: linha.produtoId,
             quantidade: linha.quantidade,
             precoUnitario: linha.precoUnitario,
+            descontoPercentual: '0',
           }))
         : [novoItem()];
     return;
@@ -357,11 +382,13 @@ onMounted(async () => {
       vendedorUsuarioId: orcamento.value.vendedorUsuarioId,
       tabelaPrecoId: orcamento.value.tabelaPrecoId ?? '',
       observacao: orcamento.value.observacao ?? '',
+      validoAte: orcamento.value.validoAte ?? '',
       itens: orcamento.value.itens.map((item) => ({
         chave: item.id,
         produtoId: item.produtoId,
         quantidade: String(item.quantidade),
         precoUnitario: formatarMoedaParaInput(item.precoUnitario),
+        descontoPercentual: String(item.descontoPercentual),
       })),
     };
     await carregarTabelasPermitidas({ clienteId: orcamento.value.clienteId });

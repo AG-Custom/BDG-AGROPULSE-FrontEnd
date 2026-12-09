@@ -22,6 +22,13 @@
           @click="exportarLista('pdf')"
         />
         <agro-btn
+          flat
+          icon="upload_file"
+          label="Importar"
+          descricao="Importar produtos por planilha"
+          @click="importacaoAberta = true"
+        />
+        <agro-btn
           color="primary"
           unelevated
           icon="add"
@@ -31,6 +38,8 @@
         />
       </div>
     </app-page-header>
+
+    <importacao-planilha-dialog v-model="importacaoAberta" tipo="produtos" @importado="recarregar" />
 
     <section class="agro-section">
       <agro-card>
@@ -173,6 +182,7 @@ import AgroBadge from 'components/ui/AgroBadge.vue';
 import AgroCard from 'components/ui/AgroCard.vue';
 import AgroTableSkeleton from 'components/ui/AgroTableSkeleton.vue';
 import EmptyState from 'components/ui/EmptyState.vue';
+import ImportacaoPlanilhaDialog from 'components/shared/ImportacaoPlanilhaDialog.vue';
 import { useCategoriasProduto } from 'composables/useCategoriasProduto';
 import { useProdutos } from 'composables/useProdutos';
 import { TipoProdutoOpcoes } from 'constants/enums';
@@ -273,6 +283,8 @@ function montarParams(): ListarProdutosParams {
 
   return params;
 }
+
+const importacaoAberta = ref(false);
 
 async function recarregar(): Promise<void> {
   await carregar(montarParams());

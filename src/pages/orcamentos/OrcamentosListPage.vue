@@ -71,6 +71,7 @@
           <template #body-cell-status="props">
             <q-td :props="props">
               <agro-badge :label="props.row.status" variant="default" />
+              <agro-badge v-if="props.row.vencido" label="Vencido" variant="warning" class="q-ml-xs" />
             </q-td>
           </template>
           <template #body-cell-acoes="props">
@@ -104,7 +105,7 @@ import {
 } from 'constants/enums';
 import type { QTableColumn } from 'quasar';
 import type { OrcamentoResumoDto } from 'types/dtos/orcamento.dto';
-import { formatarDataHora, formatarMoeda } from 'utils/formatters';
+import { formatarData, formatarDataHora, formatarMoeda } from 'utils/formatters';
 import { computed, onMounted, ref, watch } from 'vue';
 
 
@@ -124,6 +125,7 @@ const colunas: QTableColumn<OrcamentoResumoDto>[] = [
   { name: 'numero', label: 'Nº', field: 'numero', align: 'left', sortable: true, format: (v: number) => (v > 0 ? String(v) : '—') },
   { name: 'createdAt', label: 'Criado em', field: 'createdAt', align: 'left', sortable: true },
   { name: 'clienteId', label: 'Cliente', field: 'clienteId', align: 'left' },
+  { name: 'validoAte', label: 'Válido até', field: 'validoAte', align: 'left', sortable: true, format: (v: string | null) => formatarData(v) },
   { name: 'valorTotal', label: 'Total', field: 'valorTotal', align: 'right', sortable: true },
   { name: 'status', label: 'Status', field: 'status', align: 'left', sortable: true },
   { name: 'acoes', label: 'Ações', field: 'id', align: 'right' },

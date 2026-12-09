@@ -23,10 +23,12 @@ function formParaPayload(form: OrcamentoFormModel): CriarOrcamentoPayload {
     vendedorUsuarioId: form.vendedorUsuarioId || null,
     tabelaPrecoId: form.tabelaPrecoId || null,
     observacao: form.observacao.trim() || null,
+    validoAte: form.validoAte || null,
     itens: form.itens.map((item) => ({
       produtoId: item.produtoId,
       quantidade: Number(item.quantidade),
       precoUnitario: parsePrecoOpcional(item.precoUnitario),
+      descontoPercentual: Number(item.descontoPercentual) || 0,
     })),
   };
 }

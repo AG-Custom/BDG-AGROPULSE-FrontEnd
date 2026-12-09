@@ -3,7 +3,17 @@
     <app-page-header
       titulo="Saldos de estoque"
       subtitulo="Consulte o saldo consolidado por produto na unidade atual."
-    />
+    >
+      <agro-btn
+        flat
+        icon="upload_file"
+        label="Importar estoque"
+        descricao="Lançar entradas de estoque por planilha"
+        @click="importacaoAberta = true"
+      />
+    </app-page-header>
+
+    <importacao-planilha-dialog v-model="importacaoAberta" tipo="estoque" @importado="recarregar" />
 
     <section class="agro-section">
       <agro-card>
@@ -87,6 +97,7 @@
 import AgroCard from 'components/ui/AgroCard.vue';
 import AgroTableSkeleton from 'components/ui/AgroTableSkeleton.vue';
 import EmptyState from 'components/ui/EmptyState.vue';
+import ImportacaoPlanilhaDialog from 'components/shared/ImportacaoPlanilhaDialog.vue';
 import { useEstoqueSaldos } from 'composables/useEstoqueSaldos';
 import { useProdutoOpcoesEstoque } from 'composables/useProdutoOpcoesEstoque';
 import { useVerCustos } from 'composables/useVerCustos';
@@ -136,6 +147,8 @@ const descricaoVazia = computed(() =>
     ? 'Nenhum saldo corresponde ao filtro aplicado.'
     : 'Ainda não há saldos de estoque nesta unidade.',
 );
+
+const importacaoAberta = ref(false);
 
 async function recarregar(): Promise<void> {
   await carregar({

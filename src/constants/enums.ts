@@ -411,6 +411,7 @@ export const TransferenciaEstoqueStatusOpcoes = [
 export const InventarioStatus = {
   Aberto: 'Aberto',
   Concluido: 'Concluido',
+  Cancelado: 'Cancelado',
 } as const;
 
 export type InventarioStatusValor = (typeof InventarioStatus)[keyof typeof InventarioStatus];
@@ -418,6 +419,7 @@ export type InventarioStatusValor = (typeof InventarioStatus)[keyof typeof Inven
 export const InventarioStatusOpcoes = [
   { label: 'Aberto', value: InventarioStatus.Aberto },
   { label: 'Concluído', value: InventarioStatus.Concluido },
+  { label: 'Cancelado', value: InventarioStatus.Cancelado },
 ];
 
 export const AtalhoPeriodoEstoque = {

@@ -84,6 +84,25 @@
               {{ formatarMeta(props.row) }}
             </q-td>
           </template>
+          <template #body-cell-realizado="props">
+            <q-td :props="props" class="text-metric">
+              {{ formatarRealizado(props.row) }}
+            </q-td>
+          </template>
+          <template #body-cell-atingimento="props">
+            <q-td :props="props">
+              <div class="atingimento">
+                <q-linear-progress
+                  rounded
+                  size="8px"
+                  :value="Math.min(props.row.atingimentoPercentual, 100) / 100"
+                  :color="props.row.atingimentoPercentual >= 100 ? 'positive' : 'primary'"
+                  class="atingimento__barra"
+                />
+                <span class="text-metric">{{ formatarDecimal(props.row.atingimentoPercentual) }}%</span>
+              </div>
+            </q-td>
+          </template>
           <template #body-cell-acoes="props">
             <q-td :props="props" class="acoes">
               <agro-acoes-menu
@@ -221,6 +240,8 @@ const colunas = computed<QTableColumn<MetaVendedorDto>[]>(() => {
     { name: 'tipo', label: 'Tipo', field: 'tipo', align: 'left' },
     { name: 'periodo', label: 'Período', field: 'periodoInicio', align: 'left' },
     { name: 'meta', label: 'Meta', field: 'valorMeta', align: 'right' },
+    { name: 'realizado', label: 'Realizado', field: 'realizado', align: 'right' },
+    { name: 'atingimento', label: 'Atingimento', field: 'atingimentoPercentual', align: 'left', sortable: true },
   ];
 
   if (podeGerenciar.value) {
@@ -245,6 +266,12 @@ function formatarMeta(row: MetaVendedorDto): string {
   }
 
   return formatarMoeda(row.valorMeta);
+}
+
+function formatarRealizado(row: MetaVendedorDto): string {
+  return row.tipo === TipoMetaVendedor.Produto
+    ? formatarDecimal(row.realizado)
+    : formatarMoeda(row.realizado);
 }
 
 function abrirDialog(item?: MetaVendedorDto): void {
@@ -291,5 +318,16 @@ onMounted(() => {
 
 .acoes {
   white-space: nowrap;
+}
+
+.atingimento {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  min-width: 160px;
+}
+
+.atingimento__barra {
+  flex: 1;
 }
 </style>

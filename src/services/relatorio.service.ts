@@ -4,6 +4,8 @@ import type {
   AlertaGerencialDto,
   ComissaoRepasseItemDto,
   ComissoesRepasseParams,
+  ComissoesVendedorParams,
+  ComissaoVendedorPedidoDto,
   ContasFinanceirasDto,
   CurvaAbcLucratividadeItemDto,
   CurvaAbcLucratividadeParams,
@@ -57,6 +59,19 @@ export const relatorioService = {
     params?: Omit<CurvaAbcLucratividadeParams, 'exportar'>,
   ): Promise<Blob> {
     return exportarBlob('/relatorios/curva-abc-lucratividade', formato, params);
+  },
+
+  comissoesVendedor(params?: ComissoesVendedorParams): Promise<ComissaoVendedorPedidoDto[]> {
+    return api
+      .get<ComissaoVendedorPedidoDto[]>('/relatorios/comissoes-vendedor', { params })
+      .then((r) => r.data);
+  },
+
+  exportarComissoesVendedor(
+    formato: ExportacaoFormatoValor,
+    params?: Omit<ComissoesVendedorParams, 'exportar'>,
+  ): Promise<Blob> {
+    return exportarBlob('/relatorios/comissoes-vendedor', formato, params);
   },
 
   comissoesRepasse(params?: ComissoesRepasseParams): Promise<ComissaoRepasseItemDto[]> {
