@@ -55,7 +55,7 @@ import EmptyState from 'components/ui/EmptyState.vue';
 import { useRelatorios } from 'composables/useRelatorios';
 import type { QTableColumn } from 'quasar';
 import type { DespesaCentroCustoItemDto } from 'types/dtos/relatorio.dto';
-import { formatarMoeda } from 'utils/formatters';
+import { dataLocalIso, fimDoDiaLocalIso, formatarMoeda, inicioDoDiaLocalIso } from 'utils/formatters';
 import RelatorioExportButtons from 'components/relatorios/RelatorioExportButtons.vue';
 import type { ExportacaoFormatoValor } from 'constants/enums';
 import { computed, onMounted, ref } from 'vue';
@@ -70,8 +70,8 @@ const {
 
 const hoje = new Date();
 const inicioMes = new Date(hoje.getFullYear(), hoje.getMonth(), 1);
-const de = ref(inicioMes.toISOString().slice(0, 10));
-const ate = ref(hoje.toISOString().slice(0, 10));
+const de = ref(dataLocalIso(inicioMes));
+const ate = ref(dataLocalIso(hoje));
 
 const linhas = computed(() =>
   despesasCentroCusto.value.map((item, index) => ({
@@ -89,8 +89,8 @@ const colunas: QTableColumn<DespesaCentroCustoItemDto & { rowKey: string }>[] = 
 
 function filtros(): { de?: string; ate?: string } {
   return {
-    de: de.value ? new Date(`${de.value}T00:00:00.000Z`).toISOString() : undefined,
-    ate: ate.value ? new Date(`${ate.value}T23:59:59.999Z`).toISOString() : undefined,
+    de: de.value ? inicioDoDiaLocalIso(de.value) : undefined,
+    ate: ate.value ? fimDoDiaLocalIso(ate.value) : undefined,
   };
 }
 

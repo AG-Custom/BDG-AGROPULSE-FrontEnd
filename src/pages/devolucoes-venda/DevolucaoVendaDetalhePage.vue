@@ -19,11 +19,14 @@
           <div class="row q-col-gutter-md">
             <div class="col-md-4">
               <div class="text-caption">Status</div>
-              <agro-badge :label="devolucao.status" :variant="varianteStatus(devolucao.status)" />
+              <agro-badge :label="rotuloStatus(devolucao.status)" :variant="varianteStatus(devolucao.status)" />
             </div>
             <div class="col-md-4">
               <div class="text-caption">Pedido</div>
-              <div>{{ devolucao.pedidoVendaId }}</div>
+              <router-link v-if="pedido" :to="{ name: 'pedido-venda-detalhe', params: { id: devolucao.pedidoVendaId } }">
+                Pedido {{ pedido.numero }}
+              </router-link>
+              <div v-else>—</div>
             </div>
             <div class="col-md-4">
               <div class="text-caption">Criada em</div>
@@ -58,11 +61,12 @@
 </template>
 
 <script setup lang="ts">
-import { varianteStatus } from 'utils/status-badge';
+import { rotuloStatus, varianteStatus } from 'utils/status-badge';
 import AgroBadge from 'components/ui/AgroBadge.vue';
 import AgroCard from 'components/ui/AgroCard.vue';
 import AgroFormSkeleton from 'components/ui/AgroFormSkeleton.vue';
 import { useDevolucoesVenda } from 'composables/useDevolucoesVenda';
+import { usePedidoVenda } from 'composables/usePedidoVenda';
 import { useProdutos } from 'composables/useProdutos';
 import type { QTableColumn } from 'quasar';
 import type { ItemDevolucaoDto } from 'types/dtos/devolucao-venda.dto';
@@ -74,10 +78,11 @@ const route = useRoute();
 const router = useRouter();
 const { devolucao, carregando, salvando, obter, processar } = useDevolucoesVenda();
 const { produtos, carregar: carregarProdutos } = useProdutos();
+const { pedido, obter: obterPedido } = usePedidoVenda();
 
 const id = computed(() => route.params.id as string);
 const subtitulo = computed(() =>
-  devolucao.value ? `Status: ${devolucao.value.status}` : 'Carregando...',
+  devolucao.value ? `Status: ${rotuloStatus(devolucao.value.status)}` : 'Carregando...',
 );
 const mapa = computed(() => {
   const m = new Map<string, string>();
@@ -101,7 +106,11 @@ async function processarDevolucao(): Promise<void> {
 onMounted(async () => {
   void carregarProdutos();
   const ok = await obter(id.value);
-  if (!ok) await router.replace({ name: 'devolucoes-venda' });
+  if (!ok) {
+    await router.replace({ name: 'devolucoes-venda' });
+    return;
+  }
+  if (devolucao.value) void obterPedido(devolucao.value.pedidoVendaId);
 });
 </script>
 

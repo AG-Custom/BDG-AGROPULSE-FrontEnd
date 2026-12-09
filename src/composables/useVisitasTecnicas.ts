@@ -11,6 +11,7 @@ import type {
   VisitaTecnicaFormModel,
 } from 'types/dtos/safras.dto';
 import { ref } from 'vue';
+import { hojeIso } from 'utils/formatters';
 
 function numOuNulo(valor: string): number | null {
   if (!valor.trim()) return null;
@@ -41,7 +42,7 @@ export function visitaVazia(): VisitaTecnicaFormModel {
     clienteId: '',
     fazendaId: '',
     talhaoId: '',
-    dataVisita: new Date().toISOString().slice(0, 10),
+    dataVisita: hojeIso(),
     tipo: '',
     status: StatusVisitaTecnica.Agendada,
     tecnicoNome: '',

@@ -12,11 +12,12 @@ import {
   formatarCpf,
   formatarMoedaParaInput,
   formatarTelefone,
+  hojeIso,
   parseMascaraMoeda,
 } from 'utils/formatters';
 
 function dataHojeIso(): string {
-  return new Date().toISOString().slice(0, 10);
+  return hojeIso();
 }
 
 export function criarColaboradorFormVazia(): ColaboradorFormModel {

@@ -63,7 +63,7 @@ import { useVerCustos } from 'composables/useVerCustos';
 import { isPerfilCarteiraVendedor, type ExportacaoFormatoValor } from 'constants/enums';
 import type { QTableColumn } from 'quasar';
 import type { ComissaoVendedorPedidoDto, ComissoesVendedorParams } from 'types/dtos/relatorio.dto';
-import { formatarData, formatarMoeda } from 'utils/formatters';
+import { dataLocalIso, formatarData, formatarMoeda } from 'utils/formatters';
 import { computed, onMounted, ref } from 'vue';
 
 const { linhas, carregando, exportando, totalVendido, totalComissao, carregar, exportar } =
@@ -73,8 +73,8 @@ const { usuarios, carregando: carregandoUsuarios, carregar: carregarUsuarios, no
 const { verCustos } = useVerCustos();
 
 const hoje = new Date();
-const filtroDe = ref(new Date(hoje.getFullYear(), hoje.getMonth(), 1).toISOString().slice(0, 10));
-const filtroAte = ref(hoje.toISOString().slice(0, 10));
+const filtroDe = ref(dataLocalIso(new Date(hoje.getFullYear(), hoje.getMonth(), 1)));
+const filtroAte = ref(dataLocalIso(hoje));
 const filtroVendedorId = ref<string | null>(null);
 
 const vendedorOpcoes = computed(() =>

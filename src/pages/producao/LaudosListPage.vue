@@ -33,12 +33,15 @@
           <template #body-cell-produtoId="props">
             <q-td :props="props">{{ rotuloProduto(props.row.produtoId) }}</q-td>
           </template>
+          <template #body-cell-loteId="props">
+            <q-td :props="props">{{ numeroLote(props.row.loteId) }}</q-td>
+          </template>
           <template #body-cell-dataAnalise="props">
             <q-td :props="props">{{ formatarData(props.row.dataAnalise) }}</q-td>
           </template>
           <template #body-cell-status="props">
             <q-td :props="props">
-              <agro-badge :label="props.row.status" :variant="varianteStatus(props.row.status)" />
+              <agro-badge :label="rotuloStatus(props.row.status)" :variant="varianteStatus(props.row.status)" />
             </q-td>
           </template>
           <template #body-cell-acoes="props">
@@ -58,7 +61,7 @@
 </template>
 
 <script setup lang="ts">
-import { varianteStatus } from 'utils/status-badge';
+import { rotuloStatus, varianteStatus } from 'utils/status-badge';
 import AgroAcoesMenu from 'components/ui/AgroAcoesMenu.vue';
 import AgroBadge from 'components/ui/AgroBadge.vue';
 import AgroCard from 'components/ui/AgroCard.vue';
@@ -69,12 +72,16 @@ import { useProdutos } from 'composables/useProdutos';
 import type { QTableColumn } from 'quasar';
 import type { LaudoQualidadeDto } from 'types/dtos/producao.dto';
 import { formatarData } from 'utils/formatters';
-import { computed, onMounted, ref } from 'vue';
+import { useNumerosLotes } from 'composables/useNumerosLotes';
+import { computed, onMounted, ref, watch } from 'vue';
 
 
 
 const { laudos, carregando, carregar } = useLaudos();
 const { produtos, carregar: carregarProdutos } = useProdutos();
+const { resolver: resolverNumerosLotes, numeroLote } = useNumerosLotes();
+
+watch(laudos, (lista) => void resolverNumerosLotes(lista.map((l) => l.loteId)), { immediate: true });
 
 const mapa = computed(() => {
   const m = new Map<string, string>();

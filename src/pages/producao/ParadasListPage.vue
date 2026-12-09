@@ -31,7 +31,7 @@
           :rows-per-page-options="[10, 25, 50]"
         >
           <template #body-cell-ordemProducaoId="props">
-            <q-td :props="props">{{ props.row.ordemProducaoId.slice(0, 8) }}…</q-td>
+            <q-td :props="props">{{ rotulosOrdens.get(props.row.ordemProducaoId) ?? '—' }}</q-td>
           </template>
           <template #body-cell-inicio="props">
             <q-td :props="props">{{ formatarDataHora(props.row.inicio) }}</q-td>
@@ -146,7 +146,8 @@ import { useProducao } from 'composables/useProducao';
 import { useProdutos } from 'composables/useProdutos';
 import type { QTableColumn } from 'quasar';
 import type { ParadaLinhaDto, ParadaLinhaFormModel } from 'types/dtos/producao.dto';
-import { formatarDataHora } from 'utils/formatters';
+import { dataHoraLocalIso, formatarDataHora } from 'utils/formatters';
+import { rotuloOrdemProducao } from 'utils/producao.helpers';
 import { obrigatorio } from 'utils/validators';
 import { computed, onMounted, ref } from 'vue';
 
@@ -174,10 +175,12 @@ const mapa = computed(() => {
 
 const ordemOpcoes = computed(() =>
   ordens.value.map((o) => ({
-    label: `${o.id.slice(0, 8)}… — ${mapa.value.get(o.produtoSaidaId) ?? o.produtoSaidaId}`,
+    label: rotuloOrdemProducao(o, mapa.value.get(o.produtoSaidaId) ?? 'Produto'),
     value: o.id,
   })),
 );
+
+const rotulosOrdens = computed(() => new Map(ordemOpcoes.value.map((o) => [o.value, o.label])));
 
 const colunas: QTableColumn<ParadaLinhaDto>[] = [
   { name: 'ordemProducaoId', label: 'OP', field: 'ordemProducaoId', align: 'left' },
@@ -194,7 +197,7 @@ function abrirDialog(): void {
   formulario.value = {
     ordemProducaoId: '',
     causa: '',
-    inicio: new Date().toISOString().slice(0, 16),
+    inicio: dataHoraLocalIso(),
     fim: '',
     impactoUnidades: '',
     equipamento: '',

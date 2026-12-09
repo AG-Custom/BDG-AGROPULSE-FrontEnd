@@ -45,6 +45,7 @@
 import AgroSelectCadastro from 'components/ui/AgroSelectCadastro.vue';
 import { obrigatorio } from 'utils/validators';
 import { ref, watch } from 'vue';
+import { hojeIso } from 'utils/formatters';
 
 const props = defineProps<{
   modelValue: boolean;
@@ -71,7 +72,7 @@ watch(
   (aberto) => {
     if (!aberto) return;
     contaBancariaId.value = null;
-    data.value = new Date().toISOString().slice(0, 10);
+    data.value = hojeIso();
   },
 );
 

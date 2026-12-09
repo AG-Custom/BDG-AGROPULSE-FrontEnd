@@ -41,8 +41,11 @@
           <template #body-cell-createdAt="props">
             <q-td :props="props">{{ formatarDataHora(props.row.createdAt) }}</q-td>
           </template>
+          <template #body-cell-pedidoVendaId="props">
+            <q-td :props="props">{{ rotuloPedido(props.row.pedidoVendaId) }}</q-td>
+          </template>
           <template #body-cell-status="props">
-            <q-td :props="props"><agro-badge :label="props.row.status" :variant="varianteStatus(props.row.status)" /></q-td>
+            <q-td :props="props"><agro-badge :label="rotuloStatus(props.row.status)" :variant="varianteStatus(props.row.status)" /></q-td>
           </template>
           <template #body-cell-itens="props">
             <q-td :props="props" class="text-metric">{{ props.row.itens.length }}</q-td>
@@ -63,13 +66,15 @@
 </template>
 
 <script setup lang="ts">
-import { varianteStatus } from 'utils/status-badge';
+import { rotuloStatus, varianteStatus } from 'utils/status-badge';
 import AgroAcoesMenu from 'components/ui/AgroAcoesMenu.vue';
 import AgroBadge from 'components/ui/AgroBadge.vue';
 import AgroCard from 'components/ui/AgroCard.vue';
 import AgroTableSkeleton from 'components/ui/AgroTableSkeleton.vue';
 import EmptyState from 'components/ui/EmptyState.vue';
+import { useClientes } from 'composables/useClientes';
 import { useDevolucoesVenda } from 'composables/useDevolucoesVenda';
+import { usePedidosVenda } from 'composables/usePedidosVenda';
 import type { QTableColumn } from 'quasar';
 import type { DevolucaoVendaDto } from 'types/dtos/devolucao-venda.dto';
 import { formatarDataHora } from 'utils/formatters';
@@ -78,6 +83,20 @@ import { onMounted, computed, ref } from 'vue';
 
 
 const { devolucoes, carregando, carregar } = useDevolucoesVenda();
+const { pedidos, carregar: carregarPedidos } = usePedidosVenda();
+const { clientes, carregar: carregarClientes } = useClientes();
+
+const pedidosPorId = computed(() => new Map(pedidos.value.map((p) => [p.id, p])));
+const nomesClientes = computed(
+  () => new Map(clientes.value.map((c) => [c.id, c.nomeFantasia || c.nomeRazao])),
+);
+
+function rotuloPedido(pedidoId: string): string {
+  const pedido = pedidosPorId.value.get(pedidoId);
+  if (!pedido) return '—';
+  const cliente = nomesClientes.value.get(pedido.clienteId);
+  return cliente ? `Pedido ${pedido.numero} · ${cliente}` : `Pedido ${pedido.numero}`;
+}
 
 const colunas: QTableColumn<DevolucaoVendaDto>[] = [
   { name: 'createdAt', label: 'Criada em', field: 'createdAt', align: 'left', sortable: true },
@@ -89,6 +108,8 @@ const colunas: QTableColumn<DevolucaoVendaDto>[] = [
 
 onMounted(() => {
   void carregar();
+  void carregarPedidos();
+  void carregarClientes();
 });
 
 </script>

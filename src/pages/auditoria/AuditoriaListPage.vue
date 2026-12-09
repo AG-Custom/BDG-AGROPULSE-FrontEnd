@@ -162,7 +162,7 @@ import {
   rotuloAcaoAuditoria,
   rotuloModeloAuditoria,
 } from 'utils/auditoria-labels';
-import { formatarDataHora } from 'utils/formatters';
+import { fimDoDiaLocalIso, formatarDataHora, inicioDoDiaLocalIso } from 'utils/formatters';
 import type { QTableColumn, QTableProps } from 'quasar';
 import { computed, onMounted, ref, watch } from 'vue';
 
@@ -241,10 +241,10 @@ watch(total, (valor) => {
 
 function montarParams() {
   const deIso = filtroDe.value
-    ? new Date(`${filtroDe.value}T00:00:00.000Z`).toISOString()
+    ? inicioDoDiaLocalIso(filtroDe.value)
     : undefined;
   const ateIso = filtroAte.value
-    ? new Date(`${filtroAte.value}T23:59:59.999Z`).toISOString()
+    ? fimDoDiaLocalIso(filtroAte.value)
     : undefined;
 
   return {

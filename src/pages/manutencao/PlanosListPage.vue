@@ -247,7 +247,7 @@ import type {
   PlanoManutencaoFormModel,
   RegistrarExecucaoPlanoFormModel,
 } from 'types/dtos/manutencao.dto';
-import { formatarDecimal } from 'utils/formatters';
+import { formatarDecimal, hojeIso } from 'utils/formatters';
 import { obrigatorio } from 'utils/validators';
 import { computed, onMounted, ref } from 'vue';
 
@@ -273,7 +273,7 @@ const formulario = ref<PlanoManutencaoFormModel>(planoVazio());
 const dialogExecucao = ref(false);
 const planoSelecionado = ref<PlanoManutencaoDto | null>(null);
 const formExecucao = ref<RegistrarExecucaoPlanoFormModel>({
-  dataExecucao: new Date().toISOString().slice(0, 10),
+  dataExecucao: hojeIso(),
   valorMedidor: '',
 });
 
@@ -337,7 +337,7 @@ async function salvarPlano(): Promise<void> {
 function abrirExecucao(plano: PlanoManutencaoDto): void {
   planoSelecionado.value = plano;
   formExecucao.value = {
-    dataExecucao: new Date().toISOString().slice(0, 10),
+    dataExecucao: hojeIso(),
     valorMedidor: '',
   };
   dialogExecucao.value = true;

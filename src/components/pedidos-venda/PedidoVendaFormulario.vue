@@ -132,7 +132,7 @@ import {
 import { Permissoes } from 'constants/permissoes';
 import type { QForm } from 'quasar';
 import type { PedidoVendaFormModel } from 'types/dtos/pedido-venda.dto';
-import { formatarMoeda } from 'utils/formatters';
+import { formatarData, formatarDecimal, formatarMoeda } from 'utils/formatters';
 import { obrigatorio } from 'utils/validators';
 import { computed, onMounted, ref, watch } from 'vue';
 
@@ -201,7 +201,7 @@ const vendedorOpcoes = computed(() =>
 
 const contratoOpcoes = computed(() =>
   contratosCliente.value.map((contrato) => ({
-    label: `${contrato.tipoRotulo} — ${formatarMoeda(contrato.preco)} — ${contrato.id.slice(0, 8)}…`,
+    label: `${contrato.tipoRotulo} — ${formatarDecimal(contrato.quantidade)} un — ${formatarMoeda(contrato.preco)} — início ${formatarData(contrato.dataInicio)}`,
     value: contrato.id,
   })),
 );

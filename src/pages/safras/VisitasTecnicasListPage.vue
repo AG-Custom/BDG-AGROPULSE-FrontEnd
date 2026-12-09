@@ -329,7 +329,7 @@ import type {
   VisitaTecnicaFotoDto,
   VisitaTecnicaFormModel,
 } from 'types/dtos/safras.dto';
-import { formatarData, formatarDataHora } from 'utils/formatters';
+import { formatarData, formatarDataHora, hojeIso } from 'utils/formatters';
 import { obrigatorio } from 'utils/validators';
 import { computed, onMounted, ref } from 'vue';
 
@@ -430,7 +430,7 @@ function abrirDialog(item?: VisitaTecnicaDto): void {
         clienteId: item.clienteId ?? '',
         fazendaId: item.fazendaId ?? '',
         talhaoId: item.talhaoId ?? '',
-        dataVisita: item.dataVisita?.slice(0, 10) ?? new Date().toISOString().slice(0, 10),
+        dataVisita: item.dataVisita?.slice(0, 10) ?? hojeIso(),
         tipo: item.tipo ?? '',
         status: item.status,
         tecnicoNome: item.tecnicoNome ?? '',

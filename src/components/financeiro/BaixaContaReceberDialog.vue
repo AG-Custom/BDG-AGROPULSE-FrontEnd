@@ -110,7 +110,7 @@ import type {
   BaixarContaReceberPayload,
   FormaBaixaReceberFormModel,
 } from 'types/dtos/financeiro.dto';
-import { formatarMoeda, formatarMoedaParaInput, parseMascaraMoeda } from 'utils/formatters';
+import { formatarMoeda, formatarMoedaParaInput, hojeIso, parseMascaraMoeda } from 'utils/formatters';
 import { obrigatorio } from 'utils/validators';
 import { reactive, watch } from 'vue';
 
@@ -149,7 +149,7 @@ watch(
   (aberto) => {
     if (aberto) {
       form.valor = formatarMoedaParaInput(props.valorSugerido ?? null);
-      form.dataPagamento = new Date().toISOString().slice(0, 10);
+      form.dataPagamento = hojeIso();
       form.juros = '';
       form.multa = '';
       form.desconto = '';

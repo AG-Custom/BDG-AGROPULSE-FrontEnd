@@ -184,6 +184,7 @@
 
 <script setup lang="ts">
 import AgroMoneyInput from 'components/ui/AgroMoneyInput.vue';
+import { useClientes } from 'composables/useClientes';
 import { useDevolucoesVenda } from 'composables/useDevolucoesVenda';
 import { usePdv } from 'composables/usePdv';
 import { usePedidosVenda } from 'composables/usePedidosVenda';
@@ -193,6 +194,7 @@ import type {
   ParteTransporteFormModel,
 } from 'types/dtos/fiscal-gestao.dto';
 import { formatarData, formatarMoeda } from 'utils/formatters';
+import { rotuloStatus } from 'utils/status-badge';
 import { obrigatorio } from 'utils/validators';
 import { computed, reactive, ref, watch } from 'vue';
 
@@ -225,6 +227,15 @@ const {
   carregando: carregandoDevolucoes,
   carregar: carregarDevolucoes,
 } = useDevolucoesVenda();
+const { clientes, carregar: carregarClientes } = useClientes();
+
+const nomesClientes = computed(
+  () => new Map(clientes.value.map((c) => [c.id, c.nomeFantasia || c.nomeRazao])),
+);
+
+function nomeCliente(id: string | null | undefined): string {
+  return (id && nomesClientes.value.get(id)) || 'Cliente não informado';
+}
 
 function parteVazia(): ParteTransporteFormModel {
   return {
@@ -280,21 +291,26 @@ const mdfe = reactive<EmitirMdfeFormModel>({
 
 const pedidoOpcoes = computed(() =>
   pedidos.value.map((p) => ({
-    label: `${p.id.slice(0, 8)}… · ${formatarMoeda(p.valorTotal)} · ${formatarData(p.createdAt)}`,
+    label: `Pedido ${p.numero} · ${nomeCliente(p.clienteId)} · ${formatarMoeda(p.valorTotal)} · ${formatarData(p.createdAt)}`,
     value: p.id,
   })),
 );
 
 const pdvOpcoes = computed(() =>
   vendasPdv.value.map((v) => ({
-    label: `${v.id.slice(0, 8)}… · ${formatarMoeda(v.valorTotal)} · ${formatarData(v.createdAt)}`,
+    label: `Venda PDV · ${v.clienteNome || v.clienteNomeAvulso || 'Consumidor'} · ${formatarMoeda(v.valorTotal)} · ${formatarData(v.createdAt)}`,
     value: v.id,
   })),
 );
 
+function pedidoDaDevolucao(pedidoId: string): string {
+  const pedido = pedidos.value.find((p) => p.id === pedidoId);
+  return pedido ? `Pedido ${pedido.numero}` : 'Pedido não localizado';
+}
+
 const devolucaoOpcoes = computed(() =>
   devolucoes.value.map((d) => ({
-    label: `${d.id.slice(0, 8)}… · ${d.status} · ${formatarData(d.createdAt)}`,
+    label: `Devolução · ${pedidoDaDevolucao(d.pedidoVendaId)} · ${rotuloStatus(d.status)} · ${formatarData(d.createdAt)}`,
     value: d.id,
   })),
 );
@@ -304,6 +320,7 @@ watch(
   (open) => {
     if (!open) return;
     aba.value = 'nfe';
+    void carregarClientes();
     void carregarPedidos();
     void carregarPdv();
     void carregarDevolucoes();

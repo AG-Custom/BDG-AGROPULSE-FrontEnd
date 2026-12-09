@@ -52,7 +52,7 @@
           <template #body-cell-status="props">
             <q-td :props="props">
               <agro-badge
-                :label="props.row.status"
+                :label="rotuloStatus(props.row.status)"
                 :variant="variantStatus(props.row.status)"
               />
             </q-td>
@@ -108,7 +108,7 @@
 </template>
 
 <script setup lang="ts">
-import { varianteStatus, type AgroBadgeVariant } from 'utils/status-badge';
+import { rotuloStatus, type AgroBadgeVariant, varianteStatus } from 'utils/status-badge';
 import AppPageHeader from 'components/shared/AppPageHeader.vue';
 import EmptyState from 'components/ui/EmptyState.vue';
 import AgroBadge from 'components/ui/AgroBadge.vue';

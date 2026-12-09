@@ -82,7 +82,7 @@
 
           <template #body-cell-notaFiscalOrigemId="props">
             <q-td :props="props">
-              {{ props.row.notaFiscalOrigemId ? props.row.notaFiscalOrigemId.slice(0, 8) + '…' : '—' }}
+              {{ props.row.notaFiscalOrigemId ? 'Sim' : '—' }}
             </q-td>
           </template>
 
@@ -140,7 +140,7 @@
             <q-list v-else bordered separator>
               <q-item v-for="v in genealogia.pais" :key="v.id">
                 <q-item-section>
-                  <q-item-label>{{ v.lotePaiId.slice(0, 8) }}…</q-item-label>
+                  <q-item-label>Lote {{ numeroLote(v.lotePaiId) }}</q-item-label>
                   <q-item-label caption>
                     {{ v.origem }} · qtd {{ formatarDecimal(v.quantidade) }}
                   </q-item-label>
@@ -158,7 +158,7 @@
             <q-list v-else bordered separator>
               <q-item v-for="v in genealogia.filhos" :key="v.id">
                 <q-item-section>
-                  <q-item-label>{{ v.loteFilhoId.slice(0, 8) }}…</q-item-label>
+                  <q-item-label>Lote {{ numeroLote(v.loteFilhoId) }}</q-item-label>
                   <q-item-label caption>
                     {{ v.origem }} · qtd {{ formatarDecimal(v.quantidade) }}
                   </q-item-label>
@@ -283,6 +283,7 @@ import { useEstoqueLotes } from 'composables/useEstoqueLotes';
 import { useProdutoOpcoesEstoque } from 'composables/useProdutoOpcoesEstoque';
 import { useVerCustos } from 'composables/useVerCustos';
 import type { QTableColumn } from 'quasar';
+import { useNumerosLotes } from 'composables/useNumerosLotes';
 import type { LoteDto } from 'types/dtos/estoque.dto';
 import { formatarData, formatarDecimal } from 'utils/formatters';
 import { computed, onMounted, ref, watch } from 'vue';
@@ -316,6 +317,7 @@ const {
   rotuloProduto,
 } = useProdutoOpcoesEstoque();
 const { verCustos } = useVerCustos();
+const { resolver: resolverNumerosLotes, numeroLote } = useNumerosLotes();
 
 const filtroProduto = ref<string | null>(null);
 const apenasComSaldo = ref(true);
@@ -383,7 +385,13 @@ const descricaoVazia = computed(() =>
 async function abrirGenealogia(lote: LoteDto): Promise<void> {
   loteSelecionado.value = lote;
   dialogGenealogia.value = true;
-  await obterGenealogia(lote.id);
+  const ok = await obterGenealogia(lote.id);
+  if (ok && genealogia.value) {
+    void resolverNumerosLotes([
+      ...genealogia.value.pais.map((v) => v.lotePaiId),
+      ...genealogia.value.filhos.map((v) => v.loteFilhoId),
+    ]);
+  }
 }
 
 async function recarregar(): Promise<void> {

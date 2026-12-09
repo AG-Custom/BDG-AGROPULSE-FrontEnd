@@ -191,3 +191,28 @@ export function gerarCodigoUnidade(tipo: string, nome: string, matriz = false): 
   return `${tipoSlug}-${nomeSlug}`;
 }
 
+
+export function dataLocalIso(data: Date): string {
+  const ano = data.getFullYear();
+  const mes = String(data.getMonth() + 1).padStart(2, '0');
+  const dia = String(data.getDate()).padStart(2, '0');
+  return `${ano}-${mes}-${dia}`;
+}
+
+export function hojeIso(): string {
+  return dataLocalIso(new Date());
+}
+
+export function dataHoraLocalIso(data: Date = new Date()): string {
+  const hora = String(data.getHours()).padStart(2, '0');
+  const minuto = String(data.getMinutes()).padStart(2, '0');
+  return `${dataLocalIso(data)}T${hora}:${minuto}`;
+}
+
+export function inicioDoDiaLocalIso(data: string): string {
+  return new Date(`${data}T00:00:00`).toISOString();
+}
+
+export function fimDoDiaLocalIso(data: string): string {
+  return new Date(`${data}T23:59:59.999`).toISOString();
+}

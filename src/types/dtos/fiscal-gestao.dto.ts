@@ -213,6 +213,8 @@ export interface AtivarContingenciaPayload {
 export interface FilaContingenciaDto {
   id: string;
   notaFiscalId: string;
+  notaNumero: string | null;
+  notaSerie: string | null;
   tentativas: number;
   proximaTentativa: string;
   status: string;

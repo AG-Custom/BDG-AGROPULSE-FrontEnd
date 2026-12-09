@@ -219,7 +219,7 @@ const mapaClientes = computed(() => {
 
 const pedidoOpcoes = computed(() =>
   pedidos.value.map((p) => ({
-    label: `${p.id.slice(0, 8)}… · ${rotuloCliente(p.clienteId)} · ${formatarMoeda(p.valorTotal)} · ${formatarData(p.createdAt)}`,
+    label: `Pedido ${p.numero} · ${rotuloCliente(p.clienteId)} · ${formatarMoeda(p.valorTotal)} · ${formatarData(p.createdAt)}`,
     value: p.id,
   })),
 );

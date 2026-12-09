@@ -16,3 +16,9 @@ Regras:
 - Status novo: acrescentar o termo (sem acento, minúsculo, sem espaços) na lista da cor em `LEGENDA`.
 - Ativo/Inativo booleano: `varianteAtivo(ativo)`.
 - Rótulos de categoria (tipo, origem, "Principal") usam `accent` ou `default` e ficam fora da função de status.
+
+## Texto do badge
+
+- O texto mostrado vem de `rotuloStatus(status)` (`utils/status-badge.ts`), nunca do enum cru: `:label="rotuloStatus(row.status)"`. Isso evita "EmAndamento" e "Concluida" na tela.
+- `rotuloStatus` aproveita os rótulos dos arrays `*Status*Opcoes` de `constants/enums.ts` (com acento). Para valor sem rótulo, separa o CamelCase em palavras.
+- Status novo com acento ou nome composto: garanta que o enum tenha o `*Opcoes` com o `label`.

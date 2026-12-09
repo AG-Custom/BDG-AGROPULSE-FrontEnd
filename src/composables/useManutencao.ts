@@ -36,7 +36,7 @@ import type {
   RegistrarExecucaoPlanoFormModel,
   RelatorioCustosManutencaoDto,
 } from 'types/dtos/manutencao.dto';
-import { formatarMoedaParaInput, parseMascaraMoeda, parseMascaraMoedaObrigatorio } from 'utils/formatters';
+import { formatarMoedaParaInput, hojeIso, parseMascaraMoeda, parseMascaraMoedaObrigatorio } from 'utils/formatters';
 import { ref } from 'vue';
 
 function numOuNulo(valor: string): number | null {
@@ -184,7 +184,7 @@ export function osVazia(): OrdemServicoManutencaoFormModel {
     tipo: TipoOrdemServicoManutencao.Corretiva,
     prioridade: PrioridadeOrdemServicoManutencao.Media,
     descricao: '',
-    dataAbertura: new Date().toISOString().slice(0, 10),
+    dataAbertura: hojeIso(),
     planoId: '',
     causaRaiz: '',
     responsavelNome: '',
@@ -198,7 +198,7 @@ export function osVazia(): OrdemServicoManutencaoFormModel {
 export function checklistVazio(): ChecklistManutencaoFormModel {
   return {
     ativoId: '',
-    data: new Date().toISOString().slice(0, 10),
+    data: hojeIso(),
     operadorNome: '',
     horimetro: '',
     status: StatusChecklistInspecao.Aprovado,

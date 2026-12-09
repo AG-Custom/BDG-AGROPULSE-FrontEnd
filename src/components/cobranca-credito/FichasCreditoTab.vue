@@ -32,8 +32,11 @@
     >
       <template #body-cell-clienteId="props">
         <q-td :props="props">
-          {{ mapaClientes.get(props.row.clienteId) ?? props.row.clienteId }}
+          {{ mapaClientes.get(props.row.clienteId) ?? '—' }}
         </q-td>
+      </template>
+      <template #body-cell-analiseCreditoId="props">
+        <q-td :props="props">{{ rotuloAnalise(props.row.analiseCreditoId) }}</q-td>
       </template>
       <template #body-cell-areaCultura="props">
         <q-td :props="props">
@@ -155,7 +158,7 @@
         <q-card-section>
           <h4 class="titulo">Aplicar limite</h4>
           <p class="text-caption text-secondary">
-            Análise: {{ fichaAlvo?.analiseCreditoId }}
+            Análise: {{ rotuloAnalise(fichaAlvo?.analiseCreditoId) }}
           </p>
         </q-card-section>
         <q-card-section>
@@ -187,7 +190,7 @@ import { fichaVazia, useCobrancaCredito } from 'composables/useCobrancaCredito';
 import { useCrm } from 'composables/useCrm';
 import type { QTableColumn } from 'quasar';
 import type { FichaCreditoRuralDto } from 'types/dtos/cobranca-credito.dto';
-import { formatarMoeda, parseMascaraMoeda } from 'utils/formatters';
+import { formatarData, formatarMoeda, parseMascaraMoeda } from 'utils/formatters';
 import { obrigatorio } from 'utils/validators';
 import { computed, onMounted, reactive, ref } from 'vue';
 
@@ -226,10 +229,16 @@ const mapaClientes = computed(() => {
 
 const analiseOpcoes = computed(() =>
   analises.value.map((a) => ({
-    label: `${mapaClientes.value.get(a.clienteId) ?? a.clienteId.slice(0, 8)} · score ${a.score}`,
+    label: `${mapaClientes.value.get(a.clienteId) ?? 'Cliente'} · ${formatarData(a.analisadoEm)} · score ${a.score}`,
     value: a.id,
   })),
 );
+
+function rotuloAnalise(analiseId: string | null | undefined): string {
+  if (!analiseId) return '—';
+  const analise = analises.value.find((a) => a.id === analiseId);
+  return analise ? `${formatarData(analise.analisadoEm)} · score ${analise.score}` : '—';
+}
 
 const colunas: QTableColumn<FichaCreditoRuralDto>[] = [
   { name: 'clienteId', label: 'Cliente', field: 'clienteId', align: 'left' },

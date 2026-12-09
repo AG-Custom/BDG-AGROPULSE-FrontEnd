@@ -20,7 +20,7 @@
           <div class="row q-col-gutter-md">
             <div class="col-12 col-md-3">
               <div class="text-caption">Status</div>
-              <agro-badge :label="venda.status" :variant="varianteStatus(venda.status)" />
+              <agro-badge :label="rotuloStatus(venda.status)" :variant="varianteStatus(venda.status)" />
             </div>
             <div class="col-12 col-md-3">
               <div class="text-caption">Total</div>
@@ -104,7 +104,7 @@
 </template>
 
 <script setup lang="ts">
-import { varianteStatus } from 'utils/status-badge';
+import { rotuloStatus, varianteStatus } from 'utils/status-badge';
 import PixCobrancaDialog from 'components/financeiro/PixCobrancaDialog.vue';
 import PdvNotaFiscalCard from 'components/pdv/PdvNotaFiscalCard.vue';
 import PdvPixCard from 'components/pdv/PdvPixCard.vue';
