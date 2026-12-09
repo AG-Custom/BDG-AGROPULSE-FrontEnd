@@ -76,19 +76,23 @@ export interface GiroEstoqueParams {
 }
 
 export interface DashboardKpisDto {
-  faturamento: number;
+  faturamento: number | null;
   custoMercadoria: number | null;
   lucroBruto: number | null;
   margemPercentual: number | null;
-  totalAReceber: number;
-  totalAPagar: number;
-  saldoPrevisto: number;
-  inadimplenciaValor: number;
-  inadimplenciaPercentual: number;
-  estoqueItensAbaixoMinimo: number;
+  totalAReceber: number | null;
+  totalAPagar: number | null;
+  saldoPrevisto: number | null;
+  inadimplenciaValor: number | null;
+  inadimplenciaPercentual: number | null;
+  estoqueItensAbaixoMinimo: number | null;
   metaAtingimentoPercentual: number | null;
   periodoDias: number;
   verCustos: boolean;
+  verVendas: boolean;
+  verFinanceiro: boolean;
+  verEstoque: boolean;
+  somenteProprio: boolean;
 }
 
 export interface DashboardParams {

@@ -20,19 +20,19 @@ export function useDashboard() {
   async function carregar(params?: DashboardParams): Promise<void> {
     carregando.value = true;
     try {
-      const [dashboard, rankingUnidades, listaAlertas] = await Promise.all([
+      const [dashboard, rankingUnidades, listaAlertas] = await Promise.allSettled([
         relatorioService.dashboard(params),
         relatorioService.rankingUnidades(params),
         relatorioService.alertas(),
       ]);
-      kpis.value = dashboard;
-      ranking.value = rankingUnidades;
-      alertas.value = listaAlertas;
-    } catch (e) {
-      kpis.value = null;
-      ranking.value = [];
-      alertas.value = [];
-      erro(mensagem(e));
+
+      kpis.value = dashboard.status === 'fulfilled' ? dashboard.value : null;
+      ranking.value = rankingUnidades.status === 'fulfilled' ? rankingUnidades.value : [];
+      alertas.value = listaAlertas.status === 'fulfilled' ? listaAlertas.value : [];
+
+      if (dashboard.status === 'rejected') {
+        erro(mensagem(dashboard.reason));
+      }
     } finally {
       carregando.value = false;
     }

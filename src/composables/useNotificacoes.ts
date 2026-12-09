@@ -53,6 +53,20 @@ export function useNotificacoes() {
     }
   }
 
+  async function marcarTodasComoLidas(): Promise<boolean> {
+    try {
+      await store.marcarTodasComoLidas();
+      return true;
+    } catch (e) {
+      if (isErroSessaoIrrelevante(e)) {
+        return false;
+      }
+
+      erro(mensagem(e));
+      return false;
+    }
+  }
+
   return {
     notificacoes: notificacoesVisiveis,
     naoLidas,
@@ -61,5 +75,6 @@ export function useNotificacoes() {
     marcando,
     carregar,
     marcarComoLida,
+    marcarTodasComoLidas,
   };
 }

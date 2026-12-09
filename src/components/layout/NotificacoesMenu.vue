@@ -27,6 +27,17 @@
       <div class="notificacoes-menu__painel">
         <header class="notificacoes-menu__header">
           <span class="notificacoes-menu__titulo">Notificações</span>
+          <agro-btn
+            v-if="quantidadeNaoLidas > 0"
+            flat
+            dense
+            no-caps
+            color="primary"
+            label="Marcar todas como lidas"
+            descricao="Marcar todas as notificações como lidas"
+            :loading="marcando"
+            @click.stop="marcarTodas"
+          />
           <router-link
             :to="{ name: 'notificacoes' }"
             class="notificacoes-menu__ver-todas"
@@ -115,9 +126,15 @@ const {
   notificacoes,
   quantidadeNaoLidas,
   carregando,
+  marcando,
   carregar,
   marcarComoLida,
+  marcarTodasComoLidas,
 } = useNotificacoes();
+
+async function marcarTodas(): Promise<void> {
+  await marcarTodasComoLidas();
+}
 
 function rotuloPrioridade(prioridade: NotificacaoPrioridadeValor): string {
   return (
