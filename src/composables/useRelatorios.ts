@@ -22,6 +22,7 @@ import type {
   InadimplenciaDto,
   MargemPorLoteItemDto,
   MargemPorLoteParams,
+  PeriodoRelatorioParams,
   RankingUnidadeItemDto,
   RankingUnidadesParams,
   RelatorioBarterDto,
@@ -128,10 +129,10 @@ export function useRelatorios() {
     }
   }
 
-  async function carregarInadimplencia(): Promise<void> {
+  async function carregarInadimplencia(params?: PeriodoRelatorioParams): Promise<void> {
     carregando.value = true;
     try {
-      inadimplencia.value = await relatorioService.inadimplencia();
+      inadimplencia.value = await relatorioService.inadimplencia(params);
     } catch (e) {
       inadimplencia.value = null;
       erro(mensagem(e));
@@ -140,10 +141,10 @@ export function useRelatorios() {
     }
   }
 
-  async function carregarBarter(): Promise<void> {
+  async function carregarBarter(params?: PeriodoRelatorioParams): Promise<void> {
     carregando.value = true;
     try {
-      barter.value = await relatorioService.barter();
+      barter.value = await relatorioService.barter(params);
     } catch (e) {
       barter.value = null;
       erro(mensagem(e));
@@ -167,10 +168,10 @@ export function useRelatorios() {
     }
   }
 
-  async function carregarContasFinanceiras(): Promise<void> {
+  async function carregarContasFinanceiras(params?: PeriodoRelatorioParams): Promise<void> {
     carregando.value = true;
     try {
-      contasFinanceiras.value = await relatorioService.contasFinanceiras();
+      contasFinanceiras.value = await relatorioService.contasFinanceiras(params);
     } catch (e) {
       contasFinanceiras.value = null;
       erro(mensagem(e));
@@ -280,9 +281,39 @@ export function useRelatorios() {
     return baixarExportacao(`dre${sufixo}`, formato, () => relatorioService.exportarDre(formato, params));
   }
 
-  function exportarInadimplencia(formato: ExportacaoFormatoValor): Promise<boolean> {
+  function exportarInadimplencia(
+    formato: ExportacaoFormatoValor,
+    params?: PeriodoRelatorioParams,
+  ): Promise<boolean> {
     return baixarExportacao('inadimplencia', formato, () =>
-      relatorioService.exportarInadimplencia(formato),
+      relatorioService.exportarInadimplencia(formato, params),
+    );
+  }
+
+  function exportarBarter(
+    formato: ExportacaoFormatoValor,
+    params?: PeriodoRelatorioParams,
+  ): Promise<boolean> {
+    return baixarExportacao('barter', formato, () =>
+      relatorioService.exportarBarter(formato, params),
+    );
+  }
+
+  function exportarContasFinanceiras(
+    formato: ExportacaoFormatoValor,
+    params?: PeriodoRelatorioParams,
+  ): Promise<boolean> {
+    return baixarExportacao('contas-financeiras', formato, () =>
+      relatorioService.exportarContasFinanceiras(formato, params),
+    );
+  }
+
+  function exportarDespesasCentroCusto(
+    formato: ExportacaoFormatoValor,
+    params?: { de?: string; ate?: string },
+  ): Promise<boolean> {
+    return baixarExportacao('despesas-centro-custo', formato, () =>
+      relatorioService.exportarDespesasCentroCusto(formato, params),
     );
   }
 
@@ -333,5 +364,8 @@ export function useRelatorios() {
     exportarDesempenhoEquipe,
     exportarDre,
     exportarInadimplencia,
+    exportarBarter,
+    exportarContasFinanceiras,
+    exportarDespesasCentroCusto,
   };
 }

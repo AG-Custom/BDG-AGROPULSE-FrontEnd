@@ -43,7 +43,7 @@
 
         <q-list v-else bordered class="notificacoes-page__lista">
           <q-item
-            v-for="item in notificacoes"
+            v-for="item in notificacoesDaPagina"
             :key="item.id"
             clickable
             :class="{ 'notificacoes-page__item--lida': item.lida }"
@@ -87,6 +87,17 @@
             </q-item-section>
           </q-item>
         </q-list>
+
+        <div v-if="totalPaginas > 1" class="notificacoes-page__paginacao">
+          <q-pagination
+            v-model="paginaAtual"
+            :max="totalPaginas"
+            :max-pages="7"
+            direction-links
+            boundary-links
+            color="primary"
+          />
+        </div>
       </agro-card>
     </section>
   </q-page>
@@ -108,7 +119,7 @@ import type { NotificacaoDto } from 'types/dtos/notificacao.dto';
 import { formatarDataHora } from 'utils/formatters';
 import { iconeDaNotificacao, tomIconeDaNotificacao } from 'utils/notificacao-icone';
 import { rotaDaNotificacao } from 'utils/notificacao-navegacao';
-import { onMounted, ref, watch } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 
 const router = useRouter();
@@ -123,6 +134,22 @@ const {
 } = useNotificacoes();
 
 const apenasNaoLidas = ref(false);
+const TAMANHO_PAGINA = 15;
+const paginaAtual = ref(1);
+
+const totalPaginas = computed(() =>
+  Math.max(1, Math.ceil(notificacoes.value.length / TAMANHO_PAGINA)),
+);
+
+const notificacoesDaPagina = computed(() =>
+  notificacoes.value.slice((paginaAtual.value - 1) * TAMANHO_PAGINA, paginaAtual.value * TAMANHO_PAGINA),
+);
+
+watch(totalPaginas, (total) => {
+  if (paginaAtual.value > total) {
+    paginaAtual.value = total;
+  }
+});
 
 function rotuloPrioridade(prioridade: NotificacaoPrioridadeValor): string {
   return (
@@ -169,6 +196,7 @@ async function aoDecidirPedido(item: NotificacaoDto): Promise<void> {
 }
 
 watch(apenasNaoLidas, () => {
+  paginaAtual.value = 1;
   void recarregar();
 });
 
@@ -178,6 +206,12 @@ onMounted(() => {
 </script>
 
 <style scoped>
+.notificacoes-page__paginacao {
+  display: flex;
+  justify-content: center;
+  padding-top: var(--spacing-4);
+}
+
 .notificacoes-page__lista {
   border-radius: var(--radius-md);
 }

@@ -214,10 +214,21 @@ export interface ReservarEstoquePedidoPayload {
 export interface ListarLotesParams {
   produtoId?: string;
   apenasComSaldo?: boolean;
+  pagina?: number;
+  tamanho?: number;
 }
 
 export interface ListarSaldosParams {
   produtoId?: string;
+  pagina?: number;
+  tamanho?: number;
+}
+
+export interface PaginaDto<T> {
+  itens: T[];
+  total: number;
+  pagina: number;
+  tamanho: number;
 }
 
 export interface ListarMovimentacoesParams {
@@ -226,6 +237,15 @@ export interface ListarMovimentacoesParams {
   de?: string;
   ate?: string;
   atalho?: AtalhoPeriodoEstoqueValor;
+  pagina?: number;
+  tamanho?: number;
+}
+
+export interface PaginaMovimentacoesDto {
+  itens: MovimentacaoEstoqueDto[];
+  total: number;
+  pagina: number;
+  tamanho: number;
 }
 
 export interface ListarAlertasValidadeParams {

@@ -15,6 +15,7 @@
           :loading="carregando"
           @click="atualizar"
         />
+        <relatorio-export-buttons :loading="exportando" @exportar="exportar" />
       </div>
 
       <agro-table-skeleton
@@ -55,9 +56,17 @@ import { useRelatorios } from 'composables/useRelatorios';
 import type { QTableColumn } from 'quasar';
 import type { DespesaCentroCustoItemDto } from 'types/dtos/relatorio.dto';
 import { formatarMoeda } from 'utils/formatters';
+import RelatorioExportButtons from 'components/relatorios/RelatorioExportButtons.vue';
+import type { ExportacaoFormatoValor } from 'constants/enums';
 import { computed, onMounted, ref } from 'vue';
 
-const { despesasCentroCusto, carregando, carregarDespesasCentroCusto } = useRelatorios();
+const {
+  despesasCentroCusto,
+  carregando,
+  exportando,
+  carregarDespesasCentroCusto,
+  exportarDespesasCentroCusto,
+} = useRelatorios();
 
 const hoje = new Date();
 const inicioMes = new Date(hoje.getFullYear(), hoje.getMonth(), 1);
@@ -78,11 +87,19 @@ const colunas: QTableColumn<DespesaCentroCustoItemDto & { rowKey: string }>[] = 
   { name: 'valorPago', label: 'Valor pago', field: 'valorPago', align: 'right' },
 ];
 
-async function atualizar(): Promise<void> {
-  await carregarDespesasCentroCusto({
+function filtros(): { de?: string; ate?: string } {
+  return {
     de: de.value ? new Date(`${de.value}T00:00:00.000Z`).toISOString() : undefined,
     ate: ate.value ? new Date(`${ate.value}T23:59:59.999Z`).toISOString() : undefined,
-  });
+  };
+}
+
+async function atualizar(): Promise<void> {
+  await carregarDespesasCentroCusto(filtros());
+}
+
+async function exportar(formato: ExportacaoFormatoValor): Promise<void> {
+  await exportarDespesasCentroCusto(formato, filtros());
 }
 
 onMounted(() => {

@@ -93,7 +93,9 @@
           :rows="movimentacoes"
           :columns="colunas"
           :loading="carregando"
+          v-model:pagination="paginacao"
           :rows-per-page-options="[10, 25, 50]"
+          @request="aoPaginar"
         >
           <template #body-cell-ocorridoEm="props">
             <q-td :props="props">
@@ -259,7 +261,21 @@ const {
   estornar,
   exportar,
   exportando,
+  total,
+  pagina,
+  tamanho,
+  irParaPagina,
 } = useEstoqueMovimentacoes();
+
+const paginacao = computed(() => ({
+  page: pagina.value,
+  rowsPerPage: tamanho.value,
+  rowsNumber: total.value,
+}));
+
+async function aoPaginar(props: { pagination: { page: number; rowsPerPage: number } }): Promise<void> {
+  await irParaPagina(props.pagination.page, props.pagination.rowsPerPage);
+}
 
 const { possuiPermissao } = useAuth();
 const podeEstornar = computed(() => possuiPermissao(Permissoes.Estoque.Editar));
@@ -354,6 +370,7 @@ function filtrosAtuais() {
 }
 
 async function recarregar(): Promise<void> {
+  pagina.value = 1;
   await carregar(filtrosAtuais());
 }
 

@@ -46,7 +46,9 @@
           :rows="lotes"
           :columns="colunas"
           :loading="carregando"
+          v-model:pagination="paginacao"
           :rows-per-page-options="[10, 25, 50]"
+          @request="aoPaginar"
         >
           <template #body-cell-produtoId="props">
             <q-td :props="props">
@@ -285,8 +287,29 @@ import type { LoteDto } from 'types/dtos/estoque.dto';
 import { formatarData, formatarDecimal } from 'utils/formatters';
 import { computed, onMounted, ref, watch } from 'vue';
 
-const { lotes, genealogia, carregando, carregandoGenealogia, carregar, obterGenealogia } =
+const {
+  lotes,
+  genealogia,
+  carregando,
+  carregandoGenealogia,
+  carregarPagina: carregar,
+  obterGenealogia,
+  total,
+  pagina,
+  tamanho,
+  irParaPagina,
+} =
   useEstoqueLotes();
+
+const paginacao = computed(() => ({
+  page: pagina.value,
+  rowsPerPage: tamanho.value,
+  rowsNumber: total.value,
+}));
+
+async function aoPaginar(props: { pagination: { page: number; rowsPerPage: number } }): Promise<void> {
+  await irParaPagina(props.pagination.page, props.pagination.rowsPerPage);
+}
 const {
   produtoOpcoes,
   carregando: carregandoProdutos,
@@ -364,6 +387,7 @@ async function abrirGenealogia(lote: LoteDto): Promise<void> {
 }
 
 async function recarregar(): Promise<void> {
+  pagina.value = 1;
   await carregar({
     produtoId: filtroProduto.value || undefined,
     apenasComSaldo: apenasComSaldo.value,

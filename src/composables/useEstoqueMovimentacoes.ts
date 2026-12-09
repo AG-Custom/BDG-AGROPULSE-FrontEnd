@@ -24,6 +24,9 @@ export function useEstoqueMovimentacoes() {
   const salvando = ref(false);
   const exportando = ref(false);
   const ultimosParams = ref<ListarMovimentacoesParams | undefined>();
+  const total = ref(0);
+  const pagina = ref(1);
+  const tamanho = ref(25);
   const { sucesso, erro } = useNotificacao();
   const { mensagem } = useTratarErroFormulario();
 
@@ -32,7 +35,13 @@ export function useEstoqueMovimentacoes() {
     carregando.value = true;
 
     try {
-      movimentacoes.value = await estoqueService.listarMovimentacoes(params);
+      const resposta = await estoqueService.listarMovimentacoes({
+        ...params,
+        pagina: pagina.value,
+        tamanho: tamanho.value,
+      });
+      movimentacoes.value = resposta.itens;
+      total.value = resposta.total;
     } catch (e) {
       erro(mensagem(e));
     } finally {
@@ -54,6 +63,12 @@ export function useEstoqueMovimentacoes() {
     } finally {
       exportando.value = false;
     }
+  }
+
+  async function irParaPagina(novaPagina: number, novoTamanho: number): Promise<void> {
+    pagina.value = novaPagina;
+    tamanho.value = novoTamanho;
+    await carregar(ultimosParams.value);
   }
 
   async function recarregar(): Promise<void> {
@@ -140,6 +155,10 @@ export function useEstoqueMovimentacoes() {
   }
 
   return {
+    total,
+    pagina,
+    tamanho,
+    irParaPagina,
     estornar,
     exportar,
     exportando,

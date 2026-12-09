@@ -126,7 +126,7 @@
         <q-input
           v-model="formulario.prazoRecompra"
           outlined
-          label="Recorrencia (dias)"
+          label="Recorrência (dias)"
           type="number"
           min="0"
           :readonly="somenteLeitura"

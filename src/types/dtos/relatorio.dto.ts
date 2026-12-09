@@ -95,6 +95,12 @@ export interface DashboardKpisDto {
   somenteProprio: boolean;
 }
 
+export interface PeriodoRelatorioParams {
+  de?: string;
+  ate?: string;
+  clienteId?: string;
+}
+
 export interface DashboardParams {
   dias?: number;
 }
