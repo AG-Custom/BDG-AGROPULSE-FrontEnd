@@ -62,7 +62,7 @@
           <div class="row q-col-gutter-md">
             <div class="col-md-3">
               <div class="text-caption">Status</div>
-              <agro-badge :label="contrato.status" variant="default" />
+              <agro-badge :label="contrato.status" :variant="varianteStatus(contrato.status)" />
             </div>
             <div class="col-md-3">
               <div class="text-caption">Cliente</div>
@@ -221,6 +221,7 @@
 <script setup lang="ts">
 import AditivosContratoCard from 'components/contratos/AditivosContratoCard.vue';
 import ClassificacaoGraoDialog from 'components/contratos/ClassificacaoGraoDialog.vue';
+import { varianteStatus } from 'utils/status-badge';
 import EntregaParcialDialog from 'components/contratos/EntregaParcialDialog.vue';
 import LiquidacaoFinanceiraDialog from 'components/contratos/LiquidacaoFinanceiraDialog.vue';
 import ProgressoEntregaBar from 'components/contratos/ProgressoEntregaBar.vue';

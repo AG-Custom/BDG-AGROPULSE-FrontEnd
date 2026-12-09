@@ -1,3 +1,4 @@
+import { varianteStatus, type AgroBadgeVariant } from 'utils/status-badge';
 import { useNotificacao } from 'composables/useNotificacao';
 import { useTratarErroFormulario } from 'composables/useTratarErroFormulario';
 import {
@@ -153,8 +154,8 @@ export function useColaboradores() {
     return ColaboradorStatusOpcoes.find((opcao) => opcao.value === status)?.label ?? status;
   }
 
-  function variantStatus(status: ColaboradorStatusValor): 'success' | 'default' {
-    return status === ColaboradorStatus.Ativo ? 'success' : 'default';
+  function variantStatus(status: ColaboradorStatusValor): AgroBadgeVariant {
+    return varianteStatus(status);
   }
 
   return {

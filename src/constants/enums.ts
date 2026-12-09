@@ -484,6 +484,25 @@ export const PedidoVendaStatus = {
   Cancelado: 'Cancelado',
 } as const;
 
+export const OrigemVenda = {
+  Pedido: 'Pedido',
+  Contrato: 'Contrato',
+  Pdv: 'Pdv',
+} as const;
+
+export type OrigemVendaValor = (typeof OrigemVenda)[keyof typeof OrigemVenda];
+
+export const OrigemVendaOpcoes = [
+  { label: 'Pedido de venda', value: OrigemVenda.Pedido },
+  { label: 'Contrato', value: OrigemVenda.Contrato },
+  { label: 'PDV (balcão)', value: OrigemVenda.Pdv },
+];
+
+export const PdvVendaStatusVenda = {
+  Concluida: 'Concluida',
+  Cancelada: 'Cancelada',
+} as const;
+
 export type PedidoVendaStatusValor =
   (typeof PedidoVendaStatus)[keyof typeof PedidoVendaStatus];
 

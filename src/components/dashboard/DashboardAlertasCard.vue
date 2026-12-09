@@ -57,6 +57,7 @@
 </template>
 
 <script setup lang="ts">
+import { varianteStatus, type AgroBadgeVariant } from 'utils/status-badge';
 import AgroBadge from 'components/ui/AgroBadge.vue';
 import AgroCard from 'components/ui/AgroCard.vue';
 import EmptyState from 'components/ui/EmptyState.vue';
@@ -74,11 +75,8 @@ const itens = computed(() =>
   props.alertas.map((alerta) => ({ alerta, ...detalhar(alerta.tipo) })),
 );
 
-function variantSeveridade(severidade: string): 'error' | 'warning' | 'default' | 'success' {
-  const s = severidade.toLowerCase();
-  if (s.includes('crit')) return 'error';
-  if (s.includes('alerta')) return 'warning';
-  return 'default';
+function variantSeveridade(severidade: string): AgroBadgeVariant {
+  return varianteStatus(severidade);
 }
 </script>
 

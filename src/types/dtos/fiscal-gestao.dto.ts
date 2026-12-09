@@ -48,6 +48,16 @@ export interface NotaFiscalGestaoDto {
   eventos?: NotaFiscalEventoDto[] | null;
 }
 
+export interface VendaPendenteEmissaoDto {
+  origem: 'Pedido' | 'Pdv';
+  id: string;
+  clienteId: string | null;
+  clienteNome: string | null;
+  data: string;
+  valorTotal: number;
+  status: string;
+}
+
 export interface SugestaoModeloDocumentoDto {
   modeloSugerido: 'NFe' | 'NFCe';
   motivo: string;

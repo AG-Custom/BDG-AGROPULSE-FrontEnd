@@ -43,6 +43,7 @@ import type {
   RelacionarIcmsSaidaPayload,
   ReprocessarContingenciaDto,
   SugestaoModeloDocumentoDto,
+  VendaPendenteEmissaoDto,
   SugerirCompletoParams,
   SugestaoTributacaoCompletaDto,
   TipoCodigoIcms,
@@ -63,6 +64,10 @@ export const fiscalGestaoService = {
   },
   listarNotas(params?: ListarNotasFiscaisParams): Promise<NotaFiscalGestaoDto[]> {
     return api.get<NotaFiscalGestaoDto[]>('/notas-fiscais', { params }).then((r) => r.data);
+  },
+
+  listarPendentesEmissao(): Promise<VendaPendenteEmissaoDto[]> {
+    return api.get<VendaPendenteEmissaoDto[]>('/notas-fiscais/pendentes-emissao').then((r) => r.data);
   },
 
   obterNota(id: string): Promise<NotaFiscalGestaoDto> {

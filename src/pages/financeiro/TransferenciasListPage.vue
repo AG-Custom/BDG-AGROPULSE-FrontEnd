@@ -170,6 +170,7 @@
 </template>
 
 <script setup lang="ts">
+import { varianteStatus, type AgroBadgeVariant } from 'utils/status-badge';
 import AgroAcoesMenu from 'components/ui/AgroAcoesMenu.vue';
 import AgroBadge from 'components/ui/AgroBadge.vue';
 import AgroCard from 'components/ui/AgroCard.vue';
@@ -208,11 +209,8 @@ const colunas: QTableColumn<TransferenciaFinanceiraDto>[] = [
   { name: 'acoes', label: 'Ações', field: 'id', align: 'right' },
 ];
 
-function variante(status: StatusTransferenciaValor): 'success' | 'warning' | 'error' | 'default' {
-  if (status === StatusTransferencia.Confirmada) return 'success';
-  if (status === StatusTransferencia.Pendente) return 'warning';
-  if (status === StatusTransferencia.Cancelada) return 'error';
-  return 'default';
+function variante(status: StatusTransferenciaValor): AgroBadgeVariant {
+  return varianteStatus(status);
 }
 
 async function salvar(): Promise<void> {

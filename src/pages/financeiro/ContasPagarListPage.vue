@@ -258,6 +258,7 @@
 </template>
 
 <script setup lang="ts">
+import { varianteStatus as varianteDaLegenda, type AgroBadgeVariant } from 'utils/status-badge';
 import BaixaContaPagarDialog from 'components/financeiro/BaixaContaPagarDialog.vue';
 import FiltroEscopoSelect from 'components/financeiro/FiltroEscopoSelect.vue';
 import FiltroVencimentoTitulos from 'components/financeiro/FiltroVencimentoTitulos.vue';
@@ -341,11 +342,8 @@ function rotuloStatus(status: ContaPagarStatusValor): string {
   return ContaPagarStatusOpcoes.find((o) => o.value === status)?.label ?? status;
 }
 
-function varianteStatus(status: ContaPagarStatusValor): 'success' | 'warning' | 'default' | 'error' {
-  if (status === ContaPagarStatus.Paga) return 'success';
-  if (status === ContaPagarStatus.ParcialmentePaga) return 'warning';
-  if (status === ContaPagarStatus.Cancelada) return 'error';
-  return 'default';
+function varianteStatus(status: ContaPagarStatusValor): AgroBadgeVariant {
+  return varianteDaLegenda(status);
 }
 
 function podeBaixar(status: ContaPagarStatusValor): boolean {

@@ -45,7 +45,7 @@
             <q-td :props="props">
               <agro-badge
                 :label="props.row.resolvida ? 'Resolvida' : 'Aberta'"
-                :variant="props.row.resolvida ? 'success' : 'warning'"
+                :variant="varianteStatus(props.row.resolvida ? 'Resolvida' : 'Aberta')"
               />
             </q-td>
           </template>
@@ -135,6 +135,7 @@
 </template>
 
 <script setup lang="ts">
+import { varianteStatus } from 'utils/status-badge';
 import AgroAcoesMenu from 'components/ui/AgroAcoesMenu.vue';
 import AgroBadge from 'components/ui/AgroBadge.vue';
 import AgroCard from 'components/ui/AgroCard.vue';

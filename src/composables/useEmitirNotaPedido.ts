@@ -2,17 +2,15 @@ import { useNotificacao } from 'composables/useNotificacao';
 import { useTratarErroFormulario } from 'composables/useTratarErroFormulario';
 import { clienteService } from 'services/cliente.service';
 import { fiscalGestaoService, type EmitirNfePayload } from 'services/fiscal-gestao.service';
-import { pedidoVendaService } from 'services/pedido-venda.service';
-import type { ClienteDto, ClienteEnderecoDto, ClienteResumoDto } from 'types/dtos/cliente.dto';
-import type { NotaFiscalGestaoDto, SugestaoModeloDocumentoDto } from 'types/dtos/fiscal-gestao.dto';
-import type { PedidoVendaResumoDto } from 'types/dtos/pedido-venda.dto';
+import type { ClienteDto, ClienteEnderecoDto } from 'types/dtos/cliente.dto';
+import type { NotaFiscalGestaoDto, SugestaoModeloDocumentoDto, VendaPendenteEmissaoDto } from 'types/dtos/fiscal-gestao.dto';
 import { formatarData, formatarMoeda } from 'utils/formatters';
+import type { PedidoVendaStatusValor } from 'constants/enums';
 import { rotuloPedidoVendaStatus } from 'utils/pedido-venda.helpers';
 import { computed, reactive, ref, watch, type Ref } from 'vue';
 
 export function useEmitirNotaPedido(aberto: Ref<boolean>) {
-  const pedidos = ref<PedidoVendaResumoDto[]>([]);
-  const clientes = ref<ClienteResumoDto[]>([]);
+  const pedidos = ref<VendaPendenteEmissaoDto[]>([]);
   const filtroPedido = ref('');
   const pedidoId = ref('');
   const cliente = ref<ClienteDto | null>(null);
@@ -38,18 +36,13 @@ export function useEmitirNotaPedido(aberto: Ref<boolean>) {
     formaPagamento: '',
   });
   const nfce = computed(() => documento.value === 'NFCe');
-  const mapaClientes = computed(() => {
-    const mapa = new Map<string, string>();
-    for (const item of clientes.value) {
-      mapa.set(item.id, item.nomeRazao);
-    }
-    return mapa;
-  });
+  const vendaSelecionada = computed(() => pedidos.value.find((p) => p.id === pedidoId.value) ?? null);
+  const vendaPdv = computed(() => vendaSelecionada.value?.origem === 'Pdv');
   const opcoesPedidos = computed(() => pedidos.value.map((p) => {
-    const nome = mapaClientes.value.get(p.clienteId) ?? 'Cliente não identificado';
-    const data = formatarData(p.createdAt);
+    const nome = p.clienteNome ?? 'Cliente não identificado';
+    const data = formatarData(p.data);
     const valor = formatarMoeda(p.valorTotal);
-    const situacao = rotuloPedidoVendaStatus(p.status);
+    const situacao = p.origem === 'Pdv' ? 'Venda PDV' : rotuloPedidoVendaStatus(p.status as PedidoVendaStatusValor);
     return {
       label: `${nome} — ${data} — ${valor} — ${situacao}`,
       value: p.id,
@@ -123,6 +116,7 @@ export function useEmitirNotaPedido(aberto: Ref<boolean>) {
     return null;
   });
   const rotuloEmitir = computed(() => {
+    if (vendaPdv.value) return 'Emitir NFC-e';
     const nome = nfce.value ? 'NFC-e' : 'NF-e';
     if (!sugestao.value) return `Emitir ${nome}`;
     return sugestao.value.homologacao ? `Emitir ${nome} em homologação` : `Emitir ${nome} em produção`;
@@ -180,7 +174,7 @@ export function useEmitirNotaPedido(aberto: Ref<boolean>) {
     const atual = ++versao;
     limparDestinatario();
     const pedido = pedidos.value.find((item) => item.id === selecionado);
-    if (!pedido?.clienteId) {
+    if (!pedido?.clienteId || pedido.origem === 'Pdv') {
       carregandoCliente.value = false;
       return;
     }
@@ -228,7 +222,9 @@ export function useEmitirNotaPedido(aberto: Ref<boolean>) {
     salvando.value = true;
     mensagemErro.value = '';
     try {
-      resultado.value = nfce.value
+      resultado.value = vendaPdv.value
+        ? await fiscalGestaoService.emitirNfce(pedidoId.value)
+        : nfce.value
         ? await fiscalGestaoService.emitirNfcePedido(pedidoId.value, {
             ...form,
             consumidorFinal: true,
@@ -260,15 +256,7 @@ export function useEmitirNotaPedido(aberto: Ref<boolean>) {
     limparDestinatario();
     carregando.value = true;
     try {
-      pedidos.value = (await pedidoVendaService.listar()).filter((p) =>
-        ['Aprovado', 'Faturado'].includes(p.status),
-      );
-      try {
-        clientes.value = await clienteService.listar();
-      } catch (erroClientes) {
-        clientes.value = [];
-        erro(mensagem(erroClientes));
-      }
+      pedidos.value = await fiscalGestaoService.listarPendentesEmissao();
     } catch (e) {
       erro(mensagem(e));
     } finally {
@@ -278,6 +266,7 @@ export function useEmitirNotaPedido(aberto: Ref<boolean>) {
 
   return {
     pedidoId,
+    vendaPdv,
     cliente,
     sugestao,
     documento,

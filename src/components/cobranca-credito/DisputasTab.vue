@@ -138,6 +138,7 @@
 </template>
 
 <script setup lang="ts">
+import { varianteStatus as varianteDaLegenda, type AgroBadgeVariant } from 'utils/status-badge';
 import AgroBadge from 'components/ui/AgroBadge.vue';
 import AgroTableSkeleton from 'components/ui/AgroTableSkeleton.vue';
 import EmptyState from 'components/ui/EmptyState.vue';
@@ -195,10 +196,8 @@ function rotuloStatus(status: string): string {
   return mapaStatus.get(status as never) ?? status;
 }
 
-function varianteStatus(status: string): 'success' | 'warning' | 'default' {
-  if (status === StatusDisputaTitulo.Resolvida) return 'success';
-  if (status === StatusDisputaTitulo.Aberta) return 'warning';
-  return 'default';
+function varianteStatus(status: string): AgroBadgeVariant {
+  return varianteDaLegenda(status);
 }
 
 function abrirResolver(disputa: DisputaTituloDto): void {

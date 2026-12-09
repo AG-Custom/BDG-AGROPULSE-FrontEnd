@@ -2,23 +2,25 @@
   <q-page class="agro-page">
     <app-page-header
       titulo="Pedidos de venda"
-      subtitulo="Gerencie orçamentos, aprovações e faturamento da unidade atual."
+      subtitulo="Todas as vendas da unidade atual, de pedidos, contratos e PDV, com a origem de cada uma."
     >
       <div class="pedidos-venda-list__acoes-header">
         <agro-btn
           flat
           icon="table_view"
           label="Excel"
-          descricao="Exportar listagem para Excel"
+          descricao="Exportar pedidos para Excel"
           :loading="exportando"
+          :disable="filtroOrigem === OrigemVenda.Pdv"
           @click="exportarLista('excel')"
         />
         <agro-btn
           flat
           icon="picture_as_pdf"
           label="PDF"
-          descricao="Exportar listagem para PDF"
+          descricao="Exportar pedidos para PDF"
           :loading="exportando"
+          :disable="filtroOrigem === OrigemVenda.Pdv"
           @click="exportarLista('pdf')"
         />
         <agro-btn
@@ -66,6 +68,17 @@
             :loading="carregandoClientes"
           />
           <q-select
+            v-model="filtroOrigem"
+            outlined
+            dense
+            label="Origem"
+            emit-value
+            map-options
+            clearable
+            class="pedidos-venda-list__status"
+            :options="OrigemVendaOpcoes"
+          />
+          <q-select
             v-model="filtroStatus"
             outlined
             dense
@@ -74,7 +87,7 @@
             map-options
             clearable
             class="pedidos-venda-list__status"
-            :options="PedidoVendaStatusOpcoes"
+            :options="VendaStatusOpcoes"
           />
           <q-select
             v-model="filtroVendedor"
@@ -90,10 +103,10 @@
           />
         </div>
 
-        <agro-table-skeleton v-if="carregando && pedidos.length === 0" :colunas="8" />
+        <agro-table-skeleton v-if="carregando && vendas.length === 0" :colunas="9" />
 
         <empty-state
-          v-else-if="!carregando && pedidos.length === 0"
+          v-else-if="!carregando && vendas.length === 0"
           titulo="Nenhum pedido encontrado"
           :descricao="descricaoVazia"
           icon="shopping_cart"
@@ -114,7 +127,7 @@
           bordered
           row-key="id"
           class="pedidos-venda-list__tabela"
-          :rows="pedidos"
+          :rows="vendas"
           :columns="colunas"
           :loading="carregando"
           :rows-per-page-options="[10, 25, 50]"
@@ -125,9 +138,18 @@
             </q-td>
           </template>
 
+          <template #body-cell-origem="props">
+            <q-td :props="props">
+              <agro-badge
+                :label="rotuloOrigemVenda(props.row.origem)"
+                :variant="varianteOrigemVenda(props.row.origem)"
+              />
+            </q-td>
+          </template>
+
           <template #body-cell-clienteId="props">
             <q-td :props="props">
-              {{ rotuloCliente(props.row.clienteId) }}
+              {{ rotuloCliente(props.row) }}
             </q-td>
           </template>
 
@@ -146,8 +168,8 @@
           <template #body-cell-status="props">
             <q-td :props="props">
               <agro-badge
-                :label="rotuloPedidoVendaStatus(props.row.status)"
-                :variant="variantePedidoVendaStatus(props.row.status)"
+                :label="rotuloVendaStatus(props.row.status)"
+                :variant="varianteVendaStatus(props.row.status)"
               />
             </q-td>
           </template>
@@ -161,14 +183,11 @@
           <template #body-cell-acoes="props">
             <q-td :props="props" class="pedidos-venda-list__acoes">
               <agro-acoes-menu
-                :mostrar-editar="props.row.status === PedidoVendaStatus.Orcamento"
+                :mostrar-editar="props.row.origem !== OrigemVenda.Pdv && props.row.status === PedidoVendaStatus.Orcamento"
                 :mostrar-status="false"
                 :editar-to="{ name: 'pedido-venda-editar', params: { id: props.row.id } }"
-                :visualizar-to="{
-                  name: 'pedido-venda-detalhe',
-                  params: { id: props.row.id },
-                }"
-                visualizar-label="Ver pedido"
+                :visualizar-to="rotaDetalhe(props.row)"
+                :visualizar-label="props.row.origem === OrigemVenda.Pdv ? 'Ver venda PDV' : 'Ver pedido'"
               />
             </q-td>
           </template>
@@ -186,27 +205,34 @@ import AgroTableSkeleton from 'components/ui/AgroTableSkeleton.vue';
 import EmptyState from 'components/ui/EmptyState.vue';
 import { useClientes } from 'composables/useClientes';
 import { usePedidosVenda } from 'composables/usePedidosVenda';
+import { useVendas } from 'composables/useVendas';
 import { useUsuarios } from 'composables/useUsuarios';
 import {
+  OrigemVenda,
+  OrigemVendaOpcoes,
   PedidoVendaStatus,
   PedidoVendaStatusOpcoes,
   isPerfilCarteiraVendedor,
   UsuarioStatus,
   type ExportacaoPedidoFormatoValor,
-  type PedidoVendaStatusValor,
+  type OrigemVendaValor,
 } from 'constants/enums';
 import type { QTableColumn } from 'quasar';
-import type { ListarPedidosVendaParams, PedidoVendaResumoDto } from 'types/dtos/pedido-venda.dto';
+import type { ListarPedidosVendaParams, ListarVendasParams, VendaConsolidadaDto } from 'types/dtos/pedido-venda.dto';
 import { formatarData, formatarDataHora, formatarMoeda } from 'utils/formatters';
 import {
-  rotuloPedidoVendaStatus,
-  variantePedidoVendaStatus,
-} from 'utils/pedido-venda.helpers';
+  VendaStatusOpcoes,
+  rotuloOrigemVenda,
+  rotuloVendaStatus,
+  varianteOrigemVenda,
+  varianteVendaStatus,
+} from 'utils/venda.helpers';
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 
 const route = useRoute();
-const { pedidos, carregando, exportando, carregar, exportar } = usePedidosVenda();
+const { exportando, exportar } = usePedidosVenda();
+const { vendas, carregando, carregar } = useVendas();
 const {
   clientes,
   carregando: carregandoClientes,
@@ -222,18 +248,17 @@ const {
 const filtroDe = ref('');
 const filtroAte = ref('');
 const filtroCliente = ref<string | null>(null);
-const filtroStatus = ref<PedidoVendaStatusValor | null>(null);
+const filtroOrigem = ref<OrigemVendaValor | null>(null);
+const filtroStatus = ref<string | null>(null);
 const filtroVendedor = ref<string | null>(null);
 
-function statusDaQuery(): PedidoVendaStatusValor | null {
+function statusDaQuery(): string | null {
   const bruto = route.query.status;
   const valor = typeof bruto === 'string' ? bruto : null;
   if (!valor) {
     return null;
   }
-  return PedidoVendaStatusOpcoes.some((opcao) => opcao.value === valor)
-    ? (valor as PedidoVendaStatusValor)
-    : null;
+  return VendaStatusOpcoes.some((opcao) => opcao.value === valor) ? valor : null;
 }
 
 const clienteOpcoes = computed(() =>
@@ -278,6 +303,7 @@ const semFiltros = computed(
     !filtroAte.value &&
     !filtroCliente.value &&
     !filtroStatus.value &&
+    !filtroOrigem.value &&
     !filtroVendedor.value,
 );
 
@@ -287,8 +313,9 @@ const descricaoVazia = computed(() =>
     : 'Nenhum pedido corresponde aos filtros informados.',
 );
 
-const colunas: QTableColumn<PedidoVendaResumoDto>[] = [
+const colunas: QTableColumn<VendaConsolidadaDto>[] = [
   { name: 'numero', label: 'Nº', field: 'numero', align: 'left', sortable: true, format: (v: number) => (v > 0 ? String(v) : '—') },
+  { name: 'origem', label: 'Origem', field: 'origem', align: 'left', sortable: true },
   { name: 'createdAt', label: 'Criado em', field: 'createdAt', align: 'left', sortable: true },
   { name: 'clienteId', label: 'Cliente', field: 'clienteId', align: 'left', sortable: true },
   {
@@ -310,16 +337,29 @@ const colunas: QTableColumn<PedidoVendaResumoDto>[] = [
   { name: 'acoes', label: 'Ações', field: 'id', align: 'right' },
 ];
 
-function rotuloCliente(clienteId: string): string {
-  return mapaClientes.value.get(clienteId) ?? clienteId;
+function rotuloCliente(venda: VendaConsolidadaDto): string {
+  if (venda.clienteNome) return venda.clienteNome;
+  if (!venda.clienteId) return 'Consumidor final';
+  return mapaClientes.value.get(venda.clienteId) ?? venda.clienteId;
 }
 
-function rotuloVendedor(vendedorId: string): string {
+function rotuloVendedor(vendedorId: string | null): string {
+  if (!vendedorId) return '—';
   return mapaVendedores.value.get(vendedorId) ?? vendedorId;
 }
 
-function montarParams(): ListarPedidosVendaParams {
-  const params: ListarPedidosVendaParams = {};
+function rotaDetalhe(venda: VendaConsolidadaDto) {
+  return venda.origem === OrigemVenda.Pdv
+    ? { name: 'pdv-venda-detalhe', params: { id: venda.id } }
+    : { name: 'pedido-venda-detalhe', params: { id: venda.id } };
+}
+
+function montarParams(): ListarVendasParams {
+  const params: ListarVendasParams = {};
+
+  if (filtroOrigem.value) {
+    params.origem = filtroOrigem.value;
+  }
 
   if (filtroDe.value) {
     params.de = filtroDe.value;
@@ -349,11 +389,15 @@ async function recarregar(): Promise<void> {
 }
 
 async function exportarLista(formato: ExportacaoPedidoFormatoValor): Promise<void> {
-  await exportar(formato, montarParams());
+  const { origem: _origem, status, ...base } = montarParams();
+  const params: Omit<ListarPedidosVendaParams, 'exportar'> = { ...base };
+  const statusPedido = PedidoVendaStatusOpcoes.find((opcao) => opcao.value === status)?.value;
+  if (statusPedido) params.status = statusPedido;
+  await exportar(formato, params);
 }
 
 watch(
-  [filtroDe, filtroAte, filtroCliente, filtroStatus, filtroVendedor],
+  [filtroDe, filtroAte, filtroCliente, filtroOrigem, filtroStatus, filtroVendedor],
   () => {
     void recarregar();
   },

@@ -81,6 +81,7 @@
 </template>
 
 <script setup lang="ts">
+import { varianteStatus as varianteDaLegenda, type AgroBadgeVariant } from 'utils/status-badge';
 import AgroBadge from 'components/ui/AgroBadge.vue';
 import AgroCard from 'components/ui/AgroCard.vue';
 import AgroFormSkeleton from 'components/ui/AgroFormSkeleton.vue';
@@ -118,16 +119,8 @@ function rotuloStatus(status: string): string {
   return TransferenciaEstoqueStatusOpcoes.find((item) => item.value === status)?.label ?? status;
 }
 
-function varianteStatus(status: string): 'accent' | 'success' | 'default' {
-  if (status === TransferenciaEstoqueStatus.Pendente) {
-    return 'accent';
-  }
-
-  if (status === TransferenciaEstoqueStatus.Concluida) {
-    return 'success';
-  }
-
-  return 'default';
+function varianteStatus(status: string): AgroBadgeVariant {
+  return varianteDaLegenda(status);
 }
 
 async function confirmarTransferencia(): Promise<void> {

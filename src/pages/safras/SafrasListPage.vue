@@ -96,6 +96,7 @@
 </template>
 
 <script setup lang="ts">
+import { varianteStatus, type AgroBadgeVariant } from 'utils/status-badge';
 import AgroAcoesMenu from 'components/ui/AgroAcoesMenu.vue';
 import AgroBadge from 'components/ui/AgroBadge.vue';
 import AgroCard from 'components/ui/AgroCard.vue';
@@ -130,11 +131,8 @@ function rotuloStatus(status: string): string {
   return mapaStatus.value.get(status) ?? status;
 }
 
-function variantStatus(status: string): 'success' | 'warning' | 'default' | 'info' {
-  if (status === StatusSafra.Encerrada) return 'success';
-  if (status === StatusSafra.EmAndamento) return 'info';
-  if (status === StatusSafra.Planejada) return 'warning';
-  return 'default';
+function variantStatus(status: string): AgroBadgeVariant {
+  return varianteStatus(status);
 }
 
 function podeEncerrar(status: string): boolean {

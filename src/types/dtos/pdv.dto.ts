@@ -18,6 +18,7 @@ export interface PdvVendaResumoDto {
   id: string;
   operadorUsuarioId: string;
   clienteId: string | null;
+  clienteNome?: string | null;
   clienteNomeAvulso?: string | null;
   clienteDocumentoAvulso?: string | null;
   valorTotal: number;

@@ -27,7 +27,7 @@
           />
         </div>
 
-        <agro-table-skeleton v-if="carregando && vendas.length === 0" :colunas="5" />
+        <agro-table-skeleton v-if="carregando && vendas.length === 0" :colunas="6" />
 
         <empty-state
           v-else-if="!carregando && vendas.length === 0"
@@ -53,13 +53,23 @@
           :columns="colunas"
           :loading="carregando"
           :rows-per-page-options="[10, 25, 50]"
+          v-model:pagination="paginacao"
         >
           <template #body-cell-createdAt="props">
             <q-td :props="props">{{ formatarDataHora(props.row.createdAt) }}</q-td>
           </template>
-          <template #body-cell-clienteId="props">
+          <template #body-cell-clienteNome="props">
             <q-td :props="props">
-              {{ props.row.clienteId ? rotuloCliente(props.row.clienteId) : '—' }}
+              <span v-if="props.row.clienteNome">{{ props.row.clienteNome }}</span>
+              <span v-else class="pdv-vendas__avulso">Consumidor final</span>
+            </q-td>
+          </template>
+          <template #body-cell-aPrazo="props">
+            <q-td :props="props">
+              <agro-badge
+                :label="props.row.aPrazo ? 'A prazo' : 'À vista'"
+                :variant="props.row.aPrazo ? 'accent' : 'info'"
+              />
             </q-td>
           </template>
           <template #body-cell-valorTotal="props">
@@ -69,7 +79,10 @@
           </template>
           <template #body-cell-status="props">
             <q-td :props="props">
-              <agro-badge :label="props.row.status" variant="default" />
+              <agro-badge
+                :label="rotuloPdvVendaStatus(props.row.status)"
+                :variant="variantePdvVendaStatus(props.row.status)"
+              />
             </q-td>
           </template>
           <template #body-cell-acoes="props">
@@ -77,7 +90,7 @@
               <agro-acoes-menu
                 :mostrar-editar="false"
                 :mostrar-status="false"
-               :visualizar-to="{ name: 'pdv-venda-detalhe', params: { id: props.row.id } }"
+                :visualizar-to="{ name: 'pdv-venda-detalhe', params: { id: props.row.id } }"
               />
             </q-td>
           </template>
@@ -93,51 +106,41 @@ import AgroBadge from 'components/ui/AgroBadge.vue';
 import AgroCard from 'components/ui/AgroCard.vue';
 import AgroTableSkeleton from 'components/ui/AgroTableSkeleton.vue';
 import EmptyState from 'components/ui/EmptyState.vue';
-import { useClientes } from 'composables/useClientes';
 import { usePdv } from 'composables/usePdv';
 import { PdvVendaStatusOpcoes, type PdvVendaStatusValor } from 'constants/enums';
 import type { QTableColumn } from 'quasar';
 import type { PdvVendaResumoDto } from 'types/dtos/pdv.dto';
 import { formatarDataHora, formatarMoeda } from 'utils/formatters';
-import { computed, onMounted, ref, watch } from 'vue';
-
-
+import { rotuloPdvVendaStatus, variantePdvVendaStatus } from 'utils/pdv-venda.helpers';
+import { onMounted, ref, watch } from 'vue';
 
 const { vendas, carregando, carregarVendas } = usePdv();
-const { clientes, carregar: carregarClientes } = useClientes();
 const filtroStatus = ref<PdvVendaStatusValor | null>(null);
-
-const mapaClientes = computed(() => {
-  const m = new Map<string, string>();
-  for (const c of clientes.value) m.set(c.id, c.nomeRazao);
-  return m;
-});
+const paginacao = ref({ sortBy: 'createdAt', descending: true, page: 1, rowsPerPage: 10 });
 
 const colunas: QTableColumn<PdvVendaResumoDto>[] = [
   { name: 'createdAt', label: 'Data', field: 'createdAt', align: 'left', sortable: true },
-  { name: 'clienteId', label: 'Cliente', field: 'clienteId', align: 'left' },
+  { name: 'clienteNome', label: 'Cliente', field: 'clienteNome', align: 'left', sortable: true },
+  { name: 'aPrazo', label: 'Pagamento', field: 'aPrazo', align: 'center' },
   { name: 'valorTotal', label: 'Total', field: 'valorTotal', align: 'right', sortable: true },
-  { name: 'status', label: 'Status', field: 'status', align: 'left' },
-  { name: 'acoes', label: 'Ações', field: 'id', align: 'right' },
+  { name: 'status', label: 'Status', field: 'status', align: 'center' },
+  { name: 'acoes', label: 'Ações', field: 'id', align: 'center' },
 ];
-
-function rotuloCliente(id: string): string {
-  return mapaClientes.value.get(id) ?? id;
-}
 
 watch(filtroStatus, () => {
   void carregarVendas(filtroStatus.value ? { status: filtroStatus.value } : undefined);
 });
 
 onMounted(() => {
-  void carregarClientes();
   void carregarVendas();
 });
-
 </script>
 
 <style scoped>
 .pdv-vendas__status {
   min-width: 160px;
+}
+.pdv-vendas__avulso {
+  color: var(--color-text-secondary);
 }
 </style>

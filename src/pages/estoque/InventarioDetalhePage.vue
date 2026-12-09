@@ -32,7 +32,7 @@
           <div class="estoque-inventario-detalhe__meta">
             <agro-badge
               :label="rotuloStatus(inventario.status)"
-              :variant="inventario.status === InventarioStatus.Aberto ? 'accent' : inventario.status === InventarioStatus.Cancelado ? 'default' : 'success'"
+              :variant="varianteStatus(inventario.status)"
             />
             <span>Iniciado em {{ formatarDataHora(inventario.iniciadoEm) }}</span>
             <span v-if="inventario.concluidoEm">
@@ -92,7 +92,7 @@
               <q-td :props="props">
                 <agro-badge
                   :label="props.row.ajustado ? 'Ajustado' : 'Pendente'"
-                  :variant="props.row.ajustado ? 'success' : 'default'"
+                  :variant="props.row.ajustado ? 'success' : 'warning'"
                 />
               </q-td>
             </template>
@@ -161,6 +161,7 @@
 </template>
 
 <script setup lang="ts">
+import { varianteStatus } from 'utils/status-badge';
 import AgroBadge from 'components/ui/AgroBadge.vue';
 import AgroAcoesMenu from 'components/ui/AgroAcoesMenu.vue';
 import AgroCard from 'components/ui/AgroCard.vue';

@@ -108,6 +108,7 @@
 </template>
 
 <script setup lang="ts">
+import { varianteStatus, type AgroBadgeVariant } from 'utils/status-badge';
 import AppPageHeader from 'components/shared/AppPageHeader.vue';
 import EmptyState from 'components/ui/EmptyState.vue';
 import AgroBadge from 'components/ui/AgroBadge.vue';
@@ -161,16 +162,8 @@ function formatarCnpj(cnpj: string): string {
   return digits.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, '$1.$2.$3/$4-$5');
 }
 
-function variantStatus(status: EmpresaStatusPlataforma): 'success' | 'warning' | 'default' {
-  if (status === 'Ativo') {
-    return 'success';
-  }
-
-  if (status === 'Suspenso') {
-    return 'warning';
-  }
-
-  return 'default';
+function variantStatus(status: EmpresaStatusPlataforma): AgroBadgeVariant {
+  return varianteStatus(status);
 }
 
 onMounted(() => {

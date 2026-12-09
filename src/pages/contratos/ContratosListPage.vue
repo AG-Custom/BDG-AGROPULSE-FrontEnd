@@ -110,7 +110,7 @@
             </q-td>
           </template>
           <template #body-cell-status="props">
-            <q-td :props="props"><agro-badge :label="props.row.status" variant="default" /></q-td>
+            <q-td :props="props"><agro-badge :label="props.row.status" :variant="varianteStatus(props.row.status)" /></q-td>
           </template>
           <template #body-cell-acoes="props">
             <q-td :props="props">
@@ -128,6 +128,7 @@
 </template>
 
 <script setup lang="ts">
+import { varianteStatus } from 'utils/status-badge';
 import AlertasContratosPanel from 'components/contratos/AlertasContratosPanel.vue';
 import CotacaoMercadoCard from 'components/contratos/CotacaoMercadoCard.vue';
 import AgroAcoesMenu from 'components/ui/AgroAcoesMenu.vue';

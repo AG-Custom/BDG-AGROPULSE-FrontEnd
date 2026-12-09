@@ -52,6 +52,7 @@ O AgroPulse transmite **confiança profissional** para produtores, gestores e op
 | 13 | [Navigation](./13-navigation.md) | Sidebar, breadcrumb, tabs |
 | 14 | [Conventions](./14-conventions.md) | Nomenclatura, props, organização |
 | 15 | [Best Practices](./15-best-practices.md) | Do's and don'ts |
+| 16 | [Status Badges](./16-status-badges.md) | Legenda única de cores dos status |
 
 ## Regras Cursor
 

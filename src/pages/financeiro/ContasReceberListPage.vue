@@ -294,6 +294,7 @@
 </template>
 
 <script setup lang="ts">
+import { varianteStatus as varianteDaLegenda, type AgroBadgeVariant } from 'utils/status-badge';
 import BaixaContaReceberDialog from 'components/financeiro/BaixaContaReceberDialog.vue';
 import FiltroEscopoSelect from 'components/financeiro/FiltroEscopoSelect.vue';
 import FiltroVencimentoTitulos from 'components/financeiro/FiltroVencimentoTitulos.vue';
@@ -398,13 +399,8 @@ function rotuloStatus(status: ContaReceberStatusValor): string {
   return ContaReceberStatusOpcoes.find((o) => o.value === status)?.label ?? status;
 }
 
-function varianteStatus(
-  status: ContaReceberStatusValor,
-): 'success' | 'warning' | 'default' | 'error' {
-  if (status === ContaReceberStatus.Paga) return 'success';
-  if (status === ContaReceberStatus.ParcialmentePaga) return 'warning';
-  if (status === ContaReceberStatus.Cancelada) return 'error';
-  return 'default';
+function varianteStatus(status: ContaReceberStatusValor): AgroBadgeVariant {
+  return varianteDaLegenda(status);
 }
 
 function podeBaixar(status: ContaReceberStatusValor): boolean {

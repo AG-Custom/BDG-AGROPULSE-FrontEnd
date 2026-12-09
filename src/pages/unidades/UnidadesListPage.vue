@@ -65,7 +65,7 @@
             <q-td :props="props">
               <agro-badge
                 :label="props.row.status"
-                :variant="props.row.status === UnidadeStatus.Ativa ? 'success' : 'default'"
+                :variant="varianteStatus(props.row.status)"
               />
             </q-td>
           </template>
@@ -104,6 +104,7 @@
 </template>
 
 <script setup lang="ts">
+import { varianteStatus } from 'utils/status-badge';
 import AgroAcoesMenu from 'components/ui/AgroAcoesMenu.vue';
 import AgroBadge from 'components/ui/AgroBadge.vue';
 import AgroCard from 'components/ui/AgroCard.vue';
