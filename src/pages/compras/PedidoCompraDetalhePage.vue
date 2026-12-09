@@ -1,7 +1,24 @@
 <template>
   <q-page class="agro-page">
-    <app-page-header titulo="Pedido de compra" :subtitulo="subtitulo">
+    <app-page-header :titulo="pedido?.numero ? `Pedido de compra nº ${pedido.numero}` : 'Pedido de compra'" :subtitulo="subtitulo">
       <div class="acoes">
+        <agro-btn
+          v-if="pedido"
+          flat
+          icon="picture_as_pdf"
+          label="PDF"
+          descricao="Baixar o pedido de compra em PDF"
+          :loading="salvando"
+          @click="baixarPdfPedido(pedido)"
+        />
+        <agro-btn
+          v-if="pedido?.status === 'Rascunho'"
+          flat
+          icon="edit"
+          label="Editar"
+          descricao="Editar o rascunho do pedido"
+          :to="{ name: 'pedido-compra-editar', params: { id } }"
+        />
         <agro-btn
           v-if="pedido?.status === 'Rascunho'"
           color="primary"
@@ -43,15 +60,35 @@
             </div>
             <div class="col-md-3">
               <div class="text-caption">Fornecedor</div>
-              <div>{{ rotuloFornecedor(pedido.fornecedorId) }}</div>
+              <div>{{ pedido.fornecedorNome ?? '—' }}</div>
             </div>
             <div class="col-md-3">
-              <div class="text-caption">Total</div>
-              <div class="text-metric">{{ formatarMoeda(pedido.valorTotal) }}</div>
+              <div class="text-caption">Total (com frete)</div>
+              <div class="text-metric">{{ formatarMoeda(pedido.valorTotal + pedido.valorFrete) }}</div>
             </div>
             <div class="col-md-3">
               <div class="text-caption">Criado em</div>
               <div>{{ formatarDataHora(pedido.createdAt) }}</div>
+            </div>
+            <div class="col-md-3">
+              <div class="text-caption">Previsão de entrega</div>
+              <div>{{ pedido.previsaoEntrega ? formatarData(pedido.previsaoEntrega) : '—' }}</div>
+            </div>
+            <div class="col-md-3">
+              <div class="text-caption">Condição de pagamento</div>
+              <div>{{ pedido.condicaoPagamento ?? '—' }}</div>
+            </div>
+            <div class="col-md-3">
+              <div class="text-caption">Frete</div>
+              <div>{{ rotuloTipoFrete(pedido.tipoFrete) }}</div>
+            </div>
+            <div class="col-md-3">
+              <div class="text-caption">Valor do frete</div>
+              <div class="text-metric">{{ formatarMoeda(pedido.valorFrete) }}</div>
+            </div>
+            <div v-if="pedido.observacao" class="col-12">
+              <div class="text-caption">Observação</div>
+              <div>{{ pedido.observacao }}</div>
             </div>
           </div>
         </agro-card>
@@ -92,12 +129,11 @@ import AgroBadge from 'components/ui/AgroBadge.vue';
 import AgroCard from 'components/ui/AgroCard.vue';
 import AgroFormSkeleton from 'components/ui/AgroFormSkeleton.vue';
 import { useCompras } from 'composables/useCompras';
-import { useFornecedores } from 'composables/useFornecedores';
 import { useProdutos } from 'composables/useProdutos';
-import { PedidoCompraStatusOpcoes } from 'constants/enums';
 import type { QTableColumn } from 'quasar';
 import type { PedidoCompraItemDto } from 'types/dtos/compras.dto';
-import { formatarDataHora, formatarDecimal, formatarMoeda } from 'utils/formatters';
+import { rotuloPedidoCompraStatus as rotuloStatus, rotuloTipoFrete } from 'utils/compras.helpers';
+import { formatarData, formatarDataHora, formatarDecimal, formatarMoeda } from 'utils/formatters';
 import { computed, onMounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
@@ -110,8 +146,8 @@ const {
   obterPedido,
   enviarPedido,
   cancelarPedido,
+  baixarPdfPedido,
 } = useCompras();
-const { fornecedores, carregar: carregarFornecedores } = useFornecedores();
 const { produtos, carregar: carregarProdutos } = useProdutos();
 
 const id = computed(() => route.params.id as string);
@@ -119,11 +155,6 @@ const subtitulo = computed(() =>
   pedido.value ? `Status: ${rotuloStatus(pedido.value.status)}` : 'Carregando...',
 );
 
-const mapaFornecedores = computed(() => {
-  const m = new Map<string, string>();
-  for (const f of fornecedores.value) m.set(f.id, f.razaoSocial);
-  return m;
-});
 const mapaProdutos = computed(() => {
   const m = new Map<string, string>();
   for (const p of produtos.value) m.set(p.id, `${p.descricao}`);
@@ -137,14 +168,8 @@ const colunas: QTableColumn<PedidoCompraItemDto>[] = [
   { name: 'subtotal', label: 'Subtotal', field: 'subtotal', align: 'right' },
 ];
 
-function rotuloFornecedor(fid: string): string {
-  return mapaFornecedores.value.get(fid) ?? fid;
-}
 function rotuloProduto(pid: string): string {
   return mapaProdutos.value.get(pid) ?? pid;
-}
-function rotuloStatus(status: string): string {
-  return PedidoCompraStatusOpcoes.find((o) => o.value === status)?.label ?? status;
 }
 
 async function enviar(): Promise<void> {
@@ -163,7 +188,6 @@ async function cancelar(): Promise<void> {
 }
 
 onMounted(async () => {
-  void carregarFornecedores();
   void carregarProdutos();
   const ok = await obterPedido(id.value);
   if (!ok) await router.replace({ name: 'pedidos-compra' });

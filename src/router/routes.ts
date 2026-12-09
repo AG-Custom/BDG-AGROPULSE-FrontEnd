@@ -927,6 +927,16 @@ export const routes: RouteRecordRaw[] = [
         },
       },
       {
+        path: 'compras/pedidos/:id/editar',
+        name: 'pedido-compra-editar',
+        component: () => import('pages/compras/PedidoCompraFormPage.vue'),
+        meta: {
+          breadcrumb: 'navegacao.pedidoCompraEditar',
+          breadcrumbPais: ['navegacao.pedidosCompra'],
+          permissao: Permissoes.Compras.Editar,
+        },
+      },
+      {
         path: 'compras/pedidos/:id',
         name: 'pedido-compra-detalhe',
         component: () => import('pages/compras/PedidoCompraDetalhePage.vue'),
@@ -1706,6 +1716,16 @@ export const routes: RouteRecordRaw[] = [
         meta: {
           breadcrumb: 'navegacao.logisticaRomaneios',
           permissao: Permissoes.Logistica.Visualizar,
+        },
+      },
+      {
+        path: 'logistica/romaneios/novo',
+        name: 'logistica-romaneio-novo',
+        component: () => import('pages/logistica/RomaneioFormPage.vue'),
+        meta: {
+          breadcrumb: 'navegacao.logisticaRomaneioNovo',
+          breadcrumbPais: ['navegacao.logisticaRomaneios'],
+          permissao: Permissoes.Logistica.Editar,
         },
       },
       {

@@ -1,89 +1,67 @@
-﻿<template>
+<template>
   <q-page class="agro-page">
-    <app-page-header titulo="Expedição" subtitulo="Pedidos prontos para montagem de romaneio." />
+    <app-page-header titulo="Expedição" subtitulo="Pedidos aprovados e faturados para separar, conferir e expedir." />
 
     <section class="agro-section">
       <agro-card>
-        <agro-table-skeleton v-if="carregando && pedidos.length === 0" :colunas="5" />
+        <div class="agro-filter-bar q-mb-md row q-col-gutter-md items-center">
+          <div class="col-12 col-md-4">
+            <q-select
+              v-model="filtroStatus"
+              outlined
+              dense
+              clearable
+              emit-value
+              map-options
+              label="Status da expedição"
+              :options="StatusExpedicaoOpcoes"
+              @update:model-value="aplicarFiltro"
+            />
+          </div>
+          <div class="col-12 col-md-4">
+            <q-toggle v-model="incluirEntregues" label="Mostrar entregues" @update:model-value="aplicarFiltro" />
+          </div>
+        </div>
+
+        <agro-table-skeleton v-if="carregando && pedidos.length === 0" :colunas="6" />
         <empty-state
           v-else-if="!carregando && pedidos.length === 0"
           titulo="Nenhum pedido para expedir"
-          descricao="Não há pedidos aprovados aguardando romaneio."
+          descricao="Não há pedidos aprovados ou faturados com o filtro escolhido."
           icon="local_shipping"
         />
         <q-table
           v-else
           flat
           bordered
-          row-key="id"
+          row-key="pedidoId"
           :rows="pedidos"
           :columns="colunas"
           :loading="carregando"
           :rows-per-page-options="[10, 25, 50]"
         >
-          <template #body-cell-clienteId="props">
-            <q-td :props="props">{{ rotuloCliente(props.row.clienteId) }}</q-td>
+          <template #body-cell-statusPedido="props">
+            <q-td :props="props">
+              <agro-badge :label="rotuloPedidoVendaStatus(props.row.statusPedido)" :variant="variantePedidoVendaStatus(props.row.statusPedido)" />
+            </q-td>
           </template>
-          <template #body-cell-valorTotal="props">
-            <q-td :props="props" class="text-metric">{{ formatarMoeda(props.row.valorTotal) }}</q-td>
-          </template>
-          <template #body-cell-status="props">
-            <q-td :props="props"><agro-badge :label="props.row.status" variant="default" /></q-td>
+          <template #body-cell-statusExpedicao="props">
+            <q-td :props="props">
+              <agro-badge :label="rotuloStatusExpedicao(props.row.statusExpedicao)" :variant="varianteStatusExpedicao(props.row.statusExpedicao)" />
+            </q-td>
           </template>
           <template #body-cell-acoes="props">
             <q-td :props="props">
               <agro-acoes-menu
                 :mostrar-editar="false"
                 :mostrar-status="false"
-                @visualizar="abrirDialogVisualizar(props.row)"
+                :visualizar-to="{ name: 'expedicao-romaneio', params: { pedidoId: props.row.pedidoId } }"
               />
             </q-td>
           </template>
         </q-table>
       </agro-card>
     </section>
-
-    <q-dialog v-model="dialogVisualizar">
-      <q-card class="dialog-visualizar">
-        <q-card-section>
-          <h4 class="titulo">Visualizar pedido de expedição</h4>
-        </q-card-section>
-        <q-card-section>
-          <q-form class="agro-formulario agro-formulario--bloqueado">
-            <div class="row q-col-gutter-md">
-              <div class="col-12">
-                <q-input
-                  :model-value="pedidoVisualizar ? rotuloCliente(pedidoVisualizar.clienteId) : ''"
-                  outlined
-                  label="Cliente"
-                  readonly
-                />
-              </div>
-              <div class="col-12 col-md-6">
-                <q-input
-                  :model-value="pedidoVisualizar ? formatarMoeda(pedidoVisualizar.valorTotal) : ''"
-                  outlined
-                  label="Valor total"
-                  readonly
-                  input-class="text-metric"
-                />
-              </div>
-              <div class="col-12 col-md-6">
-                <q-input
-                  :model-value="pedidoVisualizar?.status ?? ''"
-                  outlined
-                  label="Status"
-                  readonly
-                />
-              </div>
-            </div>
-            <div class="agro-form-actions">
-              <agro-btn flat label="Fechar" descricao="Fechar" @click="dialogVisualizar = false" />
-            </div>
-          </q-form>
-        </q-card-section>
-      </q-card>
-    </q-dialog>
   </q-page>
 </template>
 
@@ -93,54 +71,44 @@ import AgroBadge from 'components/ui/AgroBadge.vue';
 import AgroCard from 'components/ui/AgroCard.vue';
 import AgroTableSkeleton from 'components/ui/AgroTableSkeleton.vue';
 import EmptyState from 'components/ui/EmptyState.vue';
-import { useClientes } from 'composables/useClientes';
 import { useExpedicao } from 'composables/useExpedicao';
+import { StatusExpedicaoOpcoes, type StatusExpedicaoValor } from 'constants/enums';
 import type { QTableColumn } from 'quasar';
 import type { ExpedicaoPedidoDto } from 'types/dtos/expedicao.dto';
-import { formatarMoeda } from 'utils/formatters';
-import { computed, onMounted, ref } from 'vue';
+import { rotuloStatusExpedicao, varianteStatusExpedicao } from 'utils/compras.helpers';
+import { formatarDataHora } from 'utils/formatters';
+import { rotuloPedidoVendaStatus, variantePedidoVendaStatus } from 'utils/pedido-venda.helpers';
+import { onMounted, ref } from 'vue';
 
 const { pedidos, carregando, carregar } = useExpedicao();
-const { clientes, carregar: carregarClientes } = useClientes();
 
-const dialogVisualizar = ref(false);
-const pedidoVisualizar = ref<ExpedicaoPedidoDto | null>(null);
-
-const mapa = computed(() => {
-  const m = new Map<string, string>();
-  for (const c of clientes.value) m.set(c.id, c.nomeRazao);
-  return m;
-});
+const filtroStatus = ref<StatusExpedicaoValor | null>(null);
+const incluirEntregues = ref(false);
 
 const colunas: QTableColumn<ExpedicaoPedidoDto>[] = [
-  { name: 'clienteId', label: 'Cliente', field: 'clienteId', align: 'left' },
-  { name: 'valorTotal', label: 'Total', field: 'valorTotal', align: 'right' },
-  { name: 'status', label: 'Status', field: 'status', align: 'left' },
-  { name: 'acoes', label: 'Ações', field: 'id', align: 'right' },
+  { name: 'numero', label: 'Pedido', field: (r) => (r.numero ? `#${r.numero}` : '—'), align: 'left' },
+  { name: 'clienteNome', label: 'Cliente', field: 'clienteNome', align: 'left', sortable: true },
+  {
+    name: 'destino',
+    label: 'Destino',
+    field: (r) => [r.cidade, r.uf].filter(Boolean).join(' / ') || '—',
+    align: 'left',
+  },
+  {
+    name: 'aprovadoEm',
+    label: 'Aprovado em',
+    field: (r) => (r.aprovadoEm ? formatarDataHora(r.aprovadoEm) : '—'),
+    align: 'left',
+  },
+  { name: 'quantidadeItens', label: 'Itens', field: 'quantidadeItens', align: 'right' },
+  { name: 'statusPedido', label: 'Pedido', field: 'statusPedido', align: 'left' },
+  { name: 'statusExpedicao', label: 'Expedição', field: 'statusExpedicao', align: 'left' },
+  { name: 'acoes', label: 'Ações', field: 'pedidoId', align: 'right' },
 ];
 
-function rotuloCliente(id: string): string {
-  return mapa.value.get(id) ?? id;
+function aplicarFiltro(): void {
+  void carregar({ status: filtroStatus.value ?? undefined, incluirEntregues: incluirEntregues.value });
 }
 
-function abrirDialogVisualizar(item: ExpedicaoPedidoDto): void {
-  pedidoVisualizar.value = item;
-  dialogVisualizar.value = true;
-}
-
-onMounted(() => {
-  void carregarClientes();
-  void carregar();
-});
+onMounted(aplicarFiltro);
 </script>
-
-<style scoped>
-.dialog-visualizar {
-  min-width: min(480px, 94vw);
-}
-.titulo {
-  margin: 0;
-  font-family: var(--font-family-display);
-  font-size: var(--font-size-lg);
-}
-</style>

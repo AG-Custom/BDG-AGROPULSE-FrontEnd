@@ -2,12 +2,15 @@ import { useNotificacao } from 'composables/useNotificacao';
 import { useTratarErroFormulario } from 'composables/useTratarErroFormulario';
 import { messageService } from 'services/message.service';
 import { comprasService } from 'services/compras.service';
+import type { ExportacaoFormatoValor } from 'constants/enums';
+import { baixarArquivo } from 'utils/download';
 import type {
   ComparativoCotacaoDto,
   CotacaoCompraDto,
   CriarCotacaoCompraPayload,
   CriarPedidoCompraPayload,
   CriarSolicitacaoCompraPayload,
+  DefinirVencedorCotacaoPayload,
   EnviarCotacaoPayload,
   ListarCotacoesCompraParams,
   ListarPedidosCompraParams,
@@ -294,7 +297,9 @@ export function useCompras() {
       sucesso(
         pedido.value.status === 'AguardandoAprovacao'
           ? 'Pedido enviado para aprovação.'
-          : 'Pedido enviado.',
+          : pedido.value.emailEnviadoPara
+            ? `Pedido enviado. PDF enviado por e-mail para ${pedido.value.emailEnviadoPara}.`
+            : 'Pedido enviado. O fornecedor não tem e-mail cadastrado: baixe o PDF e envie manualmente.',
       );
       return true;
     } catch (e) {
@@ -347,6 +352,110 @@ export function useCompras() {
     }
   }
 
+  async function executar<T>(acao: () => Promise<T>, mensagemSucesso?: string): Promise<T | null> {
+    salvando.value = true;
+
+    try {
+      const resultado = await acao();
+      if (mensagemSucesso) sucesso(mensagemSucesso);
+      return resultado;
+    } catch (e) {
+      erro(mensagem(e));
+      return null;
+    } finally {
+      salvando.value = false;
+    }
+  }
+
+  async function aprovarSolicitacao(id: string): Promise<boolean> {
+    const confirmou = await messageService.confirmar({
+      titulo: 'Aprovar solicitação',
+      mensagem: 'Aprovar esta solicitação de compra? Ela poderá seguir para cotação.',
+      textoConfirmar: 'Aprovar',
+      icone: 'question',
+    });
+    if (!confirmou) return false;
+
+    const atualizada = await executar(() => comprasService.aprovarSolicitacao(id), 'Solicitação aprovada.');
+    if (atualizada) solicitacao.value = atualizada;
+    return atualizada !== null;
+  }
+
+  async function recusarSolicitacao(id: string, motivo: string): Promise<boolean> {
+    const atualizada = await executar(() => comprasService.recusarSolicitacao(id, { motivo }), 'Solicitação recusada.');
+    if (atualizada) solicitacao.value = atualizada;
+    return atualizada !== null;
+  }
+
+  async function atenderSolicitacao(id: string): Promise<boolean> {
+    const confirmou = await messageService.confirmar({
+      titulo: 'Marcar como atendida',
+      mensagem: 'Confirmar que esta solicitação já foi atendida?',
+      textoConfirmar: 'Confirmar',
+      icone: 'question',
+    });
+    if (!confirmou) return false;
+
+    const atualizada = await executar(() => comprasService.atenderSolicitacao(id), 'Solicitação atendida.');
+    if (atualizada) solicitacao.value = atualizada;
+    return atualizada !== null;
+  }
+
+  async function cancelarCotacao(id: string): Promise<boolean> {
+    const confirmou = await messageService.confirmar({
+      titulo: 'Cancelar cotação',
+      mensagem: 'Deseja cancelar esta cotação?',
+      textoConfirmar: 'Cancelar cotação',
+      icone: 'warning',
+    });
+    if (!confirmou) return false;
+
+    const atualizada = await executar(() => comprasService.cancelarCotacao(id), 'Cotação cancelada.');
+    if (atualizada) cotacao.value = atualizada;
+    return atualizada !== null;
+  }
+
+  async function definirVencedor(id: string, payload: DefinirVencedorCotacaoPayload): Promise<boolean> {
+    const atualizada = await executar(() => comprasService.definirVencedorCotacao(id, payload));
+    if (!atualizada) return false;
+    cotacao.value = atualizada;
+    comparativo.value = await comprasService.obterComparativoCotacao(id);
+    return true;
+  }
+
+  async function gerarPedidosDaCotacao(id: string): Promise<PedidoCompraDto[] | null> {
+    const confirmou = await messageService.confirmar({
+      titulo: 'Gerar pedidos de compra',
+      mensagem: 'Será criado um pedido em rascunho para cada fornecedor vencedor. Continuar?',
+      textoConfirmar: 'Gerar pedidos',
+      icone: 'question',
+    });
+    if (!confirmou) return null;
+
+    const gerados = await executar(() => comprasService.gerarPedidosDaCotacao(id));
+    if (gerados) {
+      sucesso(gerados.length === 1 ? '1 pedido de compra gerado.' : `${gerados.length} pedidos de compra gerados.`);
+      cotacao.value = await comprasService.obterCotacao(id);
+    }
+    return gerados;
+  }
+
+  async function atualizarPedido(id: string, payload: CriarPedidoCompraPayload): Promise<PedidoCompraDto | null> {
+    const atualizado = await executar(() => comprasService.atualizarPedido(id, payload), 'Pedido de compra atualizado.');
+    if (atualizado) pedido.value = atualizado;
+    return atualizado;
+  }
+
+  async function baixarPdfPedido(alvo: PedidoCompraDto): Promise<void> {
+    const blob = await executar(() => comprasService.baixarPdfPedido(alvo.id));
+    if (blob) baixarArquivo(blob, `pedido-compra-${alvo.numero || alvo.id}.pdf`);
+  }
+
+  async function exportarPedidos(formato: ExportacaoFormatoValor, params?: ListarPedidosCompraParams): Promise<void> {
+    const blob = await executar(() => comprasService.exportarPedidos(formato, params));
+    if (blob) baixarArquivo(blob, `pedidos-compra.${formato === 'pdf' ? 'pdf' : 'xlsx'}`);
+  }
+
   return {
     solicitacoes,
     solicitacao,
@@ -374,5 +483,14 @@ export function useCompras() {
     enviarPedido,
     receberPedido,
     cancelarPedido,
+    aprovarSolicitacao,
+    recusarSolicitacao,
+    atenderSolicitacao,
+    cancelarCotacao,
+    definirVencedor,
+    gerarPedidosDaCotacao,
+    atualizarPedido,
+    baixarPdfPedido,
+    exportarPedidos,
   };
 }

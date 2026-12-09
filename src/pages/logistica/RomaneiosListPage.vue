@@ -3,7 +3,16 @@
     <app-page-header
       titulo="Romaneios"
       subtitulo="Entregas operacionais, rastreio e ocorrências."
-    />
+    >
+      <agro-btn
+        color="primary"
+        unelevated
+        icon="add"
+        label="Novo romaneio"
+        descricao="Criar romaneio de entrega"
+        :to="{ name: 'logistica-romaneio-novo' }"
+      />
+    </app-page-header>
 
     <section class="agro-section">
       <agro-card>

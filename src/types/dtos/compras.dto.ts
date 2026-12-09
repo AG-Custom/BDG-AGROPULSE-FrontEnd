@@ -1,4 +1,11 @@
-export type SolicitacaoCompraStatusValor = 'Aberta' | 'EmCotacao' | 'Atendida' | 'Cancelada';
+export type SolicitacaoCompraStatusValor =
+  | 'Aberta'
+  | 'EmCotacao'
+  | 'Atendida'
+  | 'Cancelada'
+  | 'Aprovada'
+  | 'Recusada';
+export type TipoFretePedidoCompraValor = 'Cif' | 'Fob' | 'SemFrete';
 export type CotacaoCompraStatusValor =
   | 'Aberta'
   | 'Enviada'
@@ -38,6 +45,9 @@ export interface SolicitacaoCompraDto {
   justificativa: string | null;
   createdAt: string;
   itens: SolicitacaoCompraItemDto[];
+  decididoPorUsuarioId: string | null;
+  decididoEm: string | null;
+  motivoRecusa: string | null;
 }
 
 export interface ItemCotacaoDto {
@@ -54,6 +64,7 @@ export interface RespostaCotacaoDto {
   prazoEntregaDias: number;
   condicoesComerciais: string | null;
   validadeProposta: string | null;
+  vencedora: boolean;
 }
 
 export interface EnvioCotacaoDto {
@@ -74,6 +85,7 @@ export interface CotacaoCompraDto {
   itens: ItemCotacaoDto[];
   respostas: RespostaCotacaoDto[];
   envios: EnvioCotacaoDto[];
+  pedidosGeradosEm: string | null;
 }
 
 export interface ItemContratoFornecimentoDto {
@@ -114,6 +126,9 @@ export interface ComparativoCotacaoPropostaDto {
   prazoEntregaDias: number;
   condicoesComerciais: string | null;
   validadeProposta: string | null;
+  respostaId: string;
+  vencedora: boolean;
+  menorPreco: boolean;
 }
 
 export interface ComparativoCotacaoItemDto {
@@ -145,6 +160,14 @@ export interface PedidoCompraDto {
   observacao: string | null;
   createdAt: string;
   itens: PedidoCompraItemDto[];
+  numero: number;
+  fornecedorNome: string | null;
+  previsaoEntrega: string | null;
+  condicaoPagamento: string | null;
+  tipoFrete: TipoFretePedidoCompraValor | null;
+  valorFrete: number;
+  responsavelUsuarioId: string | null;
+  emailEnviadoPara: string | null;
 }
 
 export interface AlcadaAprovacaoCompraDto {
@@ -441,6 +464,20 @@ export interface CriarPedidoCompraPayload {
   itens: ItemPedidoCompraPayload[];
   cotacaoCompraId?: string | null;
   observacao?: string | null;
+  previsaoEntrega?: string | null;
+  condicaoPagamento?: string | null;
+  tipoFrete?: TipoFretePedidoCompraValor | null;
+  valorFrete?: number;
+  responsavelUsuarioId?: string | null;
+}
+
+export interface RecusarSolicitacaoCompraPayload {
+  motivo: string;
+}
+
+export interface DefinirVencedorCotacaoPayload {
+  itemCotacaoId: string;
+  respostaId: string | null;
 }
 
 export interface DefinirAlcadaAprovacaoPayload {
@@ -541,6 +578,9 @@ export interface ListarCotacoesCompraParams {
 
 export interface ListarPedidosCompraParams {
   status?: PedidoCompraStatusValor;
+  fornecedorId?: string;
+  de?: string;
+  ate?: string;
 }
 
 export interface ListarRecebimentosCompraParams {

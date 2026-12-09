@@ -746,6 +746,52 @@ export const UrgenciaCompraOpcoes = [
   { label: 'Urgente', value: UrgenciaCompra.Urgente },
 ];
 
+export const SolicitacaoCompraStatus = {
+  Aberta: 'Aberta',
+  Aprovada: 'Aprovada',
+  Recusada: 'Recusada',
+  EmCotacao: 'EmCotacao',
+  Atendida: 'Atendida',
+  Cancelada: 'Cancelada',
+} as const;
+
+export const SolicitacaoCompraStatusOpcoes = [
+  { label: 'Aberta', value: SolicitacaoCompraStatus.Aberta },
+  { label: 'Aprovada', value: SolicitacaoCompraStatus.Aprovada },
+  { label: 'Recusada', value: SolicitacaoCompraStatus.Recusada },
+  { label: 'Em cotação', value: SolicitacaoCompraStatus.EmCotacao },
+  { label: 'Atendida', value: SolicitacaoCompraStatus.Atendida },
+  { label: 'Cancelada', value: SolicitacaoCompraStatus.Cancelada },
+];
+
+export const TipoFretePedidoCompra = {
+  Cif: 'Cif',
+  Fob: 'Fob',
+  SemFrete: 'SemFrete',
+} as const;
+
+export const TipoFretePedidoCompraOpcoes = [
+  { label: 'CIF (por conta do fornecedor)', value: TipoFretePedidoCompra.Cif },
+  { label: 'FOB (por nossa conta)', value: TipoFretePedidoCompra.Fob },
+  { label: 'Sem frete', value: TipoFretePedidoCompra.SemFrete },
+];
+
+export const StatusExpedicao = {
+  Pendente: 'Pendente',
+  Separado: 'Separado',
+  Expedido: 'Expedido',
+  Entregue: 'Entregue',
+} as const;
+
+export type StatusExpedicaoValor = (typeof StatusExpedicao)[keyof typeof StatusExpedicao];
+
+export const StatusExpedicaoOpcoes = [
+  { label: 'Pendente', value: StatusExpedicao.Pendente },
+  { label: 'Separado', value: StatusExpedicao.Separado },
+  { label: 'Expedido', value: StatusExpedicao.Expedido },
+  { label: 'Entregue', value: StatusExpedicao.Entregue },
+];
+
 export const RecebimentoCompraStatus = {
   EmConferencia: 'EmConferencia',
   Confirmado: 'Confirmado',

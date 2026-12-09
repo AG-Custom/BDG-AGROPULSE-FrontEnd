@@ -22,6 +22,7 @@ import type {
   CargaLogisticaFormModel,
   CriarAbastecimentoLogisticaPayload,
   CriarCargaLogisticaPayload,
+  CriarRomaneioLogisticaPayload,
   CriarDocTransporteLogisticaPayload,
   CriarTransportadoraLogisticaPayload,
   CriarVeiculoLogisticaPayload,
@@ -442,6 +443,9 @@ export function useLogistica() {
     return !!r;
   }
 
+  const criarRomaneio = (payload: CriarRomaneioLogisticaPayload) =>
+    wrapSave(() => logisticaService.criarRomaneio(payload), 'Romaneio de entrega criado.');
+
   async function iniciarRotaRomaneio(id: string): Promise<boolean> {
     if (!(await confirmar('Iniciar rota', 'Iniciar rota deste romaneio?', 'Iniciar'))) return false;
     const r = await wrapSave(() => logisticaService.iniciarRotaRomaneio(id), 'Rota iniciada.');
@@ -560,6 +564,7 @@ export function useLogistica() {
     carregarCargas,
     obterCarga,
     criarCarga,
+    criarRomaneio,
     editarCarga,
     removerCarga,
     iniciarCarga,
