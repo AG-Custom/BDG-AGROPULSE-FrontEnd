@@ -40,7 +40,7 @@
           <template #body-cell-status="props">
             <q-td :props="props">
               <agro-badge
-                :label="props.row.status"
+                :label="rotuloStatus(props.row.status)"
                 :variant="varianteStatus(props.row.status)"
               />
             </q-td>
@@ -71,7 +71,7 @@
 </template>
 
 <script setup lang="ts">
-import { varianteStatus } from 'utils/status-badge';
+import { rotuloStatus, varianteStatus } from 'utils/status-badge';
 import AgroAcoesMenu from 'components/ui/AgroAcoesMenu.vue';
 import AgroBadge from 'components/ui/AgroBadge.vue';
 import AgroCard from 'components/ui/AgroCard.vue';

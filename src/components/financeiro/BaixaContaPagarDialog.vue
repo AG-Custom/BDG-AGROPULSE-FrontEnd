@@ -73,7 +73,7 @@ import AgroMoneyInput from 'components/ui/AgroMoneyInput.vue';
 import AgroSelectCadastro from 'components/ui/AgroSelectCadastro.vue';
 import { FormaPagamentoOpcoes, type FormaPagamentoValor } from 'constants/enums';
 import type { BaixaContaPagarFormModel, BaixarContaPagarPayload } from 'types/dtos/financeiro.dto';
-import { formatarMoedaParaInput, parseMascaraMoeda } from 'utils/formatters';
+import { formatarMoedaParaInput, hojeIso, parseMascaraMoeda } from 'utils/formatters';
 import { obrigatorio } from 'utils/validators';
 import { reactive, watch } from 'vue';
 
@@ -108,7 +108,7 @@ watch(
       form.valor = formatarMoedaParaInput(props.valorSugerido ?? null);
       form.formaPagamento = '';
       form.contaBancariaId = '';
-      form.dataPagamento = new Date().toISOString().slice(0, 10);
+      form.dataPagamento = hojeIso();
       form.juros = '';
       form.multa = '';
       form.desconto = '';

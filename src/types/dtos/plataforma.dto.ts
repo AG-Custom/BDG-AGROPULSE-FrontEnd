@@ -1,5 +1,6 @@
 import type { RegimeTributarioValor, TipoCertificadoDigitalValor, TipoOperacaoEmpresaValor } from 'constants/enums';
 import type { UnidadeOnboardingPayload } from 'types/dtos/onboarding.dto';
+import { hojeIso } from 'utils/formatters';
 
 export type EmpresaStatusPlataforma = 'Rascunho' | 'Ativo' | 'Suspenso';
 
@@ -194,7 +195,7 @@ export function criarPisCofinsNcmVazio(): PisCofinsNcmFormModel {
     aliquotaPis: '',
     aliquotaCofins: '',
     suspenso: false,
-    vigenciaInicio: new Date().toISOString().slice(0, 10),
+    vigenciaInicio: hojeIso(),
     vigenciaFim: '',
   };
 }

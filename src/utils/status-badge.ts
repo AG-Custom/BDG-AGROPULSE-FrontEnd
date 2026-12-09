@@ -1,3 +1,5 @@
+import * as enums from 'constants/enums';
+
 export type AgroBadgeVariant =
   | 'default'
   | 'success'
@@ -54,4 +56,26 @@ export function varianteStatus(status: string | null | undefined): AgroBadgeVari
 
 export function varianteAtivo(ativo: boolean): AgroBadgeVariant {
   return ativo ? 'success' : 'default';
+}
+
+const ROTULOS = new Map<string, string>();
+
+for (const [nome, lista] of Object.entries(enums)) {
+  if (!nome.endsWith('Opcoes') || !nome.includes('Status') || !Array.isArray(lista)) continue;
+  for (const opcao of lista as { label?: unknown; value?: unknown }[]) {
+    if (typeof opcao.label !== 'string' || typeof opcao.value !== 'string') continue;
+    const chave = normalizar(opcao.value);
+    if (!ROTULOS.has(chave)) ROTULOS.set(chave, opcao.label);
+  }
+}
+
+function separarPalavras(texto: string): string {
+  const palavras = texto.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[_-]+/g, ' ').trim();
+  if (!palavras) return texto;
+  return palavras.charAt(0).toUpperCase() + palavras.slice(1).toLowerCase();
+}
+
+export function rotuloStatus(status: string | null | undefined): string {
+  if (!status) return '—';
+  return ROTULOS.get(normalizar(status)) ?? separarPalavras(status);
 }

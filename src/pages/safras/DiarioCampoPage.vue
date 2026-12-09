@@ -134,7 +134,7 @@ import { useSafras } from 'composables/useSafras';
 import { TipoAtividadeDiarioCampoOpcoes } from 'constants/enums';
 import type { QTableColumn } from 'quasar';
 import type { DiarioCampoDto, DiarioCampoFormModel } from 'types/dtos/safras.dto';
-import { formatarData } from 'utils/formatters';
+import { formatarData, hojeIso } from 'utils/formatters';
 import { obrigatorio } from 'utils/validators';
 import { computed, onMounted, ref } from 'vue';
 
@@ -185,7 +185,7 @@ function rotuloTipo(tipo: string): string {
 
 function abrirDialog(): void {
   formulario.value = {
-    data: new Date().toISOString().slice(0, 10),
+    data: hojeIso(),
     tipoAtividade: '',
     descricao: '',
     talhaoId: '',

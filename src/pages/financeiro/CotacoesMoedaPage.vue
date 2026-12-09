@@ -220,7 +220,7 @@ import type {
   CotacaoMoedaFormModel,
   ExposicaoCambialItemDto,
 } from 'types/dtos/financeiro-gestao.dto';
-import { formatarData, formatarMoeda } from 'utils/formatters';
+import { formatarData, formatarMoeda, hojeIso } from 'utils/formatters';
 import { obrigatorio } from 'utils/validators';
 import { computed, onMounted, ref } from 'vue';
 
@@ -243,7 +243,7 @@ const editandoId = ref<string | null>(null);
 const moedaPtax = ref(MoedaCotacao.Usd);
 const formulario = ref<CotacaoMoedaFormModel>({
   moeda: MoedaCotacao.Usd,
-  data: new Date().toISOString().slice(0, 10),
+  data: hojeIso(),
   taxaCompra: '',
   taxaVenda: '',
 });
@@ -275,7 +275,7 @@ function abrirNovaCotacao(): void {
   editandoId.value = null;
   formulario.value = {
     moeda: moedaPtax.value,
-    data: new Date().toISOString().slice(0, 10),
+    data: hojeIso(),
     taxaCompra: '',
     taxaVenda: '',
   };

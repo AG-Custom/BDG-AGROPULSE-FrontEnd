@@ -220,7 +220,7 @@ import { useSafras } from 'composables/useSafras';
 import { CategoriaCusteioSafraOpcoes } from 'constants/enums';
 import type { QTableColumn } from 'quasar';
 import type { CusteioSafraDto, CusteioSafraFormModel } from 'types/dtos/safras.dto';
-import { formatarData, formatarDecimal, formatarMoeda } from 'utils/formatters';
+import { formatarData, formatarDecimal, formatarMoeda, hojeIso } from 'utils/formatters';
 import { obrigatorio } from 'utils/validators';
 import { computed, onMounted, ref, watch } from 'vue';
 
@@ -293,7 +293,7 @@ function abrirDialog(): void {
     categoria: '',
     descricao: '',
     valor: '',
-    data: new Date().toISOString().slice(0, 10),
+    data: hojeIso(),
     quantidade: '',
     unidade: '',
   };

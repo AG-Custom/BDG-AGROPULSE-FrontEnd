@@ -230,7 +230,7 @@ const produtoOpcoes = computed(() =>
 
 const pedidoOpcoes = computed(() =>
   pedidos.value.map((p) => ({
-    label: `${p.id.slice(0, 8)}… · ${formatarMoeda(p.valorTotal)} · ${formatarData(p.createdAt)}`,
+    label: `Pedido ${p.numero} · ${formatarMoeda(p.valorTotal)} · ${formatarData(p.createdAt)}`,
     value: p.id,
   })),
 );

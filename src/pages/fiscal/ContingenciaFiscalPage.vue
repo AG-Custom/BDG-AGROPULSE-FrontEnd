@@ -177,7 +177,14 @@ const podeOperar = computed(() => possuiPermissao(Permissoes.Fiscal.Editar));
 const modoAtivar = ref<ModoContingenciaFiscalValor | ''>('');
 
 const colunasPendentes: QTableColumn<FilaContingenciaDto>[] = [
-  { name: 'notaFiscalId', label: 'Nota', field: 'notaFiscalId', align: 'left' },
+  {
+    name: 'notaFiscalId',
+    label: 'Nota',
+    field: 'notaFiscalId',
+    align: 'left',
+    format: (_valor: unknown, linha: FilaContingenciaDto) =>
+      linha.notaNumero ? `Nº ${linha.notaNumero}${linha.notaSerie ? ` · série ${linha.notaSerie}` : ''}` : '—',
+  },
   { name: 'tentativas', label: 'Tentativas', field: 'tentativas', align: 'right' },
   { name: 'proximaTentativa', label: 'Próxima', field: 'proximaTentativa', align: 'left' },
   { name: 'status', label: 'Status', field: 'status', align: 'left' },

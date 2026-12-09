@@ -67,7 +67,7 @@ import { useRelatorios } from 'composables/useRelatorios';
 import type { ExportacaoFormatoValor } from 'constants/enums';
 import type { QTableColumn } from 'quasar';
 import type { GiroEstoqueItemDto } from 'types/dtos/relatorio.dto';
-import { formatarDecimal } from 'utils/formatters';
+import { dataLocalIso, formatarDecimal } from 'utils/formatters';
 import { onMounted, ref } from 'vue';
 
 const { giroEstoque, carregando, exportando, carregarGiroEstoque, exportarGiroEstoque } =
@@ -88,7 +88,7 @@ const colunas: QTableColumn<GiroEstoqueItemDto>[] = [
 function dataIsoOffset(diasOffset: number): string {
   const data = new Date();
   data.setDate(data.getDate() + diasOffset);
-  return data.toISOString().slice(0, 10);
+  return dataLocalIso(data);
 }
 
 function params() {

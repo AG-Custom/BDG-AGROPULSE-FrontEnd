@@ -197,7 +197,7 @@ import { useRecomendacoes } from 'composables/useRecomendacoes';
 import { StatusRecomendacao, StatusRecomendacaoOpcoes } from 'constants/enums';
 import type { QTableColumn } from 'quasar';
 import type { RecomendacaoDto, RecomendacaoFormModel } from 'types/dtos/safras.dto';
-import { formatarData } from 'utils/formatters';
+import { formatarData, hojeIso } from 'utils/formatters';
 import { obrigatorio } from 'utils/validators';
 import { computed, onMounted, ref } from 'vue';
 
@@ -284,7 +284,7 @@ function abrirDialog(item?: RecomendacaoDto): void {
     dose: item?.dose ?? '',
     unidade: item?.unidade ?? '',
     dataRecomendacao:
-      item?.dataRecomendacao?.slice(0, 10) ?? new Date().toISOString().slice(0, 10),
+      item?.dataRecomendacao?.slice(0, 10) ?? hojeIso(),
   };
   dialog.value = true;
 }

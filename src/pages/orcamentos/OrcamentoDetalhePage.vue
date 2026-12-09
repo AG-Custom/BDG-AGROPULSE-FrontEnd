@@ -53,7 +53,7 @@
             </div>
             <div class="col-12 col-md-4">
               <div class="text-caption">Status</div>
-              <agro-badge :label="orcamento.status" :variant="varianteStatus(orcamento.status)" />
+              <agro-badge :label="rotuloStatus(orcamento.status)" :variant="varianteStatus(orcamento.status)" />
               <agro-badge v-if="orcamento.vencido" label="Vencido" variant="error" class="q-ml-xs" />
             </div>
             <div class="col-12 col-md-4">
@@ -151,7 +151,7 @@
 </template>
 
 <script setup lang="ts">
-import { varianteStatus } from 'utils/status-badge';
+import { rotuloStatus, varianteStatus } from 'utils/status-badge';
 import AgroBadge from 'components/ui/AgroBadge.vue';
 import AgroCard from 'components/ui/AgroCard.vue';
 import AgroFormSkeleton from 'components/ui/AgroFormSkeleton.vue';

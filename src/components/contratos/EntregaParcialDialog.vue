@@ -71,7 +71,7 @@
 <script setup lang="ts">
 import AgroMoneyInput from 'components/ui/AgroMoneyInput.vue';
 import type { EntregaFormModel, EntregaPayload } from 'types/dtos/contrato.dto';
-import { formatarDecimal, parseMascaraMoeda } from 'utils/formatters';
+import { formatarDecimal, hojeIso, parseMascaraMoeda } from 'utils/formatters';
 import { obrigatorio } from 'utils/validators';
 import { reactive, watch } from 'vue';
 
@@ -98,7 +98,7 @@ const form = reactive<EntregaFormModel>({
 
 function reset(): void {
   form.quantidade = '';
-  form.dataEntrega = new Date().toISOString().slice(0, 10);
+  form.dataEntrega = hojeIso();
   form.notaFiscal = '';
   form.observacao = '';
   form.precoEntrega = '';
@@ -116,7 +116,7 @@ watch(
 function confirmar(): void {
   const payload: EntregaPayload = {
     quantidade: Number(form.quantidade),
-    dataEntrega: form.dataEntrega || new Date().toISOString().slice(0, 10),
+    dataEntrega: form.dataEntrega || hojeIso(),
     numeroNfe: null,
     observacao: form.observacao.trim() || null,
     precoEntrega: parseMascaraMoeda(form.precoEntrega),

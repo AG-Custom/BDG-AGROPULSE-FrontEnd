@@ -47,7 +47,7 @@
           <div class="row q-col-gutter-md">
             <div class="col-md-3">
               <div class="text-caption">Status</div>
-              <agro-badge :label="ordem.status" :variant="varianteStatus(ordem.status)" />
+              <agro-badge :label="rotuloStatus(ordem.status)" :variant="varianteStatus(ordem.status)" />
             </div>
             <div class="col-md-4">
               <div class="text-caption">Produto saída</div>
@@ -172,6 +172,9 @@
             :columns="colunasConsumo"
             :pagination="{ rowsPerPage: 0 }"
           >
+            <template #body-cell-loteId="props">
+              <q-td :props="props">{{ numeroLote(props.row.loteId) }}</q-td>
+            </template>
             <template #body-cell-produtoInsumoId="props">
               <q-td :props="props">{{ rotuloProduto(props.row.produtoInsumoId) }}</q-td>
             </template>
@@ -253,7 +256,7 @@
 </template>
 
 <script setup lang="ts">
-import { varianteStatus } from 'utils/status-badge';
+import { rotuloStatus, varianteStatus } from 'utils/status-badge';
 import AgroBadge from 'components/ui/AgroBadge.vue';
 import AgroCard from 'components/ui/AgroCard.vue';
 import AgroFormSkeleton from 'components/ui/AgroFormSkeleton.vue';
@@ -270,6 +273,7 @@ import type {
   ItemOrdemProducaoDto,
 } from 'types/dtos/producao.dto';
 import { formatarDecimal, formatarMoeda, parseMascaraMoeda } from 'utils/formatters';
+import { useNumerosLotes } from 'composables/useNumerosLotes';
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
@@ -288,6 +292,7 @@ const {
 } = useProducao();
 const { produtos, carregar: carregarProdutos } = useProdutos();
 const { lotes, carregando: carregandoLotes, carregar: carregarLotes } = useEstoqueLotes();
+const { resolver: resolverNumerosLotes, numeroLote } = useNumerosLotes();
 
 const id = computed(() => route.params.id as string);
 const dialogConcluir = ref(false);
@@ -413,6 +418,12 @@ watch(
   (produtoId) => {
     if (produtoId) void carregarLotes({ produtoId, apenasComSaldo: true });
   },
+);
+
+watch(
+  () => ordem.value?.apontamentosConsumo,
+  (lista) => void resolverNumerosLotes((lista ?? []).map((a) => a.loteId)),
+  { immediate: true },
 );
 
 onMounted(async () => {

@@ -43,7 +43,7 @@
           </template>
           <template #body-cell-status="props">
             <q-td :props="props">
-              <agro-badge :label="props.row.status" :variant="varianteStatus(props.row.status)" />
+              <agro-badge :label="rotuloStatus(props.row.status)" :variant="varianteStatus(props.row.status)" />
             </q-td>
           </template>
           <template #body-cell-acoes="props">
@@ -68,7 +68,7 @@
 </template>
 
 <script setup lang="ts">
-import { varianteStatus as varianteDaLegenda, type AgroBadgeVariant } from 'utils/status-badge';
+import { rotuloStatus, type AgroBadgeVariant, varianteStatus as varianteDaLegenda } from 'utils/status-badge';
 import BoletoAcoes from 'components/financeiro/BoletoAcoes.vue';
 import EmitirBoletoDialog from 'components/financeiro/EmitirBoletoDialog.vue';
 import AgroBadge from 'components/ui/AgroBadge.vue';

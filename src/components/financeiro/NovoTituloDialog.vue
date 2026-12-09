@@ -87,7 +87,7 @@ import AgroMoneyInput from 'components/ui/AgroMoneyInput.vue';
 import AgroSelectCadastro from 'components/ui/AgroSelectCadastro.vue';
 import { FormaPagamentoOpcoes, type FormaPagamentoValor } from 'constants/enums';
 import type { NovoTituloPayload } from 'types/dtos/financeiro.dto';
-import { parseMascaraMoeda } from 'utils/formatters';
+import { hojeIso, parseMascaraMoeda } from 'utils/formatters';
 import { obrigatorio } from 'utils/validators';
 import { computed, reactive, watch } from 'vue';
 
@@ -126,7 +126,7 @@ watch(
     form.pessoaId = '';
     form.descricao = '';
     form.valor = '';
-    form.vencimento = new Date().toISOString().slice(0, 10);
+    form.vencimento = hojeIso();
     form.formaPagamento = null;
     form.centroCustoId = null;
   },

@@ -80,6 +80,7 @@ import { UFS_BRASIL } from 'constants/ufs';
 import { obrigatorio } from 'utils/validators';
 import { computed, onMounted, reactive, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import { hojeIso } from 'utils/formatters';
 
 const route = useRoute();
 const router = useRouter();
@@ -94,7 +95,7 @@ const form = reactive({
   endereco: '',
   cidade: '',
   uf: '',
-  dataPrevista: new Date().toISOString().slice(0, 10),
+  dataPrevista: hojeIso(),
   pesoKg: '',
   volumes: '',
 });

@@ -73,6 +73,9 @@
               {{ props.row.unidade ? props.row.unidade : '' }}
             </q-td>
           </template>
+          <template #body-cell-clienteId="props">
+            <q-td :props="props">{{ nomeCliente(props.row.clienteId) }}</q-td>
+          </template>
           <template #body-cell-status="props">
             <q-td :props="props">{{ rotuloStatus(props.row.status) }}</q-td>
           </template>
@@ -111,10 +114,21 @@ import { StatusAmostraCampoOpcoes } from 'constants/enums';
 import type { QTableColumn } from 'quasar';
 import type { AmostraCampoDto } from 'types/dtos/crm.dto';
 import { formatarData } from 'utils/formatters';
+import { useClientes } from 'composables/useClientes';
 import { computed, onMounted, ref } from 'vue';
 
 
 const { amostras, carregando, salvando, carregarAmostras, removerAmostra } = useCrm();
+const { clientes, carregar: carregarClientes } = useClientes();
+
+const nomesClientes = computed(
+  () => new Map(clientes.value.map((c) => [c.id, c.nomeFantasia || c.nomeRazao])),
+);
+
+function nomeCliente(id: string | null | undefined): string {
+  return (id && nomesClientes.value.get(id)) || '—';
+}
+
 const busca = ref('');
 const filtroStatus = ref<string | null>(null);
 
@@ -129,7 +143,7 @@ const filtradas = computed(() => {
   return amostras.value.filter((a) => {
     if (filtroStatus.value && a.status !== filtroStatus.value) return false;
     if (!termo) return true;
-    return [a.produtoNome, a.cultura, a.clienteId, a.resultado]
+    return [a.produtoNome, a.cultura, nomeCliente(a.clienteId), a.resultado]
       .filter(Boolean)
       .some((v) => String(v).toLowerCase().includes(termo));
   });
@@ -151,6 +165,7 @@ function rotuloStatus(status: string): string {
 
 onMounted(() => {
   void carregarAmostras();
+  void carregarClientes();
 });
 
 </script>

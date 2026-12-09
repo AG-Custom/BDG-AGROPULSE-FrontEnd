@@ -33,6 +33,9 @@
           :loading="carregando"
           :rows-per-page-options="[10, 25, 50]"
         >
+          <template #body-cell-clienteId="props">
+            <q-td :props="props">{{ nomeCliente(props.row.clienteId) }}</q-td>
+          </template>
           <template #body-cell-valorTotal="props">
             <q-td :props="props" class="text-metric">
               {{ formatarMoeda(props.row.valorTotal) }}
@@ -40,7 +43,7 @@
           </template>
           <template #body-cell-status="props">
             <q-td :props="props">
-              <agro-badge :label="props.row.status" :variant="variante(props.row.status)" />
+              <agro-badge :label="rotuloStatus(props.row.status)" :variant="variante(props.row.status)" />
             </q-td>
           </template>
           <template #body-cell-acoes="props">
@@ -131,7 +134,7 @@
 </template>
 
 <script setup lang="ts">
-import { varianteStatus, type AgroBadgeVariant } from 'utils/status-badge';
+import { rotuloStatus, type AgroBadgeVariant, varianteStatus } from 'utils/status-badge';
 import AgroAcoesMenu from 'components/ui/AgroAcoesMenu.vue';
 import AgroBadge from 'components/ui/AgroBadge.vue';
 import AgroCard from 'components/ui/AgroCard.vue';
@@ -162,6 +165,14 @@ const { contas, carregar: carregarCr } = useContasReceber();
 const dialog = ref(false);
 const somenteLeitura = ref(false);
 const formulario = ref<RenegociacaoFormModel>(formVazio());
+
+const nomesClientes = computed(
+  () => new Map(clientes.value.map((c) => [c.id, c.nomeFantasia || c.nomeRazao])),
+);
+
+function nomeCliente(id: string | null | undefined): string {
+  return (id && nomesClientes.value.get(id)) || '—';
+}
 
 const clienteOpcoes = computed(() =>
   clientes.value.map((c) => ({ label: c.nomeFantasia || c.nomeRazao, value: c.id })),

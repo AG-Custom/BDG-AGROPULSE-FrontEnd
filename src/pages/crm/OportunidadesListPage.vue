@@ -72,6 +72,9 @@
               {{ formatarMoeda(props.row.valorEstimado) }}
             </q-td>
           </template>
+          <template #body-cell-clienteId="props">
+            <q-td :props="props">{{ nomeCliente(props.row.clienteId) }}</q-td>
+          </template>
           <template #body-cell-etapa="props">
             <q-td :props="props">{{ rotuloEtapa(props.row.etapa) }}</q-td>
           </template>
@@ -144,6 +147,7 @@ import type { EtapaOportunidadeValor } from 'constants/enums';
 import type { QTableColumn } from 'quasar';
 import type { OportunidadeDto } from 'types/dtos/crm.dto';
 import { formatarData, formatarMoeda } from 'utils/formatters';
+import { useClientes } from 'composables/useClientes';
 import { computed, onMounted, ref } from 'vue';
 
 
@@ -155,6 +159,16 @@ const {
   alterarEtapaOportunidade,
   removerOportunidade,
 } = useCrm();
+
+const { clientes, carregar: carregarClientes } = useClientes();
+
+const nomesClientes = computed(
+  () => new Map(clientes.value.map((c) => [c.id, c.nomeFantasia || c.nomeRazao])),
+);
+
+function nomeCliente(id: string | null | undefined): string {
+  return (id && nomesClientes.value.get(id)) || '—';
+}
 
 const busca = ref('');
 const filtroEtapa = ref<string | null>(null);
@@ -173,7 +187,7 @@ const filtradas = computed(() => {
   return oportunidades.value.filter((o) => {
     if (filtroEtapa.value && o.etapa !== filtroEtapa.value) return false;
     if (!termo) return true;
-    return [o.cultura, o.produtoNome, o.clienteId, o.safraRef]
+    return [o.cultura, o.produtoNome, nomeCliente(o.clienteId), o.safraRef]
       .filter(Boolean)
       .some((v) => String(v).toLowerCase().includes(termo));
   });
@@ -207,6 +221,7 @@ async function confirmarEtapa(): Promise<void> {
 
 onMounted(() => {
   void carregarOportunidades();
+  void carregarClientes();
 });
 
 </script>

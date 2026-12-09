@@ -4,11 +4,11 @@ import type {
   LancamentoRecorrenteFormModel,
   SalvarLancamentoRecorrentePayload,
 } from 'types/dtos/financeiro.dto';
-import { formatarMoedaParaInput, parseMascaraMoedaObrigatorio } from 'utils/formatters';
+import { dataLocalIso, formatarMoedaParaInput, parseMascaraMoedaObrigatorio } from 'utils/formatters';
 
 export function criarRecorrenteFormVazio(): LancamentoRecorrenteFormModel {
   const hoje = new Date();
-  const inicioMes = new Date(hoje.getFullYear(), hoje.getMonth(), 1).toISOString().slice(0, 10);
+  const inicioMes = dataLocalIso(new Date(hoje.getFullYear(), hoje.getMonth(), 1));
   return {
     descricao: '',
     valor: '',

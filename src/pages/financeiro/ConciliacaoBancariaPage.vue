@@ -200,7 +200,7 @@ import { AreaAcesso } from 'constants/areas-acesso';
 import { NivelAcesso } from 'constants/niveis-acesso';
 import type { QTableColumn } from 'quasar';
 import type { SugestaoConciliacaoDto, TransacaoBancariaDto } from 'types/dtos/financeiro-gestao.dto';
-import { formatarData, formatarMoeda } from 'utils/formatters';
+import { dataLocalIso, formatarData, formatarMoeda } from 'utils/formatters';
 import { computed, onMounted, ref } from 'vue';
 
 const {
@@ -227,8 +227,8 @@ const podeEditar = computed(() => pode(AreaAcesso.Financeiro, NivelAcesso.Editar
 
 const hoje = new Date();
 const trintaDiasAtras = new Date(hoje.getTime() - 30 * 24 * 60 * 60 * 1000);
-const dataInicio = ref(trintaDiasAtras.toISOString().slice(0, 10));
-const dataFim = ref(hoje.toISOString().slice(0, 10));
+const dataInicio = ref(dataLocalIso(trintaDiasAtras));
+const dataFim = ref(dataLocalIso(hoje));
 
 const periodoValido = computed(() => {
   if (!dataInicio.value || !dataFim.value) return false;

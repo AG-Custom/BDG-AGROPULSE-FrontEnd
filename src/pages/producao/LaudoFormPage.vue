@@ -28,7 +28,7 @@
           <div class="row q-col-gutter-md q-mb-md">
             <div class="col-md-3">
               <div class="text-caption">Status</div>
-              <agro-badge :label="laudo.status" :variant="varianteStatus(laudo.status)" />
+              <agro-badge :label="rotuloStatus(laudo.status)" :variant="varianteStatus(laudo.status)" />
             </div>
             <div class="col-md-4">
               <div class="text-caption">Produto</div>
@@ -197,7 +197,7 @@
 </template>
 
 <script setup lang="ts">
-import { varianteStatus } from 'utils/status-badge';
+import { rotuloStatus, varianteStatus } from 'utils/status-badge';
 import AgroBadge from 'components/ui/AgroBadge.vue';
 import AgroCard from 'components/ui/AgroCard.vue';
 import AgroFormSkeleton from 'components/ui/AgroFormSkeleton.vue';
@@ -213,7 +213,8 @@ import type {
   ParametroLaudoDto,
   ParametroLaudoFormModel,
 } from 'types/dtos/producao.dto';
-import { formatarData } from 'utils/formatters';
+import { formatarData, hojeIso } from 'utils/formatters';
+import { rotuloOrdemProducao } from 'utils/producao.helpers';
 import { obrigatorio } from 'utils/validators';
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -247,7 +248,7 @@ const formulario = ref<LaudoQualidadeFormModel>({
   loteId: '',
   produtoId: '',
   ordemProducaoId: '',
-  dataAnalise: new Date().toISOString().slice(0, 10),
+  dataAnalise: hojeIso(),
   resultado: '',
   parametros: [novoParam()],
 });
@@ -264,7 +265,7 @@ const loteOpcoes = computed(() =>
 
 const ordemOpcoes = computed(() =>
   ordens.value.map((o) => ({
-    label: `${o.id.slice(0, 8)}… — ${rotuloProduto(o.produtoSaidaId)}`,
+    label: rotuloOrdemProducao(o, rotuloProduto(o.produtoSaidaId)),
     value: o.id,
   })),
 );

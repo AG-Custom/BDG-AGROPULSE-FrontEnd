@@ -47,7 +47,9 @@ import type {
 import {
   apenasAlfanumericos,
   apenasDigitos,
+  dataHoraLocalIso,
   formatarMoedaParaInput,
+  hojeIso,
   parseMascaraMoeda,
 } from 'utils/formatters';
 import { ref } from 'vue';
@@ -194,7 +196,7 @@ export function veiculoDtoParaForm(dto: VeiculoLogisticaDto): VeiculoLogisticaFo
 export function cargaVazia(): CargaLogisticaFormModel {
   return {
     motoristaNome: '',
-    dataHoraSaida: new Date().toISOString().slice(0, 16),
+    dataHoraSaida: dataHoraLocalIso(),
     regiao: '',
     veiculoId: '',
     distanciaKm: '',
@@ -238,7 +240,7 @@ export function freteVazio(): FreteTransportadoraFormModel {
 export function abastecimentoVazio(): AbastecimentoLogisticaFormModel {
   return {
     veiculoId: '',
-    data: new Date().toISOString().slice(0, 10),
+    data: hojeIso(),
     kmHodometro: '',
     litros: '',
     precoLitro: '',
@@ -257,7 +259,7 @@ export function docTransporteVazio(): DocTransporteLogisticaFormModel {
     ufIni: '',
     ufFim: '',
     valor: '',
-    dataEmissao: new Date().toISOString().slice(0, 10),
+    dataEmissao: hojeIso(),
     chave: '',
     pesoKg: '',
     cargaId: '',

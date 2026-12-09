@@ -72,7 +72,7 @@ import AgroCard from 'components/ui/AgroCard.vue';
 import AgroIconBtn from 'components/ui/AgroIconBtn.vue';
 import EmptyState from 'components/ui/EmptyState.vue';
 import type { AditivoContratoDto, SalvarAditivoPayload } from 'types/dtos/contrato.dto';
-import { formatarData } from 'utils/formatters';
+import { formatarData, hojeIso } from 'utils/formatters';
 import { obrigatorio } from 'utils/validators';
 import { reactive, ref } from 'vue';
 
@@ -94,7 +94,7 @@ const form = reactive({ texto: '', vigenteEm: '' });
 function abrirNovo(): void {
   editandoId.value = null;
   form.texto = '';
-  form.vigenteEm = new Date().toISOString().slice(0, 10);
+  form.vigenteEm = hojeIso();
   dialogAberto.value = true;
 }
 

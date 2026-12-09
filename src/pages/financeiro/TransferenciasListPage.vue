@@ -41,7 +41,7 @@
           </template>
           <template #body-cell-status="props">
             <q-td :props="props">
-              <agro-badge :label="props.row.status" :variant="variante(props.row.status)" />
+              <agro-badge :label="rotuloStatus(props.row.status)" :variant="variante(props.row.status)" />
             </q-td>
           </template>
           <template #body-cell-acoes="props">
@@ -170,7 +170,7 @@
 </template>
 
 <script setup lang="ts">
-import { varianteStatus, type AgroBadgeVariant } from 'utils/status-badge';
+import { rotuloStatus, type AgroBadgeVariant, varianteStatus } from 'utils/status-badge';
 import AgroAcoesMenu from 'components/ui/AgroAcoesMenu.vue';
 import AgroBadge from 'components/ui/AgroBadge.vue';
 import AgroCard from 'components/ui/AgroCard.vue';
@@ -187,7 +187,7 @@ import type {
   TransferenciaFinanceiraDto,
   TransferenciaFormModel,
 } from 'types/dtos/financeiro-gestao.dto';
-import { formatarData, formatarMoeda, formatarMoedaParaInput } from 'utils/formatters';
+import { formatarData, formatarMoeda, formatarMoedaParaInput, hojeIso } from 'utils/formatters';
 import { obrigatorio } from 'utils/validators';
 import { onMounted, ref } from 'vue';
 
@@ -225,7 +225,7 @@ function formVazio(): TransferenciaFormModel {
     destinoContaBancariaId: '',
     destinoCaixaId: '',
     valor: '',
-    data: new Date().toISOString().slice(0, 10),
+    data: hojeIso(),
     observacao: '',
   };
 }
