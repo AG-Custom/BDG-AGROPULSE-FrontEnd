@@ -1,7 +1,6 @@
 import type {
   ModeloDocumentoFiscalValor,
   ModoContingenciaFiscalValor,
-  RegimeTributarioValor,
   StatusNotaFiscalValor,
   TipoDestinatarioFiscalValor,
   TipoManifestacaoSefazValor,
@@ -451,28 +450,6 @@ export interface FunruralCalculoDto {
   gilrat: number;
   senar: number;
   total: number;
-}
-
-export interface RegimeTributarioCnpjDto {
-  id: string;
-  cnpjEmpresaId: string;
-  regime: RegimeTributarioValor | string;
-  vigenciaInicio: string;
-  vigenciaFim: string | null;
-}
-
-export interface RegimeTributarioCnpjFormModel {
-  cnpjEmpresaId: string;
-  regime: RegimeTributarioValor | '';
-  vigenciaInicio: string;
-  vigenciaFim: string;
-}
-
-export interface RegimeTributarioCnpjPayload {
-  cnpjEmpresaId: string;
-  regime: RegimeTributarioValor;
-  vigenciaInicio: string;
-  vigenciaFim?: string | null;
 }
 
 export interface SpedLinhasDto {

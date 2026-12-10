@@ -25,13 +25,6 @@
         <agro-btn
           flat
           dense
-          label="Renegociações"
-          descricao="Ir para renegociações"
-          :to="{ name: 'renegociacoes' }"
-        />
-        <agro-btn
-          flat
-          dense
           label="CRM Crédito"
           descricao="Ir para análises CRM"
           :to="{ name: 'crm-credito' }"

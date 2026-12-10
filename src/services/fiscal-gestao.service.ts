@@ -37,8 +37,6 @@ import type {
   NcmPisCofinsDto,
   NotaFiscalGestaoDto,
   NumeracaoInutilizadaDto,
-  RegimeTributarioCnpjDto,
-  RegimeTributarioCnpjPayload,
   RelacionarCfopSaidaPayload,
   RelacionarIcmsSaidaPayload,
   ReprocessarContingenciaDto,
@@ -271,27 +269,6 @@ export const fiscalGestaoService = {
   calcularFunrural(payload: CalcularFunruralPayload): Promise<FunruralCalculoDto> {
     return api
       .post<FunruralCalculoDto>('/fiscal/funrural/calcular', payload)
-      .then((r) => r.data);
-  },
-
-  listarRegimesCnpj(): Promise<RegimeTributarioCnpjDto[]> {
-    return api
-      .get<RegimeTributarioCnpjDto[]>('/fiscal/regimes-cnpj')
-      .then((r) => r.data);
-  },
-
-  criarRegimeCnpj(payload: RegimeTributarioCnpjPayload): Promise<RegimeTributarioCnpjDto> {
-    return api
-      .post<RegimeTributarioCnpjDto>('/fiscal/regimes-cnpj', payload)
-      .then((r) => r.data);
-  },
-
-  editarRegimeCnpj(
-    id: string,
-    payload: RegimeTributarioCnpjPayload,
-  ): Promise<RegimeTributarioCnpjDto> {
-    return api
-      .put<RegimeTributarioCnpjDto>(`/fiscal/regimes-cnpj/${id}`, payload)
       .then((r) => r.data);
   },
 

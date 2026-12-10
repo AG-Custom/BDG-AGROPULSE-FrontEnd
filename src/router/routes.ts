@@ -449,6 +449,7 @@ export const routes: RouteRecordRaw[] = [
         name: 'estoque-transferencias',
         component: () => import('pages/estoque/TransferenciasListPage.vue'),
         meta: {
+          requerMultiUnidade: true,
           breadcrumb: 'navegacao.estoqueTransferencias',
           permissao: Permissoes.Estoque.Visualizar,
         },
@@ -458,6 +459,7 @@ export const routes: RouteRecordRaw[] = [
         name: 'estoque-transferencia-nova',
         component: () => import('pages/estoque/TransferenciaFormPage.vue'),
         meta: {
+          requerMultiUnidade: true,
           breadcrumb: 'navegacao.estoqueTransferenciaNova',
           breadcrumbPais: ['navegacao.estoqueTransferencias'],
           permissao: Permissoes.Estoque.Visualizar,
@@ -468,6 +470,7 @@ export const routes: RouteRecordRaw[] = [
         name: 'estoque-transferencia-detalhe',
         component: () => import('pages/estoque/TransferenciaDetalhePage.vue'),
         meta: {
+          requerMultiUnidade: true,
           breadcrumb: 'navegacao.estoqueTransferenciaDetalhe',
           breadcrumbPais: ['navegacao.estoqueTransferencias'],
           permissao: Permissoes.Estoque.Visualizar,
@@ -683,15 +686,6 @@ export const routes: RouteRecordRaw[] = [
         component: () => import('pages/financeiro/ReguaCobrancaPage.vue'),
         meta: {
           breadcrumb: 'navegacao.reguaCobranca',
-          permissao: Permissoes.Financeiro.Visualizar,
-        },
-      },
-      {
-        path: 'financeiro/renegociacoes',
-        name: 'renegociacoes',
-        component: () => import('pages/financeiro/RenegociacoesListPage.vue'),
-        meta: {
-          breadcrumb: 'navegacao.renegociacoes',
           permissao: Permissoes.Financeiro.Visualizar,
         },
       },
@@ -1216,26 +1210,6 @@ export const routes: RouteRecordRaw[] = [
         },
       },
       {
-        path: 'fiscal/funrural',
-        name: 'fiscal-funrural',
-        component: () => import('pages/fiscal/FunruralPage.vue'),
-        meta: {
-          breadcrumb: 'navegacao.funrural',
-          breadcrumbPais: ['navegacao.fiscal'],
-          permissao: Permissoes.Fiscal.Visualizar,
-        },
-      },
-      {
-        path: 'fiscal/regimes-cnpj',
-        name: 'fiscal-regimes-cnpj',
-        component: () => import('pages/fiscal/RegimesCnpjListPage.vue'),
-        meta: {
-          breadcrumb: 'navegacao.regimesCnpj',
-          breadcrumbPais: ['navegacao.fiscal'],
-          permissao: Permissoes.Fiscal.Visualizar,
-        },
-      },
-      {
         path: 'fiscal/calculo-impostos',
         name: 'fiscal-calculo-impostos',
         component: () => import('pages/fiscal/CalculoImpostosPage.vue'),
@@ -1627,6 +1601,7 @@ export const routes: RouteRecordRaw[] = [
         name: 'logistica-dashboard',
         component: () => import('pages/logistica/LogisticaDashboardPage.vue'),
         meta: {
+          ocultoRevenda: true,
           breadcrumb: 'navegacao.logisticaDashboard',
           permissao: Permissoes.Logistica.Visualizar,
         },
@@ -1636,6 +1611,7 @@ export const routes: RouteRecordRaw[] = [
         name: 'logistica-veiculos',
         component: () => import('pages/logistica/VeiculosListPage.vue'),
         meta: {
+          ocultoRevenda: true,
           breadcrumb: 'navegacao.logisticaVeiculos',
           permissao: Permissoes.Logistica.Visualizar,
         },
@@ -1645,6 +1621,7 @@ export const routes: RouteRecordRaw[] = [
         name: 'logistica-veiculo-novo',
         component: () => import('pages/logistica/VeiculoFormPage.vue'),
         meta: {
+          ocultoRevenda: true,
           breadcrumb: 'navegacao.logisticaVeiculoNovo',
           breadcrumbPais: ['navegacao.logisticaVeiculos'],
           permissao: Permissoes.Logistica.Visualizar,
@@ -1655,6 +1632,7 @@ export const routes: RouteRecordRaw[] = [
         name: 'logistica-veiculo-editar',
         component: () => import('pages/logistica/VeiculoFormPage.vue'),
         meta: {
+          ocultoRevenda: true,
           breadcrumb: 'navegacao.logisticaVeiculoEditar',
           breadcrumbPais: ['navegacao.logisticaVeiculos'],
           permissao: Permissoes.Logistica.Visualizar,
@@ -1665,6 +1643,7 @@ export const routes: RouteRecordRaw[] = [
         name: 'logistica-veiculo-visualizar',
         component: () => import('pages/logistica/VeiculoFormPage.vue'),
         meta: {
+          ocultoRevenda: true,
           breadcrumb: 'navegacao.logisticaVeiculoVisualizar',
           breadcrumbPais: ['navegacao.logisticaVeiculos'],
           permissao: Permissoes.Logistica.Visualizar,
@@ -1675,6 +1654,7 @@ export const routes: RouteRecordRaw[] = [
         name: 'logistica-cargas',
         component: () => import('pages/logistica/CargasListPage.vue'),
         meta: {
+          ocultoRevenda: true,
           breadcrumb: 'navegacao.logisticaCargas',
           permissao: Permissoes.Logistica.Visualizar,
         },
@@ -1684,6 +1664,7 @@ export const routes: RouteRecordRaw[] = [
         name: 'logistica-carga-nova',
         component: () => import('pages/logistica/CargaFormPage.vue'),
         meta: {
+          ocultoRevenda: true,
           breadcrumb: 'navegacao.logisticaCargaNova',
           breadcrumbPais: ['navegacao.logisticaCargas'],
           permissao: Permissoes.Logistica.Visualizar,
@@ -1694,6 +1675,7 @@ export const routes: RouteRecordRaw[] = [
         name: 'logistica-carga-editar',
         component: () => import('pages/logistica/CargaFormPage.vue'),
         meta: {
+          ocultoRevenda: true,
           breadcrumb: 'navegacao.logisticaCargaEditar',
           breadcrumbPais: ['navegacao.logisticaCargas'],
           permissao: Permissoes.Logistica.Visualizar,
@@ -1704,6 +1686,7 @@ export const routes: RouteRecordRaw[] = [
         name: 'logistica-carga-detalhe',
         component: () => import('pages/logistica/CargaDetalhePage.vue'),
         meta: {
+          ocultoRevenda: true,
           breadcrumb: 'navegacao.logisticaCargaDetalhe',
           breadcrumbPais: ['navegacao.logisticaCargas'],
           permissao: Permissoes.Logistica.Visualizar,
@@ -1714,6 +1697,7 @@ export const routes: RouteRecordRaw[] = [
         name: 'logistica-romaneios',
         component: () => import('pages/logistica/RomaneiosListPage.vue'),
         meta: {
+          ocultoRevenda: true,
           breadcrumb: 'navegacao.logisticaRomaneios',
           permissao: Permissoes.Logistica.Visualizar,
         },
@@ -1723,6 +1707,7 @@ export const routes: RouteRecordRaw[] = [
         name: 'logistica-romaneio-novo',
         component: () => import('pages/logistica/RomaneioFormPage.vue'),
         meta: {
+          ocultoRevenda: true,
           breadcrumb: 'navegacao.logisticaRomaneioNovo',
           breadcrumbPais: ['navegacao.logisticaRomaneios'],
           permissao: Permissoes.Logistica.Editar,
@@ -1733,6 +1718,7 @@ export const routes: RouteRecordRaw[] = [
         name: 'logistica-romaneio-detalhe',
         component: () => import('pages/logistica/RomaneioDetalhePage.vue'),
         meta: {
+          ocultoRevenda: true,
           breadcrumb: 'navegacao.logisticaRomaneioDetalhe',
           breadcrumbPais: ['navegacao.logisticaRomaneios'],
           permissao: Permissoes.Logistica.Visualizar,
@@ -1762,6 +1748,7 @@ export const routes: RouteRecordRaw[] = [
         name: 'logistica-abastecimentos',
         component: () => import('pages/logistica/AbastecimentosListPage.vue'),
         meta: {
+          ocultoRevenda: true,
           breadcrumb: 'navegacao.logisticaAbastecimentos',
           permissao: Permissoes.Logistica.Visualizar,
         },
@@ -1771,6 +1758,7 @@ export const routes: RouteRecordRaw[] = [
         name: 'logistica-custos',
         component: () => import('pages/logistica/CustoLogisticaPage.vue'),
         meta: {
+          ocultoRevenda: true,
           breadcrumb: 'navegacao.logisticaCustos',
           permissao: Permissoes.Logistica.Visualizar,
         },

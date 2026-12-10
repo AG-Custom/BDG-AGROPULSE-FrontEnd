@@ -22,6 +22,7 @@
           :somente-leitura="somenteLeitura || produtoInativo"
           :custo-medio-ponderado="produtoCarregado?.custoMedioPonderado"
           :numero="produtoCarregado?.numero"
+          :quantidade-estoque="modo === 'criar' ? null : saldoEstoque"
         />
 
         <div
@@ -145,6 +146,7 @@ import ProdutoLimitesEstoqueSection from 'components/produtos/ProdutoLimitesEsto
 import AgroCard from 'components/ui/AgroCard.vue';
 import AgroFormSkeleton from 'components/ui/AgroFormSkeleton.vue';
 import { useProdutos } from 'composables/useProdutos';
+import { useSaldoProduto } from 'composables/useSaldoProduto';
 import { useNotificacao } from 'composables/useNotificacao';
 import { useTratarErroFormulario } from 'composables/useTratarErroFormulario';
 import { produtoService } from 'services/produto.service';
@@ -166,6 +168,7 @@ import { useRoute, useRouter } from 'vue-router';
 const route = useRoute();
 const router = useRouter();
 const { salvando, criar, editar } = useProdutos();
+const { saldo: saldoEstoque, carregarSaldo } = useSaldoProduto();
 const { erro } = useNotificacao();
 const { mensagem } = useTratarErroFormulario();
 
@@ -273,6 +276,7 @@ async function carregarProduto(): Promise<void> {
   }
 
   try {
+    void carregarSaldo(produtoId.value);
     produtoCarregado.value = await produtoService.obter(produtoId.value);
     formulario.value = produtoDtoParaForm(produtoCarregado.value);
     hidratarComplementos(produtoCarregado.value);

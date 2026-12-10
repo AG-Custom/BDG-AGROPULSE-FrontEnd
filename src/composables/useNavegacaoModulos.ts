@@ -1,4 +1,5 @@
 import { useComprasConfig } from 'composables/useComprasConfig';
+import { useMultiUnidade } from 'composables/useMultiUnidade';
 import { usePerfilSafras } from 'composables/usePerfilSafras';
 import { usePermissao } from 'composables/usePermissao';
 import {
@@ -67,6 +68,7 @@ export function useNavegacaoModulos() {
   const { config, carregar: carregarComprasConfig } = useComprasConfig();
   const { isRevenda, isIndustria, carregarPerfil, perfilCarregado } =
     usePerfilSafras();
+  const { possuiMultiplasUnidades, carregarUnidades } = useMultiUnidade();
 
   const fluxoCompletoHabilitado = computed(
     () => config.value?.fluxoCompletoHabilitado === true,
@@ -99,6 +101,10 @@ export function useNavegacaoModulos() {
         return isIndustria.value;
       case 'industriaProducao':
         return isIndustria.value;
+      case 'ocultoRevenda':
+        return perfilCarregado.value && !isRevenda.value;
+      case 'multiUnidade':
+        return possuiMultiplasUnidades.value;
       default:
         return true;
     }
@@ -291,6 +297,7 @@ export function useNavegacaoModulos() {
       void carregarComprasConfig();
     }
     void carregarPerfil();
+    void carregarUnidades();
   });
 
   return {

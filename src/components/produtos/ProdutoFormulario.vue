@@ -96,6 +96,16 @@
 
     <h3 class="produto-formulario__secao-titulo">Controle de estoque</h3>
     <div class="row q-col-gutter-md">
+      <div v-if="quantidadeEstoque != null" class="col-12 col-md-4">
+        <q-input
+          outlined
+          readonly
+          label="Quantidade em estoque"
+          class="text-metric"
+          :model-value="quantidadeEstoqueFormatada"
+          hint="Saldo atual na unidade"
+        />
+      </div>
       <div class="col-12 col-md-4">
         <q-toggle
           v-model="formulario.exigeLote"
@@ -220,15 +230,16 @@ import { useVerCustos } from 'composables/useVerCustos';
 import { MetodoCusteioOpcoes, TipoProdutoOpcoes } from 'constants/enums';
 import type { QForm } from 'quasar';
 import type { ProdutoFormModel } from 'types/dtos/produto.dto';
-import { formatarMoeda } from 'utils/formatters';
+import { formatarDecimal, formatarMoeda } from 'utils/formatters';
 import { obrigatorio } from 'utils/validators';
 import { computed, onMounted, ref } from 'vue';
 
-defineProps<{
+const props = defineProps<{
   modo: 'criar' | 'editar';
   somenteLeitura?: boolean;
   custoMedioPonderado?: number | null;
   numero?: number | null;
+  quantidadeEstoque?: number | null;
 }>();
 
 const formulario = defineModel<ProdutoFormModel>('formulario', { required: true });
@@ -285,6 +296,16 @@ const unidadeMedidaOpcoes = computed(() =>
       value: unidade.id,
     })),
 );
+
+const quantidadeEstoqueFormatada = computed(() => {
+  if (props.quantidadeEstoque == null) {
+    return '';
+  }
+
+  const unidade = unidadesMedida.value.find((u) => u.id === formulario.value.unidadeMedidaId);
+  const quantidade = formatarDecimal(props.quantidadeEstoque, 4);
+  return unidade ? `${quantidade} ${unidade.codigo}` : quantidade;
+});
 
 async function validar(): Promise<boolean> {
   return (await formRef.value?.validate()) ?? false;
