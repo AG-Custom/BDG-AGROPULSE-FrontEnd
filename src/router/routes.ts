@@ -573,6 +573,16 @@ export const routes: RouteRecordRaw[] = [
         },
       },
       {
+        path: 'financeiro/contas-receber/vendas/:origem/:vendaId',
+        name: 'contas-receber-venda',
+        component: () => import('pages/financeiro/ContaReceberVendaPage.vue'),
+        meta: {
+          breadcrumb: 'navegacao.contasReceberVenda',
+          breadcrumbPais: ['navegacao.contasReceber'],
+          permissao: Permissoes.Financeiro.Visualizar,
+        },
+      },
+      {
         path: 'financeiro/contas-pagar',
         name: 'contas-pagar',
         component: () => import('pages/financeiro/ContasPagarListPage.vue'),
@@ -587,15 +597,6 @@ export const routes: RouteRecordRaw[] = [
         component: () => import('pages/financeiro/CondicoesPagamentoListPage.vue'),
         meta: {
           breadcrumb: 'navegacao.condicoesPagamento',
-          permissao: Permissoes.Financeiro.Visualizar,
-        },
-      },
-      {
-        path: 'financeiro/contas-bancarias',
-        name: 'contas-bancarias',
-        component: () => import('pages/financeiro/ContasBancariasListPage.vue'),
-        meta: {
-          breadcrumb: 'navegacao.contasBancarias',
           permissao: Permissoes.Financeiro.Visualizar,
         },
       },

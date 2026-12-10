@@ -55,6 +55,7 @@
                 @sincronizar="sincronizar(props.row)"
                 @baixar="baixar(props.row)"
                 @pdf="baixarPdf(props.row)"
+                @email="enviarPorEmail(props.row)"
                 @copiar="copiar"
               />
             </q-td>
@@ -85,7 +86,7 @@ import type { BoletoDto } from 'types/dtos/financeiro-gestao.dto';
 import { formatarData, formatarMoeda } from 'utils/formatters';
 import { computed, onMounted, ref } from 'vue';
 
-const { boletos, carregando, salvando, carregar, emitir, sincronizar, baixar, baixarPdf, copiar } =
+const { boletos, carregando, salvando, carregar, emitir, sincronizar, baixar, baixarPdf, enviarPorEmail, copiar } =
   useBoletos();
 
 const { pode } = usePermissao();

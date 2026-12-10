@@ -15,15 +15,17 @@
       <span class="agro-select-cadastro__texto">
         Nenhum {{ config.rotulo }} cadastrado.
       </span>
-      <button
-        type="button"
-        class="agro-select-cadastro__link"
-        :aria-label="`Cadastrar ${config.rotulo} em nova aba`"
-        @click="abrirCadastro"
-      >
-        Cadastrar
-      </button>
-      <span class="agro-select-cadastro__sep" aria-hidden="true">·</span>
+      <template v-if="config.routeName">
+        <button
+          type="button"
+          class="agro-select-cadastro__link"
+          :aria-label="`Cadastrar ${config.rotulo} em nova aba`"
+          @click="abrirCadastro"
+        >
+          Cadastrar
+        </button>
+        <span class="agro-select-cadastro__sep" aria-hidden="true">·</span>
+      </template>
       <button
         type="button"
         class="agro-select-cadastro__link"
@@ -85,6 +87,7 @@ function onUpdate(value: unknown): void {
 }
 
 function abrirCadastro(): void {
+  if (!config.value.routeName) return;
   const resolved = router.resolve({ name: config.value.routeName });
   window.open(resolved.href, '_blank', 'noopener,noreferrer');
 }

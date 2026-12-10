@@ -30,38 +30,6 @@ export interface ContaBancariaDto {
   abaixoSaldoMinimo: boolean;
 }
 
-export interface ContaBancariaFormModel {
-  cnpjId: string;
-  unidadeId: string;
-  banco: string;
-  agencia: string;
-  conta: string;
-  tipo: TipoContaBancariaValor | '';
-  saldoAtual: string;
-  saldoMinimo: string;
-}
-
-export interface CriarContaBancariaPayload {
-  cnpjId?: string | null;
-  unidadeId?: string | null;
-  banco: string;
-  agencia: string;
-  conta: string;
-  tipo: TipoContaBancariaValor;
-  saldoAtual: number;
-  saldoMinimo: number;
-}
-
-export interface EditarContaBancariaPayload {
-  cnpjId?: string | null;
-  unidadeId?: string | null;
-  banco: string;
-  agencia: string;
-  conta: string;
-  tipo: TipoContaBancariaValor;
-  saldoMinimo: number;
-}
-
 export interface CaixaDto {
   id: string;
   empresaId: string;
@@ -216,12 +184,6 @@ export interface ListarFluxoCaixaParams extends FiltroEscopoFinanceiro {
   dias?: number;
 }
 
-export interface TesourariaSaldoIntradayDto {
-  contas: ContaBancariaDto[];
-  stub: boolean;
-  mensagem: string;
-}
-
 export interface TesourariaProjecaoItemDto {
   data: string;
   entradasPrevistas: number;
@@ -374,6 +336,9 @@ export interface BoletoDto {
   dataPagamento?: string | null;
   valorPago?: number | null;
   clienteNome?: string | null;
+  emailDestino?: string | null;
+  emailEnviadoEm?: string | null;
+  erroEnvioEmail?: string | null;
 }
 
 export interface EmitirBoletoPayload {

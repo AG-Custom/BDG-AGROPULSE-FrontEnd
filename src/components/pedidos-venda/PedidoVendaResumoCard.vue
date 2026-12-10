@@ -37,13 +37,8 @@
         <div>{{ rotuloVendedor }}</div>
       </div>
       <div>
-        <div class="pedido-venda-resumo__label">Condição de pagamento</div>
-        <div>
-          {{ rotuloCondicao }}
-          <span class="pedido-venda-resumo__hint">
-            ({{ pedido.numeroParcelas }}x / {{ pedido.intervaloDias }} dias)
-          </span>
-        </div>
+        <div class="pedido-venda-resumo__label">Parcelamento</div>
+        <div>{{ rotuloParcelamento(pedido.numeroParcelas, pedido.intervaloDias) }}</div>
       </div>
       <div>
         <div class="pedido-venda-resumo__label">Forma de pagamento</div>
@@ -94,6 +89,7 @@ import AgroBadge from 'components/ui/AgroBadge.vue';
 import AgroCard from 'components/ui/AgroCard.vue';
 import type { PedidoVendaDto } from 'types/dtos/pedido-venda.dto';
 import { formatarData, formatarDataHora, formatarMoeda } from 'utils/formatters';
+import { rotuloParcelamento } from 'utils/parcelamento';
 import {
   rotuloFormaPagamento,
   rotuloPedidoVendaStatus,
@@ -104,7 +100,6 @@ defineProps<{
   pedido: PedidoVendaDto;
   rotuloCliente: string;
   rotuloVendedor: string;
-  rotuloCondicao: string;
   rotuloRecusadoPor?: string;
   rotuloCanceladoPor?: string;
 }>();
@@ -130,11 +125,6 @@ defineProps<{
   color: var(--color-text-secondary);
   font-size: var(--font-size-sm);
   margin-bottom: var(--spacing-1);
-}
-
-.pedido-venda-resumo__hint {
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
 }
 
 .pedido-venda-resumo__observacao {

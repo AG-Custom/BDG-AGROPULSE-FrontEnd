@@ -48,8 +48,8 @@ export interface CriarOrcamentoPayload {
 export type EditarOrcamentoPayload = CriarOrcamentoPayload;
 
 export interface ConverterOrcamentoPayload {
-  condicaoPagamentoId: string;
   formaPagamento: FormaPagamentoValor;
+  numeroParcelas?: number | null;
 }
 
 export interface ListarOrcamentosParams {

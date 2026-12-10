@@ -2,11 +2,11 @@
   <q-page class="agro-page">
     <app-page-header
       titulo="Tesouraria"
-      subtitulo="Saldo intraday, projeção e aplicações financeiras."
+      subtitulo="Projeção e aplicações financeiras."
     />
 
     <section class="agro-section">
-      <q-banner v-if="saldo?.stub || projecao?.stub" rounded class="q-mb-md stub-banner">
+      <q-banner v-if="projecao?.stub" rounded class="q-mb-md stub-banner">
         {{ mensagemStub }}
       </q-banner>
 
@@ -25,46 +25,6 @@
           />
         </div>
       </div>
-
-      <agro-card class="q-mb-md">
-        <template #header>
-          <h3 class="secao-titulo">Saldo intraday</h3>
-        </template>
-        <agro-table-skeleton v-if="carregando && !saldo" :colunas="4" />
-        <template v-else-if="saldo && saldo.contas.length > 0">
-          <p class="saldo-total text-metric">Total: {{ formatarMoeda(saldoTotal) }}</p>
-          <q-table
-            flat
-            bordered
-            row-key="id"
-            :rows="saldo.contas"
-            :columns="colunasContas"
-            :rows-per-page-options="[10, 25]"
-          >
-            <template #body-cell-saldoAtual="props">
-              <q-td :props="props" class="text-metric">
-                {{ formatarMoeda(props.row.saldoAtual) }}
-              </q-td>
-            </template>
-            <template #body-cell-abaixoSaldoMinimo="props">
-              <q-td :props="props">
-                <agro-badge
-                  v-if="props.row.abaixoSaldoMinimo"
-                  label="Abaixo do mínimo"
-                  variant="warning"
-                />
-                <span v-else>—</span>
-              </q-td>
-            </template>
-          </q-table>
-        </template>
-        <empty-state
-          v-else
-          titulo="Sem saldo"
-          descricao="Não há contas bancárias com saldo disponível."
-          icon="savings"
-        />
-      </agro-card>
 
       <agro-card class="q-mb-md">
         <template #header>
@@ -278,14 +238,13 @@ import type { QTableColumn } from 'quasar';
 import type {
   AplicacaoFinanceiraDto,
   AplicacaoFormModel,
-  ContaBancariaDto,
   TesourariaProjecaoItemDto,
 } from 'types/dtos/financeiro-gestao.dto';
 import { formatarData, formatarMoeda, hojeIso } from 'utils/formatters';
 import { obrigatorio } from 'utils/validators';
 import { computed, onMounted, ref } from 'vue';
 
-const { saldo, projecao, carregando, carregarSaldo, carregarProjecao } = useTesouraria();
+const { projecao, carregando, carregarProjecao } = useTesouraria();
 const {
   aplicacoes,
   carregando: carregandoApps,
@@ -309,23 +268,12 @@ const formApp = ref<AplicacaoFormModel>({
   taxa: '',
 });
 
-const saldoTotal = computed(() =>
-  (saldo.value?.contas ?? []).reduce((acc, c) => acc + (c.saldoAtual ?? 0), 0),
-);
-
 const mensagemStub = computed(
   () =>
-    saldo.value?.mensagem ||
     projecao.value?.mensagem ||
-    'Integração externa em modo stub — saldos/projeção podem ser simulados.',
+    'Integração externa em modo stub — a projeção pode ser simulada.',
 );
 
-const colunasContas: QTableColumn<ContaBancariaDto>[] = [
-  { name: 'banco', label: 'Banco', field: 'banco', align: 'left' },
-  { name: 'conta', label: 'Conta', field: 'conta', align: 'left' },
-  { name: 'saldoAtual', label: 'Saldo', field: 'saldoAtual', align: 'right' },
-  { name: 'abaixoSaldoMinimo', label: 'Alerta', field: 'abaixoSaldoMinimo', align: 'left' },
-];
 const colunasProjecao: QTableColumn<TesourariaProjecaoItemDto>[] = [
   { name: 'data', label: 'Data', field: 'data', align: 'left' },
   { name: 'entradasPrevistas', label: 'Entradas', field: 'entradasPrevistas', align: 'right' },
@@ -344,7 +292,6 @@ const colunasApps: QTableColumn<AplicacaoFinanceiraDto>[] = [
 async function recarregar(): Promise<void> {
   const params = { escopo: filtroEscopo.value ?? undefined };
   await Promise.all([
-    carregarSaldo(params),
     carregarProjecao({ ...params, dias: diasProjecao.value }),
     carregarApps(params),
   ]);
@@ -371,10 +318,6 @@ onMounted(() => {
   margin: 0;
   font-family: var(--font-family-display);
   font-size: var(--font-size-md);
-}
-.saldo-total {
-  margin: 0 0 var(--spacing-4);
-  font-size: var(--font-size-lg);
 }
 .header-acoes {
   display: flex;

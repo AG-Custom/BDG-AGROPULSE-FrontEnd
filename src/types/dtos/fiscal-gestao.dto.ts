@@ -45,6 +45,9 @@ export interface NotaFiscalGestaoDto {
   reverterEstoque?: boolean | null;
   observacaoCancelamento?: string | null;
   eventos?: NotaFiscalEventoDto[] | null;
+  emailDestino?: string | null;
+  emailEnviadoEm?: string | null;
+  erroEnvioEmail?: string | null;
 }
 
 export interface VendaPendenteEmissaoDto {

@@ -9,7 +9,7 @@ import type {
   PdvVendaFormModel,
   PdvVendaResumoDto,
 } from 'types/dtos/pdv.dto';
-import type { FormaPagamentoValor } from 'constants/enums';
+import { FormaPagamento, type FormaPagamentoValor } from 'constants/enums';
 import { apenasDigitos, parseMascaraMoeda } from 'utils/formatters';
 import { ref } from 'vue';
 
@@ -63,7 +63,6 @@ export function usePdv() {
         clienteNomeAvulso: form.clienteNomeAvulso.trim() || null,
         clienteDocumentoAvulso: apenasDigitos(form.clienteDocumentoAvulso) || null,
         tabelaPrecoId: form.tabelaPrecoId || null,
-        aPrazo: form.aPrazo,
         itens: form.itens.map((item) => ({
           produtoId: item.produtoId,
           quantidade: Number(item.quantidade),
@@ -72,14 +71,15 @@ export function usePdv() {
           numeroLote: item.numeroLote.trim() || null,
           loteId: item.loteId.trim() || null,
         })),
-        pagamentos: form.aPrazo
-          ? undefined
-          : form.pagamentos
-              .filter((pagamento) => pagamento.formaPagamento && pagamento.valor.trim())
-              .map((pagamento) => ({
-                formaPagamento: pagamento.formaPagamento as FormaPagamentoValor,
-                valor: parseMascaraMoeda(pagamento.valor) ?? 0,
-              })),
+        pagamentos: form.pagamentos
+          .filter((pagamento) => pagamento.formaPagamento && pagamento.valor.trim())
+          .map((pagamento) => ({
+            formaPagamento: pagamento.formaPagamento as FormaPagamentoValor,
+            valor: parseMascaraMoeda(pagamento.valor) ?? 0,
+            numeroParcelas: pagamento.formaPagamento === FormaPagamento.Boleto
+              ? Number(pagamento.numeroParcelas) || 1
+              : null,
+          })),
       });
       sucesso('Venda PDV registrada com sucesso.');
       if (criada.nfceStatus === 'Pendente') {

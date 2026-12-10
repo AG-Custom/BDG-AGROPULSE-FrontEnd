@@ -463,6 +463,8 @@ export const FormaPagamentoOpcoes = [
   { label: 'Outros', value: FormaPagamento.Outros },
 ];
 
+export const MAXIMO_PARCELAS_BOLETO = 24;
+
 export const FormaPagamentoPdvOpcoes = [
   { label: 'Dinheiro', value: FormaPagamento.Dinheiro },
   { label: 'PIX', value: FormaPagamento.Pix },
@@ -470,7 +472,14 @@ export const FormaPagamentoPdvOpcoes = [
   { label: 'Cartão crédito', value: FormaPagamento.Credito },
   { label: 'Cheque', value: FormaPagamento.Cheque },
   { label: 'Transferência', value: FormaPagamento.Transferencia },
-  { label: 'Outros', value: FormaPagamento.Outros },
+  { label: 'Boleto', value: FormaPagamento.Boleto },
+];
+
+export const FormasPagamentoSemTroco: readonly FormaPagamentoValor[] = [
+  FormaPagamento.Credito,
+  FormaPagamento.Debito,
+  FormaPagamento.Cartao,
+  FormaPagamento.Boleto,
 ];
 
 export const PedidoVendaStatus = {
@@ -533,6 +542,13 @@ export const ContaReceberStatusOpcoes = [
   { label: 'Paga', value: ContaReceberStatus.Paga },
   { label: 'Cancelada', value: ContaReceberStatus.Cancelada },
 ];
+
+export const OrigemVendaReceber = {
+  PedidoVenda: 'PedidoVenda',
+  Pdv: 'Pdv',
+} as const;
+
+export type OrigemVendaReceberValor = (typeof OrigemVendaReceber)[keyof typeof OrigemVendaReceber];
 
 export const ContaPagarStatus = {
   Aberta: 'Aberta',

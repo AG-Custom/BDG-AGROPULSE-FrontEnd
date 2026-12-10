@@ -79,9 +79,6 @@
                 />
               </div>
             </template>
-            <div class="col-12 col-md-4">
-              <q-toggle v-model="formulario.aPrazo" label="Venda a prazo" />
-            </div>
           </div>
 
           <div class="pdv-vender__itens-header">
@@ -153,67 +150,45 @@
             <span class="text-metric">{{ formatarMoeda(totalItens) }}</span>
           </div>
 
-          <template v-if="!formulario.aPrazo">
-            <div class="pdv-vender__itens-header">
-              <h3 class="pdv-vender__titulo">Pagamentos</h3>
-              <agro-btn
-                flat
-                icon="add"
-                label="Pagamento"
-                descricao="Adicionar forma de pagamento"
-                @click="adicionarPagamento"
-              />
-            </div>
+          <div class="pdv-vender__itens-header">
+            <h3 class="pdv-vender__titulo">Pagamentos</h3>
+            <agro-btn
+              flat
+              icon="add"
+              label="Pagamento"
+              descricao="Adicionar forma de pagamento"
+              @click="adicionarPagamento"
+            />
+          </div>
 
-            <div
-              v-for="(pagamento, index) in formulario.pagamentos"
-              :key="pagamento.chave"
-              class="row q-col-gutter-md pdv-vender__item"
-            >
-              <div class="col-12 col-md-5">
-                <q-select
-                  v-model="pagamento.formaPagamento"
-                  outlined
-                  dense
-                  label="Forma"
-                  emit-value
-                  map-options
-                  :options="FormaPagamentoPdvOpcoes"
-                  :rules="[obrigatorio]"
-                />
-              </div>
-              <div class="col-8 col-md-5">
-                <AgroMoneyInput
-                  v-model="pagamento.valor"
-                  dense
-                  label="Valor"
-                  :rules="[obrigatorio]"
-                  @update:model-value="marcarPagamentoManual(pagamento.chave)"
-                />
-              </div>
-              <div class="col-4 col-md-2">
-                <agro-btn
-                  flat
-                  round
-                  dense
-                  icon="delete"
-                  color="negative"
-                  descricao="Remover pagamento"
-                  :disable="formulario.pagamentos.length <= 1"
-                  @click="removerPagamento(index)"
-                />
-              </div>
-            </div>
+          <pdv-pagamento-linha
+            v-for="(pagamento, index) in formulario.pagamentos"
+            :key="pagamento.chave"
+            v-model="formulario.pagamentos[index]!"
+            class="pdv-vender__item"
+            :removivel="formulario.pagamentos.length > 1"
+            :sem-cliente="!formulario.clienteId"
+            @valor-editado="marcarPagamentoManual(pagamento.chave)"
+            @remover="removerPagamento(index)"
+          />
 
-            <div class="pdv-vender__total">
-              <span>Pago</span>
-              <span class="text-metric">{{ formatarMoeda(totalPago) }}</span>
-            </div>
-            <div class="pdv-vender__total">
-              <span>Troco</span>
-              <span class="text-metric">{{ formatarMoeda(troco) }}</span>
-            </div>
-          </template>
+          <pdv-boleto-previa-parcelas
+            v-if="pagamentoBoleto"
+            :valor="pagamentoBoleto.valor"
+            :numero-parcelas="pagamentoBoleto.numeroParcelas"
+          />
+
+          <div class="pdv-vender__total">
+            <span>Pago</span>
+            <span class="text-metric">{{ formatarMoeda(totalPago) }}</span>
+          </div>
+          <div v-if="trocoAcimaDoPermitido" class="pdv-vender__aviso">
+            Cartão e boleto não dão troco: o valor deles não pode passar do total da venda.
+          </div>
+          <div v-else-if="troco > 0" class="pdv-vender__total">
+            <span>Troco</span>
+            <span class="text-metric">{{ formatarMoeda(troco) }}</span>
+          </div>
 
           <div class="agro-form-actions">
             <agro-btn flat label="Ver vendas" descricao="Ir para listagem" :to="{ name: 'pdv-vendas' }" />
@@ -235,6 +210,8 @@
 <script setup lang="ts">
 import AgroCard from 'components/ui/AgroCard.vue';
 import AgroFormSkeleton from 'components/ui/AgroFormSkeleton.vue';
+import PdvBoletoPreviaParcelas from 'components/pdv/PdvBoletoPreviaParcelas.vue';
+import PdvPagamentoLinha from 'components/pdv/PdvPagamentoLinha.vue';
 import CaixaPdvPainel from 'components/pdv/CaixaPdvPainel.vue';
 import { useCaixaPdv } from 'composables/useCaixaPdv';
 import AgroMoneyInput from 'components/ui/AgroMoneyInput.vue';
@@ -248,7 +225,7 @@ import {
   mapearItensTabelaParaLinhas,
   useProdutosPorTabelaPreco,
 } from 'composables/useProdutosPorTabelaPreco';
-import { FormaPagamento, FormaPagamentoPdvOpcoes } from 'constants/enums';
+import { FormaPagamento, FormasPagamentoSemTroco } from 'constants/enums';
 import { mascaraDocumento, tamanhoFormatadoDocumento } from 'constants/masks';
 import type {
   PdvItemFormModel,
@@ -277,6 +254,7 @@ function novoPagamento(): PdvPagamentoFormModel {
     chave: crypto.randomUUID(),
     formaPagamento: FormaPagamento.Dinheiro,
     valor: '',
+    numeroParcelas: '1',
   };
 }
 
@@ -312,7 +290,6 @@ const formulario = ref<PdvVendaFormModel>({
   clienteNomeAvulso: '',
   clienteDocumentoAvulso: '',
   tabelaPrecoId: '',
-  aPrazo: false,
   itens: [novoItem()],
   pagamentos: [novoPagamento()],
 });
@@ -371,7 +348,24 @@ const totalPago = computed(() =>
   ),
 );
 
-const troco = computed(() => Math.max(0, totalPago.value - totalItens.value));
+const troco = computed(() => Math.max(0, Math.round((totalPago.value - totalItens.value) * 100) / 100));
+
+const totalSemTroco = computed(() =>
+  formulario.value.pagamentos
+    .filter((pagamento) =>
+      pagamento.formaPagamento && FormasPagamentoSemTroco.includes(pagamento.formaPagamento))
+    .reduce((acc, pagamento) => acc + (parseMascaraMoeda(pagamento.valor) ?? 0), 0),
+);
+
+const trocoAcimaDoPermitido = computed(() => totalSemTroco.value > totalItens.value + 0.009);
+
+const pagamentosBoleto = computed(() =>
+  formulario.value.pagamentos.filter((pagamento) => pagamento.formaPagamento === FormaPagamento.Boleto),
+);
+
+const pagamentoBoleto = computed(() =>
+  pagamentosBoleto.value.length === 1 ? pagamentosBoleto.value[0] : undefined,
+);
 
 const pagamentosEditadosManualmente = new Set<string>();
 
@@ -396,7 +390,7 @@ function preencherValorDoPagamento(): void {
 }
 
 watch(
-  [totalItens, () => formulario.value.pagamentos.length, () => formulario.value.aPrazo],
+  [totalItens, () => formulario.value.pagamentos.length],
   preencherValorDoPagamento,
   { immediate: true },
 );
@@ -545,15 +539,29 @@ async function sincronizarItensComTabela(): Promise<void> {
 }
 
 async function salvar(): Promise<void> {
-  if (!formulario.value.aPrazo && totalPago.value + 0.009 < totalItens.value) {
+  if (totalPago.value + 0.009 < totalItens.value) {
     erro('O valor pago é inferior ao total da venda.');
+    return;
+  }
+
+  if (trocoAcimaDoPermitido.value) {
+    erro('Cartão e boleto não dão troco: o valor deles não pode passar do total da venda.');
+    return;
+  }
+
+  if (pagamentosBoleto.value.length > 1) {
+    erro('Informe o boleto em uma única linha de pagamento.');
+    return;
+  }
+
+  if (pagamentoBoleto.value && !formulario.value.clienteId) {
+    erro('Boleto exige cliente cadastrado: selecione o cliente da venda.');
     return;
   }
 
   const venda = await vender(formulario.value);
   if (venda) {
-    const temPix = !formulario.value.aPrazo &&
-      formulario.value.pagamentos.some((p) => p.formaPagamento === FormaPagamento.Pix);
+    const temPix = formulario.value.pagamentos.some((p) => p.formaPagamento === FormaPagamento.Pix);
     await router.push({
       name: 'pdv-venda-detalhe',
       params: { id: venda.id },
@@ -619,6 +627,12 @@ onMounted(async () => {
 .pdv-vender__item {
   margin-bottom: var(--spacing-2);
 }
+.pdv-vender__aviso {
+  color: var(--color-error-500);
+  font-size: var(--font-size-sm);
+  margin-top: var(--spacing-3);
+}
+
 .pdv-vender__total {
   align-items: center;
   display: flex;

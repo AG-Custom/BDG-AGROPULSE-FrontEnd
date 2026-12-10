@@ -35,19 +35,6 @@
         </p>
       </agro-card>
 
-      <div v-if="conciliacao" class="saldos q-mb-md">
-        <metric-tile
-          label="Saldo no Sicoob (na importação)"
-          icon="account_balance"
-          :value="conciliacao.saldoBanco == null ? '—' : formatarMoeda(conciliacao.saldoBanco)"
-        />
-        <metric-tile
-          :label="contaDaConciliacao ? `Saldo no sistema — ${contaDaConciliacao.banco} ${contaDaConciliacao.conta}` : 'Saldo no sistema'"
-          icon="savings"
-          :value="contaDaConciliacao ? formatarMoeda(contaDaConciliacao.saldoAtual) : '—'"
-        />
-      </div>
-
       <agro-card>
         <template #header>
           <div class="header-acoes">
@@ -192,9 +179,7 @@ import AgroBadge from 'components/ui/AgroBadge.vue';
 import AgroCard from 'components/ui/AgroCard.vue';
 import AgroTableSkeleton from 'components/ui/AgroTableSkeleton.vue';
 import EmptyState from 'components/ui/EmptyState.vue';
-import MetricTile from 'components/ui/MetricTile.vue';
 import { useConciliacaoBancaria } from 'composables/useConciliacaoBancaria';
-import { useContasBancarias } from 'composables/useContasBancarias';
 import { usePermissao } from 'composables/usePermissao';
 import { AreaAcesso } from 'constants/areas-acesso';
 import { NivelAcesso } from 'constants/niveis-acesso';
@@ -220,7 +205,6 @@ const {
   confirmarFortes,
   propor,
 } = useConciliacaoBancaria();
-const { contas, carregar: carregarContas } = useContasBancarias();
 
 const { pode } = usePermissao();
 const podeEditar = computed(() => pode(AreaAcesso.Financeiro, NivelAcesso.Editar));
@@ -235,10 +219,6 @@ const periodoValido = computed(() => {
   const dias = (Date.parse(dataFim.value) - Date.parse(dataInicio.value)) / 86_400_000;
   return dias >= 0 && dias <= 31;
 });
-
-const contaDaConciliacao = computed(() =>
-  contas.value.find((c) => c.id === conciliacao.value?.contaBancariaId) ?? null,
-);
 
 const colunas: QTableColumn<TransacaoBancariaDto>[] = [
   { name: 'data', label: 'Data', field: 'data', align: 'left' },
@@ -301,7 +281,6 @@ async function onImportar(): Promise<void> {
 }
 
 onMounted(() => {
-  void carregarContas();
   void carregarUltima();
 });
 </script>
@@ -310,11 +289,6 @@ onMounted(() => {
 .aviso-conta {
   margin: 0 0 var(--spacing-3);
   color: var(--color-text-secondary);
-}
-.saldos {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: var(--spacing-4);
 }
 .secao-titulo {
   margin: 0;

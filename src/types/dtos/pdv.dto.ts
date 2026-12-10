@@ -60,6 +60,7 @@ export interface PdvItemPayload {
 export interface PdvPagamentoPayload {
   formaPagamento: FormaPagamentoValor;
   valor: number;
+  numeroParcelas?: number | null;
 }
 
 export interface VenderPdvPayload {
@@ -69,6 +70,7 @@ export interface VenderPdvPayload {
   clienteDocumentoAvulso?: string | null;
   tabelaPrecoId?: string | null;
   aPrazo?: boolean;
+  numeroParcelasPrazo?: number | null;
   pagamentos?: PdvPagamentoPayload[];
 }
 
@@ -90,6 +92,7 @@ export interface PdvPagamentoFormModel {
   chave: string;
   formaPagamento: FormaPagamentoValor | '';
   valor: string;
+  numeroParcelas: string;
 }
 
 export interface PdvVendaFormModel {
@@ -98,7 +101,6 @@ export interface PdvVendaFormModel {
   clienteNomeAvulso: string;
   clienteDocumentoAvulso: string;
   tabelaPrecoId: string;
-  aPrazo: boolean;
   itens: PdvItemFormModel[];
   pagamentos: PdvPagamentoFormModel[];
 }

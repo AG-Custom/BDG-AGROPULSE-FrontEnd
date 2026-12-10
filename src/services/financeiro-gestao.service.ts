@@ -21,7 +21,6 @@ import type {
   CriarCaixaPayload,
   CriarCentroCustoPayload,
   CriarChequePayload,
-  CriarContaBancariaPayload,
   AtualizarCotacaoMoedaPayload,
   CriarCotacaoMoedaPayload,
   CriarOrcamentoFinanceiroPayload,
@@ -31,7 +30,6 @@ import type {
   DreOrcamentoDto,
   EditarCaixaPayload,
   EditarCentroCustoPayload,
-  EditarContaBancariaPayload,
   EditarOrcamentoFinanceiroPayload,
   EmitirBoletoPayload,
   GerarPixPayload,
@@ -51,7 +49,6 @@ import type {
   SimularAntecipacaoPayload,
   SimularAntecipacaoResultDto,
   TesourariaProjecaoDto,
-  TesourariaSaldoIntradayDto,
   TransferenciaFinanceiraDto,
   UpsertReguaCobrancaConfigPayload,
 } from 'types/dtos/financeiro-gestao.dto';
@@ -59,25 +56,6 @@ import type {
 export const financeiroGestaoService = {
   listarContasBancarias(params?: EscopoListagemParams): Promise<ContaBancariaDto[]> {
     return api.get<ContaBancariaDto[]>('/contas-bancarias', { params }).then((r) => r.data);
-  },
-
-  criarContaBancaria(payload: CriarContaBancariaPayload): Promise<ContaBancariaDto> {
-    return api.post<ContaBancariaDto>('/contas-bancarias', payload).then((r) => r.data);
-  },
-
-  editarContaBancaria(
-    id: string,
-    payload: EditarContaBancariaPayload,
-  ): Promise<ContaBancariaDto> {
-    return api.put<ContaBancariaDto>(`/contas-bancarias/${id}`, payload).then((r) => r.data);
-  },
-
-  inativarContaBancaria(id: string, justificativa: string): Promise<void> {
-    return api.patch(`/contas-bancarias/${id}/inativar`, { justificativa }).then(() => undefined);
-  },
-
-  ativarContaBancaria(id: string): Promise<void> {
-    return api.patch(`/contas-bancarias/${id}/ativar`).then(() => undefined);
   },
 
   listarCaixas(params?: EscopoListagemParams): Promise<CaixaDto[]> {
@@ -156,12 +134,6 @@ export const financeiroGestaoService = {
   obterFluxoCaixa(params?: ListarFluxoCaixaParams): Promise<FluxoCaixaDto> {
     return api
       .get<FluxoCaixaDto>('/financeiro/fluxo-caixa', { params })
-      .then((r) => r.data);
-  },
-
-  obterSaldoIntraday(params?: EscopoListagemParams): Promise<TesourariaSaldoIntradayDto> {
-    return api
-      .get<TesourariaSaldoIntradayDto>('/financeiro/tesouraria/saldo-intraday', { params })
       .then((r) => r.data);
   },
 
@@ -256,6 +228,10 @@ export const financeiroGestaoService = {
 
   baixarBoleto(id: string): Promise<BoletoDto> {
     return api.post<BoletoDto>(`/boletos/${id}/baixar`).then((r) => r.data);
+  },
+
+  enviarBoletoPorEmail(id: string): Promise<BoletoDto> {
+    return api.post<BoletoDto>(`/boletos/${id}/enviar-email`).then((r) => r.data);
   },
 
   listarPix(contaReceberId?: string): Promise<CobrancaPixDto[]> {

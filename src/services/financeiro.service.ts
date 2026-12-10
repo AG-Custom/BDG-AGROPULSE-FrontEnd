@@ -1,5 +1,5 @@
 import { api } from 'services/api';
-import type { ExportacaoFormatoValor } from 'constants/enums';
+import type { ExportacaoFormatoValor, OrigemVendaReceberValor } from 'constants/enums';
 import type {
   BaixaTituloDto,
   EncargosAtrasoDto,
@@ -9,10 +9,12 @@ import type {
   BaixarContaPagarPayload,
   EstornarBaixaTituloPayload,
   BaixarContaReceberPayload,
+  CancelamentoParcelasVendaDto,
   CondicaoPagamentoDto,
   ConfigFormaPagamentoDto,
   ContaPagarDto,
   ContaReceberDto,
+  ContaReceberGrupoDto,
   CriarCondicaoPagamentoPayload,
   CriarConfigFormaPagamentoPayload,
   CriarContaPagarPayload,
@@ -105,6 +107,24 @@ export const financeiroService = {
   cancelarContaReceber(id: string): Promise<ContaReceberDto> {
     return api
       .post<ContaReceberDto>(`/contas-receber/${id}/cancelar`)
+      .then((r) => r.data);
+  },
+
+  listarContasReceberAgrupadas(params?: ListarContasReceberParams): Promise<ContaReceberGrupoDto[]> {
+    return api
+      .get<ContaReceberGrupoDto[]>('/contas-receber/agrupadas', { params })
+      .then((r) => r.data);
+  },
+
+  obterVendaContasReceber(origem: OrigemVendaReceberValor, vendaId: string): Promise<ContaReceberGrupoDto> {
+    return api
+      .get<ContaReceberGrupoDto>(`/contas-receber/vendas/${origem}/${vendaId}`)
+      .then((r) => r.data);
+  },
+
+  cancelarParcelasVenda(origem: OrigemVendaReceberValor, vendaId: string): Promise<CancelamentoParcelasVendaDto> {
+    return api
+      .post<CancelamentoParcelasVendaDto>(`/contas-receber/vendas/${origem}/${vendaId}/cancelar`)
       .then((r) => r.data);
   },
 

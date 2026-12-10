@@ -27,7 +27,7 @@ export type SelectCadastroEntidadeValor =
 
 export interface SelectCadastroEntidadeConfig {
   rotulo: string;
-  routeName: string;
+  routeName?: string;
 }
 
 export const SelectCadastroEntidadeConfig: Record<
@@ -112,7 +112,6 @@ export const SelectCadastroEntidadeConfig: Record<
   },
   [SelectCadastroEntidade.ContaBancaria]: {
     rotulo: 'conta bancária',
-    routeName: 'contas-bancarias',
   },
   [SelectCadastroEntidade.Caixa]: {
     rotulo: 'caixa',
