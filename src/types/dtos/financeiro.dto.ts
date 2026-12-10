@@ -3,7 +3,9 @@ import type {
   ContaReceberStatusValor,
   EscopoFinanceiroValor,
   FormaPagamentoValor,
+  OrigemVendaReceberValor,
 } from 'constants/enums';
+import type { BoletoDto } from 'types/dtos/financeiro-gestao.dto';
 
 export interface CondicaoPagamentoDto {
   id: string;
@@ -48,6 +50,7 @@ export interface ContaReceberDto {
   cnpjId?: string | null;
   clienteId: string;
   pedidoVendaId: string | null;
+  pdvVendaId?: string | null;
   parcela: number;
   valor: number;
   valorPago?: number | null;
@@ -74,6 +77,40 @@ export interface ListarContasReceberParams extends FiltroEscopoFinanceiro, Filtr
   clienteId?: string;
   pedidoId?: string;
   status?: ContaReceberStatusValor;
+}
+
+export interface ContaReceberGrupoDto {
+  origem: OrigemVendaReceberValor | null;
+  vendaId: string | null;
+  numeroVenda: number | null;
+  clienteId: string;
+  clienteNome: string | null;
+  formaPagamento: FormaPagamentoValor | null;
+  status: ContaReceberStatusValor;
+  quantidadeParcelas: number;
+  parcelasAbertas: number;
+  parcelasPagas: number;
+  parcelasCanceladas: number;
+  parcelasVencidas: number;
+  valorTotal: number;
+  valorPago: number;
+  saldo: number;
+  proximoVencimento: string | null;
+  podeCancelarParcelas: boolean;
+  parcelas: ContaReceberDto[];
+  boletos: BoletoDto[] | null;
+}
+
+export interface ParcelaNaoCanceladaDto {
+  contaReceberId: string;
+  parcela: number;
+  motivo: string;
+}
+
+export interface CancelamentoParcelasVendaDto {
+  canceladas: number;
+  boletosBaixados: number;
+  naoCanceladas: ParcelaNaoCanceladaDto[];
 }
 
 export interface BaixaTituloDto {

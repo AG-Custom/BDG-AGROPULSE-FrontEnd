@@ -39,6 +39,9 @@
             <div class="col-12 col-md-6">
               <q-input :model-value="nota?.cfop ?? ''" outlined label="CFOP" readonly />
             </div>
+            <div v-if="nota && (nota.pedidoVendaId || nota.pdvVendaId)" class="col-12">
+              <q-input :model-value="descreverEnvioEmail(nota)" outlined label="E-mail ao cliente" readonly />
+            </div>
           </div>
           <section v-if="nota" class="linha-tempo">
             <h5 class="linha-tempo__titulo">Linha do tempo</h5>
@@ -57,6 +60,7 @@
 import NotaFiscalStatusBadge from 'components/fiscal/NotaFiscalStatusBadge.vue';
 import NotaFiscalTimeline from 'components/fiscal/NotaFiscalTimeline.vue';
 import type { NotaFiscalGestaoDto } from 'types/dtos/fiscal-gestao.dto';
+import { descreverEnvioEmail } from 'utils/envio-email-cliente';
 import { formatarData, formatarMoeda } from 'utils/formatters';
 import { montarLinhaTempo } from 'utils/nfe-timeline';
 import { computed } from 'vue';

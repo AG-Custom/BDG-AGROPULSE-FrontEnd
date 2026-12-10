@@ -208,6 +208,22 @@ export function useNotasFiscais() {
     }
   }
 
+  async function enviarPorEmail(id: string): Promise<boolean> {
+    salvando.value = true;
+    try {
+      const nota = await fiscalGestaoService.enviarNotaPorEmail(id);
+      sucesso(`Nota enviada para ${nota.emailDestino ?? 'o cliente'}.`);
+      await carregar();
+      return true;
+    } catch (e) {
+      erro(mensagem(e));
+      await carregar();
+      return false;
+    } finally {
+      salvando.value = false;
+    }
+  }
+
   async function abrirDanfe(id: string, modelo?: string): Promise<boolean> {
     const nfce = modelo === 'NFCe';
     try {
@@ -248,6 +264,7 @@ export function useNotasFiscais() {
     emitirDevolucao,
     cancelar,
     registrarCce,
+    enviarPorEmail,
     abrirDanfe,
     baixarXml,
   };

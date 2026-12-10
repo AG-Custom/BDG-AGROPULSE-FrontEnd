@@ -96,6 +96,13 @@
                 <q-item v-if="props.row.homologacao != null" v-close-popup clickable @click="consultarFocus(props.row.id)"><q-item-section>Consultar na Focus</q-item-section></q-item>
                 <q-item v-if="props.row.homologacao != null" v-close-popup clickable @click="abrirDanfe(props.row.id, String(props.row.modeloDocumento))"><q-item-section>{{ props.row.modeloDocumento === 'NFCe' ? 'DANFCe oficial (HTML)' : 'DANFE oficial (PDF)' }}</q-item-section></q-item>
                 <q-item v-if="props.row.homologacao != null && props.row.status === 'Emitida'" v-close-popup clickable @click="notaSelecionada = props.row; dialogCancelar = true"><q-item-section>{{ props.row.modeloDocumento === 'NFCe' ? 'Cancelar NFC-e' : 'Cancelar NF-e' }}</q-item-section></q-item>
+                <q-item v-if="enviavelAoCliente(props.row)" v-close-popup clickable dense class="agro-acoes-menu__item" :disable="salvando" @click="enviarPorEmail(props.row.id)">
+                  <q-item-section avatar><span class="agro-acoes-menu__icon agro-acoes-menu__icon--edit"><q-icon name="mail" size="16px" /></span></q-item-section>
+                  <q-item-section>
+                    <q-item-label>{{ props.row.emailEnviadoEm ? 'Reenviar ao cliente' : 'Enviar ao cliente' }}</q-item-label>
+                    <q-item-label caption>{{ descreverEnvioEmail(props.row) }}</q-item-label>
+                  </q-item-section>
+                </q-item>
                 <q-item v-close-popup clickable dense class="agro-acoes-menu__item" @click="baixarXml(props.row.id)">
                   <q-item-section avatar><span class="agro-acoes-menu__icon agro-acoes-menu__icon--edit"><q-icon name="code" size="16px" /></span></q-item-section>
                   <q-item-section>XML</q-item-section>
@@ -144,6 +151,7 @@ import type {
   CceFormModel,
   NotaFiscalGestaoDto,
 } from 'types/dtos/fiscal-gestao.dto';
+import { descreverEnvioEmail } from 'utils/envio-email-cliente';
 import { formatarData, formatarMoeda } from 'utils/formatters';
 import { onMounted, reactive, ref } from 'vue';
 
@@ -156,7 +164,17 @@ const {
   baixarXml,
   abrirDanfe,
   cancelar,
+  enviarPorEmail,
 } = useNotasFiscais();
+
+function enviavelAoCliente(nota: NotaFiscalGestaoDto): boolean {
+  return (
+    nota.status === StatusNotaFiscal.Emitida &&
+    nota.tipo === TipoNotaFiscal.Saida &&
+    !nota.devolucaoVendaId &&
+    Boolean(nota.pedidoVendaId || nota.pdvVendaId)
+  );
+}
 const dialogEmissao = ref(false);
 const dialogCancelar = ref(false);
 const { erro } = useNotificacao();

@@ -3,7 +3,7 @@
     <q-card class="emitir-dialog">
       <q-card-section>
         <h3 class="emitir-dialog__titulo">Emitir boleto</h3>
-        <p class="emitir-dialog__texto">Escolha a conta a receber que será cobrada por boleto.</p>
+        <p class="emitir-dialog__texto">Escolha a conta a receber com forma de pagamento Boleto que será cobrada.</p>
         <q-select
           v-model="contaReceberId"
           outlined
@@ -33,7 +33,7 @@
 <script setup lang="ts">
 import { useClientes } from 'composables/useClientes';
 import { useContasReceber } from 'composables/useContasReceber';
-import { ContaReceberStatus } from 'constants/enums';
+import { ContaReceberStatus, FormaPagamento } from 'constants/enums';
 import { formatarData, formatarMoeda } from 'utils/formatters';
 import { computed, ref, watch } from 'vue';
 
@@ -51,8 +51,8 @@ const opcoes = computed(() =>
   contas.value
     .filter(
       (c) =>
-        c.status === ContaReceberStatus.Aberta ||
-        c.status === ContaReceberStatus.ParcialmentePaga,
+        c.formaPagamento === FormaPagamento.Boleto &&
+        (c.status === ContaReceberStatus.Aberta || c.status === ContaReceberStatus.ParcialmentePaga),
     )
     .map((c) => ({
       value: c.id,

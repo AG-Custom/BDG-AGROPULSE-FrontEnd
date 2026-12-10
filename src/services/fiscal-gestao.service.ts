@@ -127,6 +127,12 @@ export const fiscalGestaoService = {
       .then((r) => r.data);
   },
 
+  enviarNotaPorEmail(id: string): Promise<NotaFiscalGestaoDto> {
+    return api
+      .post<NotaFiscalGestaoDto>(`/notas-fiscais/${id}/enviar-email`)
+      .then((r) => r.data);
+  },
+
   obterDanfe(id: string): Promise<DanfeDto> {
     return api.get<DanfeDto>(`/notas-fiscais/${id}/danfe`).then((r) => r.data);
   },

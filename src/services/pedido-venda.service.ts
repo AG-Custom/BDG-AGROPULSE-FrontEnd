@@ -7,7 +7,9 @@ import type {
   ListarPedidosVendaParams,
   PedidoVendaDto,
   PedidoVendaResumoDto,
+  PreviaParcelasPedidoVendaDto,
   RecusarPedidoVendaPayload,
+  SimularParcelasPedidoVendaPayload,
 } from 'types/dtos/pedido-venda.dto';
 import type { ExportacaoPedidoFormatoValor } from 'constants/enums';
 
@@ -43,6 +45,20 @@ export const pedidoVendaService = {
   obterTravas(id: string): Promise<TravaAprovacaoDto[]> {
     return api
       .get<TravaAprovacaoDto[]>(`/pedidos-venda/${id}/travas`)
+      .then((r) => r.data);
+  },
+
+  obterPreviaParcelas(id: string): Promise<PreviaParcelasPedidoVendaDto> {
+    return api
+      .get<PreviaParcelasPedidoVendaDto>(`/pedidos-venda/${id}/previa-parcelas`)
+      .then((r) => r.data);
+  },
+
+  simularParcelas(
+    payload: SimularParcelasPedidoVendaPayload,
+  ): Promise<PreviaParcelasPedidoVendaDto> {
+    return api
+      .post<PreviaParcelasPedidoVendaDto>('/pedidos-venda/simular-parcelas', payload)
       .then((r) => r.data);
   },
 

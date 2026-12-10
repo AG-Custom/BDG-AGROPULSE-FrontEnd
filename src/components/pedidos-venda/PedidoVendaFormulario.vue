@@ -68,21 +68,6 @@
           />
         </div>
         <div class="col-12 col-md-6">
-          <agro-select-cadastro
-            v-model="formulario.condicaoPagamentoId"
-            entidade="condicaoPagamento"
-            label="Condição de pagamento"
-            class="field-required"
-            aria-required="true"
-            :options="condicaoOpcoes"
-            :loading="carregandoCondicoes"
-            :rules="[obrigatorio]"
-            :readonly="somenteLeitura"
-            :desabilitar-cadastro="somenteLeitura"
-            @atualizar="carregarCondicoes()"
-          />
-        </div>
-        <div class="col-12 col-md-6">
           <q-select
             v-model="formulario.formaPagamento"
             outlined
@@ -94,7 +79,11 @@
             :options="FormaPagamentoOpcoes"
             :rules="[obrigatorio]"
             :readonly="somenteLeitura"
+            hint="Formas que não são boleto ficam à vista, em 1 parcela"
           />
+        </div>
+        <div v-if="formulario.formaPagamento === FormaPagamento.Boleto" class="col-12 col-md-6">
+          <parcelas-boleto-input v-model="formulario.numeroParcelas" :readonly="somenteLeitura" />
         </div>
         <div class="col-12">
           <q-input
@@ -114,10 +103,10 @@
 </template>
 
 <script setup lang="ts">
+import ParcelasBoletoInput from 'components/financeiro/ParcelasBoletoInput.vue';
 import AgroSelectCadastro from 'components/ui/AgroSelectCadastro.vue';
 import { useAuth } from 'composables/useAuth';
 import { useClientes } from 'composables/useClientes';
-import { useCondicoesPagamento } from 'composables/useCondicoesPagamento';
 import {
   listarContratosAbertosPorCliente,
   type ContratoComTipo,
@@ -125,6 +114,7 @@ import {
 import { usePrecificacao } from 'composables/usePrecificacao';
 import { useUsuarios } from 'composables/useUsuarios';
 import {
+  FormaPagamento,
   FormaPagamentoOpcoes,
   isPerfilCarteiraVendedor,
   UsuarioStatus,
@@ -162,12 +152,6 @@ const {
   carregar: carregarUsuarios,
   nomeCompleto,
 } = useUsuarios();
-
-const {
-  condicaoOpcoes,
-  carregando: carregandoCondicoes,
-  carregar: carregarCondicoes,
-} = useCondicoesPagamento();
 
 const {
   tabelaOpcoes,
@@ -271,7 +255,6 @@ watch(
 onMounted(() => {
   void carregarClientes({ ativo: true });
   void carregarUsuarios();
-  void carregarCondicoes();
   void carregarTabelasPermitidas({
     clienteId: formulario.value.clienteId || null,
   });

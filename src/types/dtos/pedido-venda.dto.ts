@@ -19,7 +19,7 @@ export interface PedidoVendaResumoDto {
   unidadeId: string;
   clienteId: string;
   vendedorUsuarioId: string;
-  condicaoPagamentoId: string;
+  condicaoPagamentoId: string | null;
   formaPagamento: FormaPagamentoValor;
   numeroParcelas: number;
   intervaloDias: number;
@@ -57,8 +57,8 @@ export interface PedidoVendaItemPayload {
 export interface CriarPedidoVendaPayload {
   clienteId: string;
   vendedorUsuarioId?: string | null;
-  condicaoPagamentoId: string;
   formaPagamento: FormaPagamentoValor;
+  numeroParcelas?: number | null;
   observacao?: string | null;
   tabelaPrecoId?: string | null;
   contratoId?: string | null;
@@ -86,8 +86,8 @@ export interface PedidoVendaItemFormModel {
 export interface PedidoVendaFormModel {
   clienteId: string;
   vendedorUsuarioId: string;
-  condicaoPagamentoId: string;
   formaPagamento: FormaPagamentoValor | '';
+  numeroParcelas: string;
   observacao: string;
   tabelaPrecoId: string;
   contratoId: string;
@@ -123,4 +123,26 @@ export interface ListarPedidosVendaParams {
   status?: PedidoVendaStatusValor;
   vendedorId?: string;
   exportar?: ExportacaoPedidoFormatoValor;
+}
+
+export interface SimularParcelasPedidoVendaPayload {
+  formaPagamento: FormaPagamentoValor;
+  valorTotal: number;
+  numeroParcelas?: number | null;
+}
+
+export interface ParcelaPreviaDto {
+  numero: number;
+  valor: number;
+  vencimento: string;
+}
+
+export interface PreviaParcelasPedidoVendaDto {
+  valorPedido: number;
+  acrescimo: number;
+  valorTotal: number;
+  numeroParcelas: number;
+  intervaloDias: number;
+  dataBase: string;
+  parcelas: ParcelaPreviaDto[];
 }

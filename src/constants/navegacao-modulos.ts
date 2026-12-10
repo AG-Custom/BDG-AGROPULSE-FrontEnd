@@ -92,11 +92,6 @@ const SECOES_FINANCEIRO: SecaoNavegacao[] = [
     icon: 'account_balance_wallet',
     filhos: [
       {
-        label: 'Contas bancárias',
-        routeName: 'contas-bancarias',
-        permissao: Permissoes.Financeiro.Visualizar,
-      },
-      {
         label: 'Conciliação bancária',
         routeName: 'conciliacao-bancaria',
         permissao: Permissoes.Financeiro.Visualizar,
@@ -146,11 +141,6 @@ const SECOES_FINANCEIRO: SecaoNavegacao[] = [
     icon: 'tune',
     rotasRelacionadas: ['forma-pagamento-config-nova', 'forma-pagamento-config-editar', 'forma-pagamento-config-visualizar'],
     filhos: [
-      {
-        label: 'Condições de pagamento',
-        routeName: 'condicoes-pagamento',
-        permissao: Permissoes.Financeiro.Visualizar,
-      },
       {
         label: 'Formas de pagamento',
         routeName: 'formas-pagamento-config',

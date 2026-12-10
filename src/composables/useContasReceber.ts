@@ -12,7 +12,11 @@ import type {
 import { baixarArquivo } from 'utils/download';
 import { ref } from 'vue';
 
-export function useContasReceber() {
+export interface UseContasReceberOpcoes {
+  aoAlterar?: () => Promise<void>;
+}
+
+export function useContasReceber(opcoes: UseContasReceberOpcoes = {}) {
   const contas = ref<ContaReceberDto[]>([]);
   const carregando = ref(false);
   const salvando = ref(false);
@@ -33,6 +37,14 @@ export function useContasReceber() {
     }
   }
 
+  async function recarregar(params?: ListarContasReceberParams): Promise<void> {
+    if (opcoes.aoAlterar) {
+      await opcoes.aoAlterar();
+      return;
+    }
+    await carregar(params);
+  }
+
   async function baixar(
     id: string,
     payload: BaixarContaReceberPayload,
@@ -43,7 +55,7 @@ export function useContasReceber() {
     try {
       await financeiroService.baixarContaReceber(id, payload);
       sucesso('Baixa registrada com sucesso.');
-      await carregar(paramsRecarregar);
+      await recarregar(paramsRecarregar);
       return true;
     } catch (e) {
       erro(mensagem(e));
@@ -76,7 +88,7 @@ export function useContasReceber() {
     try {
       await financeiroService.estornarBaixaContaReceber(item.id, { motivo });
       sucesso('Baixa estornada. O título voltou para aberto.');
-      await carregar(paramsRecarregar);
+      await recarregar(paramsRecarregar);
       return true;
     } catch (e) {
       erro(mensagem(e));
@@ -106,7 +118,7 @@ export function useContasReceber() {
     try {
       await financeiroService.cancelarContaReceber(item.id);
       sucesso('Conta cancelada.');
-      await carregar(paramsRecarregar);
+      await recarregar(paramsRecarregar);
       return true;
     } catch (e) {
       erro(mensagem(e));
@@ -133,7 +145,7 @@ export function useContasReceber() {
         centroCustoId: dados.centroCustoId,
       });
       sucesso('Conta a receber lançada.');
-      await carregar(paramsRecarregar);
+      await recarregar(paramsRecarregar);
       return true;
     } catch (e) {
       erro(mensagem(e));

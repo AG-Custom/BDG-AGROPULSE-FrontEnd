@@ -7,7 +7,11 @@ import type { BoletoDto } from 'types/dtos/financeiro-gestao.dto';
 import { baixarArquivo } from 'utils/download';
 import { ref } from 'vue';
 
-export function useBoletos() {
+export interface UseBoletosOpcoes {
+  aoAlterar?: () => Promise<void>;
+}
+
+export function useBoletos(opcoes: UseBoletosOpcoes = {}) {
   const boletos = ref<BoletoDto[]>([]);
   const carregando = ref(false);
   const salvando = ref(false);
@@ -31,7 +35,7 @@ export function useBoletos() {
     try {
       await acao();
       sucesso(textoSucesso);
-      await carregar();
+      await (opcoes.aoAlterar ? opcoes.aoAlterar() : carregar());
       return true;
     } catch (e) {
       erro(mensagem(e));
@@ -71,6 +75,22 @@ export function useBoletos() {
     return executar(() => financeiroGestaoService.baixarBoleto(boleto.id), 'Boleto cancelado no banco.');
   }
 
+  async function enviarPorEmail(boleto: BoletoDto): Promise<boolean> {
+    salvando.value = true;
+    try {
+      const enviado = await financeiroGestaoService.enviarBoletoPorEmail(boleto.id);
+      sucesso(`Boleto enviado para ${enviado.emailDestino ?? 'o cliente'}.`);
+      await (opcoes.aoAlterar ? opcoes.aoAlterar() : carregar());
+      return true;
+    } catch (e) {
+      erro(mensagem(e));
+      await (opcoes.aoAlterar ? opcoes.aoAlterar() : carregar());
+      return false;
+    } finally {
+      salvando.value = false;
+    }
+  }
+
   async function baixarPdf(boleto: BoletoDto): Promise<void> {
     salvando.value = true;
     try {
@@ -92,5 +112,17 @@ export function useBoletos() {
     }
   }
 
-  return { boletos, carregando, salvando, carregar, emitir, confirmarEmissao, sincronizar, baixar, baixarPdf, copiar };
+  return {
+    boletos,
+    carregando,
+    salvando,
+    carregar,
+    emitir,
+    confirmarEmissao,
+    sincronizar,
+    baixar,
+    baixarPdf,
+    enviarPorEmail,
+    copiar,
+  };
 }

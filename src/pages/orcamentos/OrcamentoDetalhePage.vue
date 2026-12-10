@@ -115,15 +115,6 @@
         </q-card-section>
         <q-card-section class="row q-col-gutter-md">
           <div class="col-12">
-            <agro-select-cadastro
-              v-model="converterForm.condicaoPagamentoId"
-              entidade="condicaoPagamento"
-              label="Condição de pagamento"
-              :options="condicaoOpcoes"
-              @atualizar="carregarCondicoes()"
-            />
-          </div>
-          <div class="col-12">
             <q-select
               v-model="converterForm.formaPagamento"
               outlined
@@ -132,6 +123,9 @@
               map-options
               :options="FormaPagamentoOpcoes"
             />
+          </div>
+          <div v-if="converterForm.formaPagamento === FormaPagamento.Boleto" class="col-12">
+            <parcelas-boleto-input v-model="converterForm.numeroParcelas" />
           </div>
         </q-card-section>
         <q-card-actions align="right">
@@ -155,9 +149,8 @@ import { rotuloStatus, varianteStatus } from 'utils/status-badge';
 import AgroBadge from 'components/ui/AgroBadge.vue';
 import AgroCard from 'components/ui/AgroCard.vue';
 import AgroFormSkeleton from 'components/ui/AgroFormSkeleton.vue';
-import AgroSelectCadastro from 'components/ui/AgroSelectCadastro.vue';
+import ParcelasBoletoInput from 'components/financeiro/ParcelasBoletoInput.vue';
 import { useClientes } from 'composables/useClientes';
-import { useCondicoesPagamento } from 'composables/useCondicoesPagamento';
 import { useOrcamento } from 'composables/useOrcamento';
 import { useProdutos } from 'composables/useProdutos';
 import {
@@ -178,12 +171,11 @@ const { orcamento, carregando, salvando, baixandoPdf, baixarPdf, obter, cancelar
   useOrcamento();
 const { clientes, carregar: carregarClientes } = useClientes();
 const { produtos, carregar: carregarProdutos } = useProdutos();
-const { condicaoOpcoes, carregar: carregarCondicoes } = useCondicoesPagamento();
 
 const dialogConverter = ref(false);
 const converterForm = reactive({
-  condicaoPagamentoId: '',
   formaPagamento: FormaPagamento.Pix as FormaPagamentoValor,
+  numeroParcelas: '1',
 });
 
 const orcamentoId = computed(() => route.params.id as string);
@@ -225,7 +217,12 @@ function abrirConverter(): void {
 }
 
 async function confirmarConverter(): Promise<void> {
-  const pedido = await converter(orcamentoId.value, { ...converterForm });
+  const pedido = await converter(orcamentoId.value, {
+    formaPagamento: converterForm.formaPagamento,
+    numeroParcelas: converterForm.formaPagamento === FormaPagamento.Boleto
+      ? Number(converterForm.numeroParcelas) || 1
+      : null,
+  });
   if (pedido) {
     dialogConverter.value = false;
     await router.push({ name: 'pedido-venda-detalhe', params: { id: pedido.id } });
@@ -239,7 +236,6 @@ async function cancelarOrcamento(): Promise<void> {
 onMounted(async () => {
   void carregarClientes();
   void carregarProdutos();
-  void carregarCondicoes();
   const ok = await obter(orcamentoId.value);
   if (!ok) await router.replace({ name: 'orcamentos' });
 });

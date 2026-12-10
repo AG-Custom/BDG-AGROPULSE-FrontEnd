@@ -1,3 +1,4 @@
+import { FormaPagamento } from 'constants/enums';
 import type {
   CriarPedidoVendaPayload,
   EditarPedidoVendaPayload,
@@ -47,8 +48,8 @@ export function criarPedidoVendaFormVazio(): PedidoVendaFormModel {
   return {
     clienteId: '',
     vendedorUsuarioId: '',
-    condicaoPagamentoId: '',
     formaPagamento: '',
+    numeroParcelas: '1',
     observacao: '',
     tabelaPrecoId: '',
     contratoId: '',
@@ -60,8 +61,8 @@ export function pedidoDtoParaForm(dto: PedidoVendaDto): PedidoVendaFormModel {
   return {
     clienteId: dto.clienteId,
     vendedorUsuarioId: dto.vendedorUsuarioId,
-    condicaoPagamentoId: dto.condicaoPagamentoId,
     formaPagamento: dto.formaPagamento,
+    numeroParcelas: String(dto.numeroParcelas || 1),
     observacao: dto.observacao ?? '',
     tabelaPrecoId: dto.tabelaPrecoId ?? '',
     contratoId: dto.contratoId ?? '',
@@ -79,8 +80,8 @@ export function formParaCriarPayload(form: PedidoVendaFormModel): CriarPedidoVen
   return {
     clienteId: form.clienteId,
     vendedorUsuarioId: form.vendedorUsuarioId || null,
-    condicaoPagamentoId: form.condicaoPagamentoId,
     formaPagamento: form.formaPagamento as CriarPedidoVendaPayload['formaPagamento'],
+    numeroParcelas: form.formaPagamento === FormaPagamento.Boleto ? Number(form.numeroParcelas) || 1 : null,
     observacao: form.observacao.trim() || null,
     tabelaPrecoId: form.tabelaPrecoId || null,
     contratoId: form.contratoId || null,

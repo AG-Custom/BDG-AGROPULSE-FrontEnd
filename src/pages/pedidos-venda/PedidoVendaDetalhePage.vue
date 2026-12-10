@@ -93,7 +93,6 @@
           :pedido="pedido"
           :rotulo-cliente="rotuloCliente(pedido.clienteId)"
           :rotulo-vendedor="rotuloVendedor(pedido.vendedorUsuarioId)"
-          :rotulo-condicao="rotuloCondicao(pedido.condicaoPagamentoId)"
           :rotulo-recusado-por="rotuloRecusadoPor(pedido.recusadoPorUsuarioId)"
           :rotulo-cancelado-por="rotuloRecusadoPor(pedido.canceladoPorUsuarioId)"
         />
@@ -107,6 +106,12 @@
         <pedido-venda-itens-detalhe
           :itens="pedido.itens"
           :rotulo-produto="rotuloProduto"
+        />
+
+        <pedido-venda-previa-parcelas-card
+          v-if="mostrarPrevia"
+          :previa="previa"
+          :carregando="carregandoPrevia"
         />
 
         <pedido-venda-parcelas-section
@@ -137,13 +142,14 @@
 <script setup lang="ts">
 import PedidoVendaItensDetalhe from 'components/pedidos-venda/PedidoVendaItensDetalhe.vue';
 import PedidoVendaParcelasSection from 'components/pedidos-venda/PedidoVendaParcelasSection.vue';
+import PedidoVendaPreviaParcelasCard from 'components/pedidos-venda/PedidoVendaPreviaParcelasCard.vue';
+import { usePreviaParcelas } from 'composables/usePreviaParcelas';
 import PedidoVendaRecusarDialog from 'components/pedidos-venda/PedidoVendaRecusarDialog.vue';
 import PedidoVendaResumoCard from 'components/pedidos-venda/PedidoVendaResumoCard.vue';
 import PedidoVendaTravasCard from 'components/pedidos-venda/PedidoVendaTravasCard.vue';
 import AgroFormSkeleton from 'components/ui/AgroFormSkeleton.vue';
 import { useAuth } from 'composables/useAuth';
 import { useClientes } from 'composables/useClientes';
-import { useCondicoesPagamento } from 'composables/useCondicoesPagamento';
 import { useContasReceber } from 'composables/useContasReceber';
 import { usePedidoVenda } from 'composables/usePedidoVenda';
 import { useProdutos } from 'composables/useProdutos';
@@ -189,7 +195,6 @@ const {
 const { clientes, carregar: carregarClientes } = useClientes();
 const { usuarios, carregar: carregarUsuarios, nomeCompleto } = useUsuarios();
 const { produtos, carregar: carregarProdutos } = useProdutos();
-const { rotuloCondicao, carregar: carregarCondicoes } = useCondicoesPagamento();
 const {
   contas,
   carregando: carregandoContas,
@@ -215,6 +220,17 @@ const ehAprovado = computed(
 );
 const ehFaturado = computed(
   () => pedido.value?.status === PedidoVendaStatus.Faturado,
+);
+
+const {
+  previa,
+  carregando: carregandoPrevia,
+  carregarDoPedido: carregarPrevia,
+  limpar: limparPrevia,
+} = usePreviaParcelas();
+
+const mostrarPrevia = computed(
+  () => ehOrcamento.value || ehAguardando.value || ehPendenteEstoque.value || ehAprovado.value,
 );
 
 const podeEditarPedidos = computed(() =>
@@ -324,6 +340,17 @@ async function faturarPedido(): Promise<void> {
   }
 }
 
+watch(
+  () => (mostrarPrevia.value ? `${pedidoId.value}|${pedido.value?.valorTotal}|${pedido.value?.numeroParcelas}` : ''),
+  (chave) => {
+    if (chave) {
+      void carregarPrevia(pedidoId.value);
+    } else {
+      limparPrevia();
+    }
+  },
+);
+
 watch(ehFaturado, (faturado) => {
   if (faturado && podeVerFinanceiro.value) {
     void carregarContas({ pedidoId: pedidoId.value });
@@ -336,7 +363,6 @@ onMounted(async () => {
   void carregarClientes();
   void carregarUsuarios();
   void carregarProdutos();
-  void carregarCondicoes();
 
   const ok = await obter(pedidoId.value);
 

@@ -21,6 +21,13 @@
         :tabela-preco-id="formulario.tabelaPrecoId"
       />
 
+      <pedido-venda-previa-parcelas-simulada
+        v-if="!carregandoPagina"
+        :forma-pagamento="formulario.formaPagamento"
+        :numero-parcelas="formulario.numeroParcelas"
+        :itens="formulario.itens"
+      />
+
       <div v-if="!carregandoPagina" class="agro-form-actions">
         <agro-btn
           flat
@@ -45,6 +52,7 @@
 <script setup lang="ts">
 import PedidoVendaFormulario from 'components/pedidos-venda/PedidoVendaFormulario.vue';
 import PedidoVendaItensSection from 'components/pedidos-venda/PedidoVendaItensSection.vue';
+import PedidoVendaPreviaParcelasSimulada from 'components/pedidos-venda/PedidoVendaPreviaParcelasSimulada.vue';
 import AgroCard from 'components/ui/AgroCard.vue';
 import AgroFormSkeleton from 'components/ui/AgroFormSkeleton.vue';
 import { useNotificacao } from 'composables/useNotificacao';

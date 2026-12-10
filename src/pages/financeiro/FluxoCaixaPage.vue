@@ -38,29 +38,17 @@
         <div v-if="fluxo" class="resumo row q-col-gutter-md q-mb-md">
           <div class="col-12 col-md-4">
             <div class="resumo-item">
-              <span class="label">Saldo em contas</span>
-              <span class="text-metric valor">{{ formatarMoeda(fluxo.saldoContas) }}</span>
-            </div>
-          </div>
-          <div class="col-12 col-md-4">
-            <div class="resumo-item">
               <span class="label">Saldo em caixas</span>
               <span class="text-metric valor">{{ formatarMoeda(fluxo.saldoCaixas) }}</span>
             </div>
           </div>
           <div class="col-12 col-md-4">
             <div class="resumo-item">
-              <span class="label">Saldo total</span>
-              <span class="text-metric valor">{{ formatarMoeda(saldoTotal) }}</span>
-            </div>
-          </div>
-          <div class="col-12 col-md-6">
-            <div class="resumo-item">
               <span class="label">Vencidos a receber (entram hoje)</span>
               <span class="text-metric valor">{{ formatarMoeda(fluxo.vencidosAReceber ?? 0) }}</span>
             </div>
           </div>
-          <div class="col-12 col-md-6">
+          <div class="col-12 col-md-4">
             <div class="resumo-item">
               <span class="label">Vencidos a pagar (entram hoje)</span>
               <span class="text-metric valor">{{ formatarMoeda(fluxo.vencidosAPagar ?? 0) }}</span>
@@ -131,16 +119,12 @@ import {
 import type { QTableColumn } from 'quasar';
 import type { FluxoCaixaItemDto } from 'types/dtos/financeiro-gestao.dto';
 import { formatarData, formatarMoeda } from 'utils/formatters';
-import { computed, onMounted, ref } from 'vue';
+import { onMounted, ref } from 'vue';
 
 const { fluxo, carregando, carregar } = useFluxoCaixa();
 const filtroEscopo = ref<EscopoFinanceiroValor | null>(EscopoFinanceiro.Unidade);
 const filtroPeriodo = ref<PeriodoFluxoCaixaValor>(PeriodoFluxoCaixa.Diario);
 const filtroDias = ref(30);
-
-const saldoTotal = computed(() =>
-  fluxo.value ? fluxo.value.saldoContas + fluxo.value.saldoCaixas : 0,
-);
 
 const colunas: QTableColumn<FluxoCaixaItemDto>[] = [
   { name: 'data', label: 'Data', field: 'data', align: 'left' },
