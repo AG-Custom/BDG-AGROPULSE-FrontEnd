@@ -15,5 +15,7 @@ declare module 'vue-router' {
     breadcrumbPais?: string[];
     permissao?: string;
     requerIndustria?: boolean;
+    ocultoRevenda?: boolean;
+    requerMultiUnidade?: boolean;
   }
 }

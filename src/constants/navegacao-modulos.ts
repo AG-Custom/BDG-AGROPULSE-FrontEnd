@@ -4,7 +4,9 @@ export type FlagNavegacao =
   | 'fluxoCompleto'
   | 'revenda'
   | 'industria'
-  | 'industriaProducao';
+  | 'industriaProducao'
+  | 'ocultoRevenda'
+  | 'multiUnidade';
 
 export interface ItemNavegacao {
   label: string;
@@ -272,16 +274,6 @@ const SECOES_FISCAL: SecaoNavegacao[] = [
         permissao: Permissoes.Fiscal.Visualizar,
       },
       {
-        label: 'Funrural',
-        routeName: 'fiscal-funrural',
-        permissao: Permissoes.Fiscal.Visualizar,
-      },
-      {
-        label: 'Regimes por CNPJ',
-        routeName: 'fiscal-regimes-cnpj',
-        permissao: Permissoes.Fiscal.Visualizar,
-      },
-      {
         label: 'Configuração fiscal',
         routeName: 'fiscal-config',
         permissao: Permissoes.Fiscal.Visualizar,
@@ -400,6 +392,7 @@ export const NAVEGACAO_GRUPOS: GrupoNavegacao[] = [
             label: 'Transferências',
             routeName: 'estoque-transferencias',
             permissao: Permissoes.Estoque.Visualizar,
+            flag: 'multiUnidade',
           },
           {
             label: 'Inventário Físico',
@@ -482,6 +475,7 @@ export const NAVEGACAO_GRUPOS: GrupoNavegacao[] = [
         label: 'Logística e Transporte',
         icon: 'local_shipping',
         pathPrefixes: ['/logistica'],
+        flag: 'ocultoRevenda',
         filhos: [
           {
             label: 'Frota',
@@ -698,11 +692,6 @@ export const NAVEGACAO_GRUPOS: GrupoNavegacao[] = [
             routeName: 'regua-cobranca',
             permissao: Permissoes.Financeiro.Visualizar,
           },
-          {
-            label: 'Títulos em Disputa',
-            routeName: 'renegociacoes',
-            permissao: Permissoes.Financeiro.Visualizar,
-          },
         ],
       },
       {
@@ -892,6 +881,7 @@ export const NAVEGACAO_GRUPOS: GrupoNavegacao[] = [
             label: 'Veículos',
             routeName: 'logistica-veiculos',
             permissao: Permissoes.Logistica.Visualizar,
+            flag: 'ocultoRevenda',
           },
           {
             label: 'Fazendas',

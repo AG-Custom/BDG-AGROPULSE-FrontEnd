@@ -13,6 +13,7 @@
         <template v-if="romaneio?.statusExpedicao === 'Separado'">
           <agro-btn flat label="Reabrir" descricao="Voltar a separação para pendente" :loading="salvando" @click="reabrir(pedidoId)" />
           <agro-btn
+            v-if="perfilCarregado && !isRevenda"
             flat
             icon="local_shipping"
             label="Romaneio de entrega"
@@ -85,6 +86,7 @@ import AgroBadge from 'components/ui/AgroBadge.vue';
 import AgroCard from 'components/ui/AgroCard.vue';
 import AgroFormSkeleton from 'components/ui/AgroFormSkeleton.vue';
 import { useExpedicao } from 'composables/useExpedicao';
+import { usePerfilSafras } from 'composables/usePerfilSafras';
 import { rotuloStatusExpedicao, varianteStatusExpedicao } from 'utils/compras.helpers';
 import { computed, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -92,6 +94,7 @@ import { useRoute, useRouter } from 'vue-router';
 const route = useRoute();
 const router = useRouter();
 const { romaneio, carregando, salvando, obterRomaneio, separar, expedir, reabrir, baixarPdf } = useExpedicao();
+const { isRevenda, perfilCarregado, carregarPerfil } = usePerfilSafras();
 
 const pedidoId = computed(() => route.params.pedidoId as string);
 const conferidos = ref<Record<string, string>>({});
@@ -121,6 +124,7 @@ async function confirmarSeparacao(): Promise<void> {
 }
 
 onMounted(async () => {
+  void carregarPerfil();
   const ok = await obterRomaneio(pedidoId.value);
   if (!ok) await router.replace({ name: 'expedicao' });
 });

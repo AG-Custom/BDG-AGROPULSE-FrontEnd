@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router';
 
+import { useMultiUnidade } from 'composables/useMultiUnidade';
 import { usePerfilSafras } from 'composables/usePerfilSafras';
 import { useAuthStore } from 'stores/auth.store';
 
@@ -8,6 +9,18 @@ import { routes } from './routes';
 export const router = createRouter({
   history: createWebHistory(),
   routes,
+  scrollBehavior(to, from, savedPosition) {
+    if (savedPosition) {
+      return savedPosition;
+    }
+    if (to.hash) {
+      return { el: to.hash };
+    }
+    if (to.path === from.path) {
+      return false;
+    }
+    return { left: 0, top: 0 };
+  },
 });
 
 router.beforeEach(async (to) => {
@@ -88,6 +101,22 @@ router.beforeEach(async (to) => {
     const { isIndustria, carregarPerfil } = usePerfilSafras();
     await carregarPerfil();
     if (!isIndustria.value) {
+      return { name: 'dashboard' };
+    }
+  }
+
+  if (to.meta.ocultoRevenda && temEmpresa) {
+    const { isRevenda, carregarPerfil } = usePerfilSafras();
+    await carregarPerfil();
+    if (isRevenda.value) {
+      return { name: 'dashboard' };
+    }
+  }
+
+  if (to.meta.requerMultiUnidade && temEmpresa) {
+    const { possuiMultiplasUnidades, carregarUnidades } = useMultiUnidade();
+    await carregarUnidades();
+    if (!possuiMultiplasUnidades.value) {
       return { name: 'dashboard' };
     }
   }

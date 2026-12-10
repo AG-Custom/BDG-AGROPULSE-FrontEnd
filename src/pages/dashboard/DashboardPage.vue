@@ -36,6 +36,13 @@
       <agro-form-skeleton v-else-if="carregando && !kpis" :campos="6" />
 
       <template v-else-if="kpis">
+        <dashboard-vencimentos-card
+          v-if="kpis.verFinanceiro && kpis.vencimentosReceber && kpis.vencimentosPagar"
+          class="q-mb-md"
+          :receber="kpis.vencimentosReceber"
+          :pagar="kpis.vencimentosPagar"
+        />
+
         <div class="row q-col-gutter-md q-mb-md">
           <div v-for="tile in tiles" :key="tile.label" class="col-6 col-md-4 col-lg-2">
             <metric-tile
@@ -172,6 +179,7 @@
 
 <script setup lang="ts">
 import DashboardAlertasCard from 'components/dashboard/DashboardAlertasCard.vue';
+import DashboardVencimentosCard from 'components/dashboard/DashboardVencimentosCard.vue';
 import RelatorioExportButtons from 'components/relatorios/RelatorioExportButtons.vue';
 import AgroCard from 'components/ui/AgroCard.vue';
 import AgroFormSkeleton from 'components/ui/AgroFormSkeleton.vue';

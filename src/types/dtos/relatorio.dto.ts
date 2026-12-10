@@ -93,6 +93,16 @@ export interface DashboardKpisDto {
   verFinanceiro: boolean;
   verEstoque: boolean;
   somenteProprio: boolean;
+  vencimentosReceber?: ResumoVencimentosDto | null;
+  vencimentosPagar?: ResumoVencimentosDto | null;
+}
+
+export interface ResumoVencimentosDto {
+  vencidosQuantidade: number;
+  vencidosValor: number;
+  aVencerQuantidade: number;
+  aVencerValor: number;
+  aVencerDias: number;
 }
 
 export interface PeriodoRelatorioParams {
