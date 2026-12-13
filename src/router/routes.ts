@@ -682,15 +682,6 @@ export const routes: RouteRecordRaw[] = [
         },
       },
       {
-        path: 'financeiro/conciliacao-bancaria',
-        name: 'conciliacao-bancaria',
-        component: () => import('pages/financeiro/ConciliacaoBancariaPage.vue'),
-        meta: {
-          breadcrumb: 'navegacao.conciliacaoBancaria',
-          permissao: Permissoes.Financeiro.Visualizar,
-        },
-      },
-      {
         path: 'financeiro/regua-cobranca',
         name: 'regua-cobranca',
         component: () => import('pages/financeiro/ReguaCobrancaPage.vue'),

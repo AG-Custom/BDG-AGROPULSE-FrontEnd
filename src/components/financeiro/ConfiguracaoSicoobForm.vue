@@ -65,7 +65,7 @@
           map-options
           clearable
           label="Conta bancária do Sicoob no sistema"
-          hint="Usada no extrato e nas baixas automáticas de boletos"
+          hint="Usada nas baixas automáticas de boletos"
           :options="contaOpcoes"
         />
       </div>

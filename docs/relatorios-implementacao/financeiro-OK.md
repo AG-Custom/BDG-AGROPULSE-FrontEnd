@@ -4,7 +4,7 @@ Controle financeiro integrado às operações em três níveis (unidade, CNPJ e 
 
 **Escopo analisado:** frontend (`new_agropulse_frontend`) + backend (`new_agropulse_backend`)  
 **Data:** 2026-07-13  
-**Atualizado:** 2026-07-13 (implementação dos gaps BE/FE)  
+**Atualizado:** 2026-12-13 (itens bancários: boletos, conciliação e tesouraria)  
 **SQL alinhado (BE):** `scripts/20260713_Financeiro_GestaoCompleta.sql` (cópia em `scripts/sql/`)
 
 ---
@@ -40,18 +40,23 @@ Controle financeiro integrado às operações em três níveis (unidade, CNPJ e 
 #### 4. Fluxo de caixa — ✅ BE/FE
 - Diário / semanal / projetado (`GET /financeiro/fluxo-caixa`)
 
-#### 5. Boletos bancários — ⚠️ stub BE/FE
-- Emitir / listar / remessa / retorno simulados
+#### 5. Boletos bancários — ✅ BE/FE (Sicoob)
+- Tela Financeiro › Boletos: emitir, sincronizar, baixar, PDF e envio por e-mail, com Pix
+- Registro real no Sicoob; sem a integração habilitada a API recusa a emissão (não existe mais boleto simulado)
+- Baixa automática do título pelo job `BaixarLiquidacoesCobrancaJob` (a cada 15 min); remessa e retorno foram removidos
 
-#### 6. Conciliação bancária (OFX / API) — ⚠️ stub BE/FE
-- Importar OFX, vincular títulos, propor lançamentos
+#### 6. Conciliação bancária — ✅ BE (Sicoob) · FE pronto, tela fora do ar
+- Extrato real pela API do Sicoob, sugestões de título, vínculo manual e lançamento de despesa; importação de OFX foi removida
+- **Tela fora do ar desde 2026-12-13**, até algum cliente pedir. Página, composable, diálogos, service e API continuam no código. Para reativar:
+  - `src/router/routes.ts`: rota `financeiro/conciliacao-bancaria`, name `conciliacao-bancaria`, componente `pages/financeiro/ConciliacaoBancariaPage.vue`, breadcrumb `navegacao.conciliacaoBancaria`, permissão `Financeiro.Visualizar`
+  - `src/constants/navegacao-modulos.ts`: item "Conciliação bancária" na seção `financeiro-bancos`, mesma permissão
 
 #### 7. Cheques, cartões e múltiplas formas — ✅ BE/FE
 - Cheques: custódia → depositar/compensar/devolver
 - Baixa CR com múltiplas formas; cartão continua via config de taxas
 
-#### 8. Contas bancárias e caixas — ✅ BE/FE
-- CRUD + alerta de saldo mínimo
+#### 8. Contas bancárias e caixas — ✅ BE · FE só caixas
+- CRUD + alerta de saldo mínimo na API; o cadastro de contas bancárias foi removido do front em 2026-12-10
 
 #### 9. Centro de custo — ✅ BE/FE
 - CRUD; vínculo opcional em títulos
@@ -61,20 +66,21 @@ Controle financeiro integrado às operações em três níveis (unidade, CNPJ e 
 
 ### Tesouraria
 
-#### 11. Saldo intraday — ⚠️ stub BE/FE
-- `GET /financeiro/tesouraria/saldo-intraday`
+#### 11. Saldo intraday — ⚠️ stub BE · FE sem tela
+- `GET /financeiro/tesouraria/saldo-intraday` devolve o saldo cadastrado no sistema, com `stub = true`; não consulta o banco
+- `TesourariaPage.vue` (saldo, projeção e aplicações, itens 11 a 14) existe, mas não tem rota nem item de menu
 
-#### 12. Projeção de caixa 30/60/90 — ✅ BE/FE
+#### 12. Projeção de caixa 30/60/90 — ✅ BE · FE sem rota
 - `GET /financeiro/tesouraria/projecao`
 
-#### 13. Aplicações financeiras — ✅ BE/FE
+#### 13. Aplicações financeiras — ✅ BE · FE sem rota
 - CDB/LCI/LCA/Fundo + resgate
 
-#### 14. Alerta de saldo mínimo — ✅ BE/FE
+#### 14. Alerta de saldo mínimo — ✅ BE · FE sem tela
 - Flag / endpoint por conta bancária
 
-#### 15. Conciliação diária com proposta — ⚠️ stub BE/FE
-- `propor-lancamentos` na conciliação
+#### 15. Conciliação diária com proposta — ⚠️ parcial BE · FE com a tela fora do ar
+- `propor-lancamentos` só marca as transações não conciliadas com `propostaLancamento`; não cria lançamento
 
 ### Régua de cobrança
 
@@ -124,20 +130,20 @@ Contrato API: `new_agropulse_backend/api-contract/financeiro.md`
 | Visão por unidade | ✅ | ✅ |
 | Visão por CNPJ / consolidado grupo | ✅ | ✅ filtro escopo |
 | Fluxo de caixa | ✅ | ✅ |
-| Boletos registrados | ⚠️ stub | ⚠️ stub UI |
-| Conciliação OFX / API | ⚠️ stub | ⚠️ stub UI |
+| Boletos registrados | ✅ Sicoob | ✅ |
+| Conciliação bancária (extrato) | ✅ Sicoob, sem OFX | ⚠️ tela fora do ar |
 | Cheques pré-datados | ✅ | ✅ |
 | Cartões (taxas) + multi-forma na baixa | ✅ | ✅ |
-| Contas bancárias / caixas | ✅ | ✅ |
+| Contas bancárias / caixas | ✅ | ✅ caixas · contas bancárias removidas do front |
 | Centro de custo | ✅ | ✅ |
 | Transferências entre unidades | ✅ | ✅ |
 | Cond. pagamento + formas/taxas | ✅ | ✅ CRUD |
 | **Tesouraria** | | |
-| Saldo intraday | ⚠️ stub | ⚠️ stub |
-| Projeção 30/60/90 | ✅ | ✅ |
-| Aplicações financeiras | ✅ | ✅ |
-| Alerta saldo mínimo | ✅ | ✅ |
-| Conciliação com proposta | ⚠️ stub | ⚠️ stub |
+| Saldo intraday | ⚠️ stub | ❌ tela sem rota |
+| Projeção 30/60/90 | ✅ | ❌ tela sem rota |
+| Aplicações financeiras | ✅ | ❌ tela sem rota |
+| Alerta saldo mínimo | ✅ | ❌ sem tela |
+| Conciliação com proposta | ⚠️ só marca | ⚠️ tela fora do ar |
 | **Régua de cobrança** | | |
 | D+1 … D+30+ avisos internos | ✅ | ✅ |
 | Bloqueio por atraso (aprovação) | ✅ limiar empresa | ✅ badge fila |
@@ -153,7 +159,7 @@ Contrato API: `new_agropulse_backend/api-contract/financeiro.md`
 
 ### Observações
 
-- Integrações bancárias reais (OFX/Open Finance, CNAB, Asaas) permanecem stub. PTAX Bacen entregue.
+- Integração bancária real só com o Sicoob (boleto, Pix e extrato). Outros bancos, OFX/Open Finance e CNAB não existem. PTAX Bacen entregue.
 - Geração automática de CAP/CR (compras/vendas) foi reutilizada — não duplicada.
 - Permissão FE: `financeiro.visualizar` (+ `formas-pagamento-config.visualizar` para formas).
 - Rota legado `compras/contas-pagar` redireciona para `financeiro/contas-pagar`.
@@ -164,10 +170,9 @@ Contrato API: `new_agropulse_backend/api-contract/financeiro.md`
 
 | Tipo | Item |
 |------|------|
-| Integração | Boletos bancários registrados (CNAB / registradora) — hoje stub |
-| Integração | Conciliação OFX / API bancária real + proposta de lançamentos |
-| Integração | Saldo intraday real (hoje stub) |
-| Integração | Boletos / OFX / saldo intraday (PTAX já entregue) |
+| Sob demanda | Reativar a tela de conciliação bancária, se algum cliente pedir |
+| Sob demanda | Proposta de lançamentos que crie o lançamento (hoje só marca a transação) |
+| Integração | Saldo intraday real (hoje stub, sem tela) |
 | Fora de escopo | — |
 
-**Status:** CAP/CR, fluxo, régua interna, renegociação, antecipação, orçamento/DRE e PTAX cobertos; falta banking real (boletos/OFX/intraday).
+**Status:** CAP/CR, fluxo, régua interna, renegociação, antecipação, orçamento/DRE e PTAX cobertos; boleto, Pix e extrato reais pelo Sicoob. Falta saldo intraday real.
