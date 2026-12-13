@@ -340,7 +340,8 @@ const itensSemProduto = computed(() =>
 const precoSugeridoCadastro = computed(() => {
   const item = itemCadastroRapido.value;
   if (!item) return 0;
-  return parseMascaraMoeda(item.custoUnitario) ?? 0;
+  // Preço de venda é por unidade de estoque: custo já convertido pelo backend.
+  return item.custoUnitarioEstoque ?? parseMascaraMoeda(item.custoUnitario) ?? 0;
 });
 const subtituloGerais = computed(() => {
   const partes: string[] = [];
