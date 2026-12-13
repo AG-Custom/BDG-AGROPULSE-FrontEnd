@@ -67,6 +67,7 @@ export const ModulosPorArea: Record<AreaAcessoValor, ModuloPermissao[]> = {
     Permissoes.Auditoria,
     Permissoes.Unidades,
     Permissoes.Cnpjs,
+    Permissoes.WhatsApp,
   ],
   [AreaAcesso.Contratos]: [Permissoes.Contratos],
 };

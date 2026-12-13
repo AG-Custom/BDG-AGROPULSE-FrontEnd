@@ -85,7 +85,7 @@ const MATRIZ_VENDEDOR: MatrizPerfil = {
   [AreaAcesso.Producao]: NivelAcesso.SemAcesso,
   [AreaAcesso.Financeiro]: NivelAcesso.SemAcesso,
   [AreaAcesso.Fiscal]: NivelAcesso.SemAcesso,
-  [AreaAcesso.Safras]: NivelAcesso.SemAcesso,
+  [AreaAcesso.Safras]: NivelAcesso.Editar,
   [AreaAcesso.Logistica]: NivelAcesso.SemAcesso,
   [AreaAcesso.Rh]: NivelAcesso.SemAcesso,
   [AreaAcesso.Manutencao]: NivelAcesso.SemAcesso,

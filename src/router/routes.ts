@@ -2257,6 +2257,15 @@ export const routes: RouteRecordRaw[] = [
         },
       },
       {
+        path: 'whatsapp',
+        name: 'whatsapp',
+        component: () => import('pages/whatsapp/WhatsAppConexaoPage.vue'),
+        meta: {
+          breadcrumb: 'navegacao.whatsapp',
+          permissao: Permissoes.WhatsApp.Configurar,
+        },
+      },
+      {
         path: 'auditoria',
         name: 'auditoria',
         component: () => import('pages/auditoria/AuditoriaListPage.vue'),

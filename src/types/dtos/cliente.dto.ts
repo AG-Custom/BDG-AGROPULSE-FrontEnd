@@ -51,6 +51,8 @@ export interface ClienteDto extends ClienteResumoDto {
   limiteCredito: number | null;
   /** Crédito gerado por devolução sem título em aberto (somente leitura). */
   saldoCredito?: number;
+  /** Falso: o cliente não recebe NF e boleto pelo WhatsApp da empresa (o e-mail continua). */
+  recebeWhatsApp?: boolean;
   unidadeIds?: string[];
   enderecos: ClienteEnderecoDto[];
   contatos: ClienteContatoDto[];
@@ -71,6 +73,7 @@ export interface CriarClientePayload {
   prazoRecompra?: number | null;
   limiteCredito?: number | null;
   vendedorUsuarioId?: string | null;
+  recebeWhatsApp?: boolean;
 }
 
 export type EditarClientePayload = CriarClientePayload;
@@ -110,6 +113,7 @@ export interface ClienteFormModel {
   prazoRecompra: string;
   limiteCredito: string;
   vendedorUsuarioId: string | null;
+  recebeWhatsApp: boolean;
 }
 
 export interface ClienteContatoFormModel {

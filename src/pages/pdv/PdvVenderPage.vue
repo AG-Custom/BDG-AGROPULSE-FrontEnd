@@ -395,6 +395,30 @@ watch(
   { immediate: true },
 );
 
+/** Cartão e boleto não dão troco: o valor deles nunca passa do que falta para fechar a venda. */
+function limitarFormasSemTroco(): void {
+  let disponivel = totalItens.value;
+  for (const pagamento of formulario.value.pagamentos) {
+    if (!pagamento.formaPagamento || !FormasPagamentoSemTroco.includes(pagamento.formaPagamento)) {
+      continue;
+    }
+    const valor = parseMascaraMoeda(pagamento.valor) ?? 0;
+    const limite = Math.max(0, Math.round(disponivel * 100) / 100);
+    if (valor > limite + 0.009) {
+      pagamento.valor = limite > 0 ? formatarMoedaParaInput(limite) : '';
+    }
+    disponivel -= Math.min(valor, limite);
+  }
+}
+
+watch(
+  () => [
+    totalItens.value,
+    ...formulario.value.pagamentos.map((p) => `${p.formaPagamento}|${p.valor}`),
+  ],
+  limitarFormasSemTroco,
+);
+
 function filtrarClientes(val: string, update: (fn: () => void) => void): void {
   update(() => {
     filtroCliente.value = val;

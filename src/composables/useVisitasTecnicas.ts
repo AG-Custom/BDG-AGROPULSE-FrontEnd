@@ -31,7 +31,7 @@ function formParaPayload(form: VisitaTecnicaFormModel) {
     dataVisita: form.dataVisita,
     tipo: form.tipo as TipoVisitaTecnicaValor,
     status: form.status,
-    tecnicoNome: form.tecnicoNome.trim() || null,
+    vendedorUsuarioId: textoOuNulo(form.vendedorUsuarioId),
     observacoes: form.observacoes.trim() || null,
     duracaoMin: numOuNulo(form.duracaoMin),
   };
@@ -45,7 +45,7 @@ export function visitaVazia(): VisitaTecnicaFormModel {
     dataVisita: hojeIso(),
     tipo: '',
     status: StatusVisitaTecnica.Agendada,
-    tecnicoNome: '',
+    vendedorUsuarioId: '',
     observacoes: '',
     duracaoMin: '',
   };
@@ -58,10 +58,12 @@ export function useVisitasTecnicas() {
   const { sucesso, erro } = useNotificacao();
   const { mensagem } = useTratarErroFormulario();
 
+  const filtroVendedorId = ref<string | null>(null);
+
   async function carregar(): Promise<void> {
     carregando.value = true;
     try {
-      visitas.value = await safrasService.listarVisitas();
+      visitas.value = await safrasService.listarVisitas({ vendedorUsuarioId: filtroVendedorId.value });
     } catch (e) {
       erro(mensagem(e));
       visitas.value = [];
@@ -90,6 +92,21 @@ export function useVisitasTecnicas() {
     try {
       await safrasService.editarVisita(id, formParaPayload(form));
       sucesso('Visita técnica atualizada.');
+      await carregar();
+      return true;
+    } catch (e) {
+      erro(mensagem(e));
+      return false;
+    } finally {
+      salvando.value = false;
+    }
+  }
+
+  async function marcarRealizada(id: string): Promise<boolean> {
+    salvando.value = true;
+    try {
+      await safrasService.marcarVisitaRealizada(id);
+      sucesso('Visita marcada como realizada.');
       await carregar();
       return true;
     } catch (e) {
@@ -130,8 +147,8 @@ export function useVisitasTecnicas() {
     salvando.value = true;
     try {
       await safrasService.checkInVisita(id, {
-        latitude: Number(form.latitude),
-        longitude: Number(form.longitude),
+        lat: Number(form.latitude),
+        lng: Number(form.longitude),
       });
       sucesso('Check-in registrado.');
       await carregar();
@@ -198,7 +215,9 @@ export function useVisitasTecnicas() {
     visitas,
     carregando,
     salvando,
+    filtroVendedorId,
     carregar,
+    marcarRealizada,
     criar,
     editar,
     remover,

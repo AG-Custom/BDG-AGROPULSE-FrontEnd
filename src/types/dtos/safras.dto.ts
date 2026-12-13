@@ -136,13 +136,29 @@ export interface VisitaTecnicaDto {
   dataVisita: string;
   tipo: TipoVisitaTecnicaValor;
   status: StatusVisitaTecnicaValor;
-  tecnicoNome: string | null;
   observacoes: string | null;
+  resultado: string | null;
   duracaoMin: number | null;
   checkinLat: number | null;
   checkinLng: number | null;
   checkinEm: string | null;
+  vendedorUsuarioId: string | null;
   fotos: VisitaTecnicaFotoDto[];
+  /** Calculado no back: agendada com data passada. */
+  atrasada: boolean;
+  diasAtraso: number;
+}
+
+/** GET /safras/visitas-tecnicas/minha-agenda — o back separa atrasadas e próximas. */
+export interface AgendaVisitasDto {
+  hoje: string;
+  diasAntecedencia: number;
+  atrasadas: VisitaTecnicaDto[];
+  proximas: VisitaTecnicaDto[];
+}
+
+export interface MarcarVisitaRealizadaPayload {
+  resultado?: string | null;
 }
 
 export interface CriarVisitaTecnicaPayload {
@@ -152,7 +168,7 @@ export interface CriarVisitaTecnicaPayload {
   dataVisita: string;
   tipo: TipoVisitaTecnicaValor;
   status?: StatusVisitaTecnicaValor;
-  tecnicoNome?: string | null;
+  vendedorUsuarioId?: string | null;
   observacoes?: string | null;
   duracaoMin?: number | null;
 }
@@ -166,15 +182,15 @@ export interface VisitaTecnicaFormModel {
   dataVisita: string;
   tipo: TipoVisitaTecnicaValor | '';
   status: StatusVisitaTecnicaValor;
-  tecnicoNome: string;
+  vendedorUsuarioId: string;
   observacoes: string;
   duracaoMin: string;
 }
 
 export interface CheckInVisitaTecnicaPayload {
-  latitude: number;
-  longitude: number;
-  checkinEm?: string | null;
+  lat: number;
+  lng: number;
+  duracaoMin?: number | null;
 }
 
 export interface CheckInVisitaTecnicaFormModel {

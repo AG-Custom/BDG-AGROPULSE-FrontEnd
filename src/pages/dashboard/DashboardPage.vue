@@ -26,12 +26,16 @@
     </app-page-header>
 
     <section class="agro-section">
+      <dashboard-visitas-card v-if="podeVerVisitas" class="q-mb-md" />
+
       <empty-state
-        v-if="!podeVerIndicadores"
+        v-if="!podeVerIndicadores && !podeVerVisitas"
         titulo="Painel indisponível para o seu perfil"
         descricao="Os indicadores gerenciais exigem acesso a Relatórios. Use o menu para acessar os seus módulos."
         icon="dashboard"
       />
+
+      <template v-else-if="!podeVerIndicadores" />
 
       <agro-form-skeleton v-else-if="carregando && !kpis" :campos="6" />
 
@@ -180,6 +184,7 @@
 <script setup lang="ts">
 import DashboardAlertasCard from 'components/dashboard/DashboardAlertasCard.vue';
 import DashboardVencimentosCard from 'components/dashboard/DashboardVencimentosCard.vue';
+import DashboardVisitasCard from 'components/dashboard/DashboardVisitasCard.vue';
 import RelatorioExportButtons from 'components/relatorios/RelatorioExportButtons.vue';
 import AgroCard from 'components/ui/AgroCard.vue';
 import AgroFormSkeleton from 'components/ui/AgroFormSkeleton.vue';
@@ -212,6 +217,11 @@ const dias = ref('30');
 
 const podeVerIndicadores = computed(() =>
   possuiPermissao(Permissoes.Relatorios.Visualizar),
+);
+
+/** Visitas do vendedor: aparecem para quem acessa a área Safras, mesmo sem Relatórios. */
+const podeVerVisitas = computed(() =>
+  possuiPermissao(Permissoes.Rastreabilidade.Visualizar),
 );
 
 const podeVerAprovacoes = computed(() =>

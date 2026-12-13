@@ -114,6 +114,17 @@ export function rotaDaNotificacao(item: NotificacaoDto): RouteLocationRaw | null
     return { name: 'safras-recomendacoes' };
   }
 
+  if (
+    tipo === NotificacaoTipo.VisitaProxima ||
+    tipo === NotificacaoTipo.VisitaAtrasada ||
+    modelo.includes('visitatecnica')
+  ) {
+    return {
+      name: 'safras-visitas-tecnicas',
+      query: item.idReferencia ? { visita: item.idReferencia } : undefined,
+    };
+  }
+
   if (tipo === NotificacaoTipo.OsAgricolaAtrasada) {
     return { name: 'safras-ordens-servico' };
   }

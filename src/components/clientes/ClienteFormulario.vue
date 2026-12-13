@@ -118,6 +118,17 @@
           :readonly="somenteLeitura"
         />
       </div>
+      <div class="col-12">
+        <q-checkbox
+          v-model="formulario.recebeWhatsApp"
+          label="Recebe nota fiscal e boleto pelo WhatsApp"
+          :disable="somenteLeitura"
+        />
+        <div class="cliente-formulario__ajuda">
+          Enviados para o telefone acima, pelo WhatsApp conectado da empresa. Desmarque se o cliente não quiser
+          receber; o e-mail continua.
+        </div>
+      </div>
     </div>
 
     <h3 class="cliente-formulario__secao-titulo">Comercial</h3>
@@ -317,5 +328,11 @@ defineExpose({ validar });
   font-size: var(--font-size-md);
   font-weight: var(--font-weight-semibold);
   margin: var(--spacing-2) 0 0;
+}
+
+.cliente-formulario__ajuda {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  padding-left: var(--spacing-10);
 }
 </style>

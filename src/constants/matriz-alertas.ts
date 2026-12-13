@@ -221,6 +221,18 @@ export const MatrizAlertas: Record<NotificacaoTipoValor, PoliticaAlerta> = {
       PerfilUsuario.Consultor,
     ],
   },
+  [NotificacaoTipo.ContratoVencendo]: {
+    area: AreaAcesso.Contratos,
+    perfisPermitidos: PERFIS_GESTAO,
+  },
+  [NotificacaoTipo.VisitaProxima]: {
+    area: AreaAcesso.Safras,
+    perfisPermitidos: PERFIS_CARTEIRA,
+  },
+  [NotificacaoTipo.VisitaAtrasada]: {
+    area: AreaAcesso.Safras,
+    perfisPermitidos: PERFIS_CARTEIRA,
+  },
   [NotificacaoTipo.SaldoMinimoCaixa]: {
     area: AreaAcesso.Financeiro,
     perfisPermitidos: [
