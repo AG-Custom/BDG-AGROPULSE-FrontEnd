@@ -92,11 +92,6 @@ const SECOES_FINANCEIRO: SecaoNavegacao[] = [
     icon: 'account_balance_wallet',
     filhos: [
       {
-        label: 'Conciliação bancária',
-        routeName: 'conciliacao-bancaria',
-        permissao: Permissoes.Financeiro.Visualizar,
-      },
-      {
         label: 'Transferências',
         routeName: 'transferencias-financeiras',
         permissao: Permissoes.Financeiro.Visualizar,
