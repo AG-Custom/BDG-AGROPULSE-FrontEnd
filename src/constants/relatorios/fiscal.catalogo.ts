@@ -65,4 +65,31 @@ export const RELATORIOS_FISCAL: RelatorioCatalogoItem[] = [
     categoria: RelatorioCategoria.Fiscal,
     permissao: Permissoes.Fiscal.Visualizar,
   },
+  {
+    id: 'fiscal-isencoes-reducoes-icms',
+    titulo: 'Isenções e Reduções de ICMS',
+    descricao:
+      'Itens com isenção, não incidência, diferimento ou redução de base por CST, CFOP e NCM.',
+    icon: 'rule',
+    routeName: 'relatorio-fiscal-isencoes-reducoes-icms',
+    categoria: RelatorioCategoria.Fiscal,
+  },
+  {
+    id: 'fiscal-difal-st',
+    titulo: 'DIFAL e ICMS-ST',
+    descricao:
+      'DIFAL e substituição tributária por competência e UF, em entradas e saídas.',
+    icon: 'swap_horiz',
+    routeName: 'relatorio-fiscal-difal-st',
+    categoria: RelatorioCategoria.Fiscal,
+  },
+  {
+    id: 'fiscal-pis-cofins',
+    titulo: 'PIS e COFINS por Período',
+    descricao:
+      'Débitos, créditos e saldo estimado de PIS/COFINS por competência e CST.',
+    icon: 'payments',
+    routeName: 'relatorio-fiscal-pis-cofins',
+    categoria: RelatorioCategoria.Fiscal,
+  },
 ];
