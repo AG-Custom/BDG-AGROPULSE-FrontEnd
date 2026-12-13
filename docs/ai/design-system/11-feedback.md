@@ -16,19 +16,12 @@ Do menos ao mais intrusivo:
 
 ## Toast / Snackbar
 
-**Implementação:** `useNotificacao()` → Quasar `Notify`.
+**Implementação:** `useNotificacao()` → SweetAlert2 (`messageService`) dentro do sistema; `Notify` do Quasar nas telas de login.
 
-| Tipo | Duração | Posição |
-|---|---|---|
-| Sucesso | 4000ms | top-right |
-| Info | 4000ms | top-right |
-| Aviso | 5000ms | top-right |
-| Erro | 6000ms | top-right |
+Só há dois tipos: `sucesso` e `erro`. Não use aviso para informação que precisa ficar na tela; para isso, `q-banner`.
 
 ### Regras
-- Máximo 3 toasts simultâneos
 - Mensagem ≤ 80 caracteres
-- Ação undo opcional (futuro) — link no toast
 - **Sempre** via composable — nunca `Notify.create` direto
 
 ```typescript

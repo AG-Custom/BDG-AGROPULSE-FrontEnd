@@ -1,6 +1,6 @@
 # 03 — Componentes
 
-> Base: **Quasar 2** customizado via tokens AgroPulse. Wrappers customizados em `components/ui/` quando necessário.
+> Base: **Quasar 2** customizado via tokens AgroPulse. Antes de usar `q-btn`, `q-card` ou `q-select` cru, veja se há wrapper em `components/ui/`.
 
 ## Padrão de documentação
 
@@ -155,24 +155,73 @@ Implementado via `q-select` com `use-input` e `@filter`. Ver Select.
 
 ---
 
-## Card (`q-card`)
+## Card (`AgroCard`)
 
-### Anatomia
-Container flat com border. Sem imagem hero exceto empty states.
+`q-card` flat e com borda, no padding do sistema. Prop `interactive` (hover) e slots `header`, `default` e `footer`.
 
-### Variantes
-| Variante | Classe | Uso |
-|---|---|---|
-| Flat | `flat bordered` | **Padrão** — MetricTile, listagens |
-| Raised | `.agro-surface-raised` | Modais de confirmação, destaque |
-
-### Padding
-`var(--card-padding)` = 24px.
-
-### ❌ Anti-pattern
 ```vue
-<q-card class="shadow-10"> <!-- sombra excessiva -->
+<agro-card>
+  <template #header>Dados gerais</template>
+  <!-- conteúdo -->
+</agro-card>
 ```
+
+Use no lugar de `q-card` em páginas. Sem `shadow-*`.
+
+---
+
+## Menu de ações da linha (`AgroAcoesMenu`)
+
+Botão "Ações" da última coluna das listagens, com visualizar, editar, ativar/inativar e excluir.
+
+| Props | Uso |
+|---|---|
+| `mostrarVisualizar`, `mostrarEditar`, `mostrarStatus`, `mostrarExcluir` | Quais itens aparecem (excluir vem desligado) |
+| `podeVisualizar`, `podeEditar`, `podeAlterarStatus`, `podeExcluir` | Item visível, mas desabilitado |
+| `visualizarTo`, `editarTo` | Rota do item |
+| `ativo` | Alterna "Inativar" e "Ativar" |
+| `loadingStatus`, `loadingExcluir`, `disable` | Estado do botão |
+| `visualizarLabel`, `editarLabel`, `desabilitarLabel`, `ativarLabel`, `excluirLabel` | Rótulos |
+
+Eventos: `visualizar`, `editar`, `desabilitar`, `ativar`, `excluir`.
+
+---
+
+## Select de cadastro (`AgroSelectCadastro`)
+
+Select `outlined` ligado a um cadastro. Com a lista vazia, mostra "Cadastrar" (abre em nova aba) e "Atualizar".
+
+```vue
+<agro-select-cadastro
+  v-model="form.clienteId"
+  :entidade="SelectCadastroEntidade.Cliente"
+  :options="clienteOpcoes"
+  :loading="carregandoClientes"
+  label="Cliente"
+  @atualizar="carregarClientes"
+/>
+```
+
+Props: `entidade` (de `constants/select-cadastro.ts`), `options`, `loading`, `label`, `desabilitarCadastro`. O restante vai para o `q-select`. Cadastro novo precisa de entrada em `SelectCadastroEntidadeConfig`.
+
+---
+
+## Dinheiro (`AgroMoneyInput`)
+
+`v-model` em **string** com máscara (`1.234,56`) e prefixo `R$`. Converta para número no mapper ou no composable, com as funções de `utils/formatters.ts`.
+
+---
+
+## Botões AgroPulse (`AgroBtn`, `AgroIconBtn`)
+
+- `AgroBtn` (global): aceita tudo do `q-btn`, com `no-caps`, tooltip e `aria-label` a partir do `label`. `descricao` troca o texto do tooltip, útil em botão só de ícone.
+- `AgroIconBtn`: ícone com tooltip. `descricao` é obrigatória; `clicavel` controla o cursor. É um `q-icon`, sem foco de teclado: para ação importante use `AgroBtn`.
+
+---
+
+## Importação por planilha (`ImportacaoPlanilhaDialog`)
+
+`v-model`, `tipo` (ver `ImportacaoTipo` em `types/dtos/importacao.dto.ts`) e evento `importado`. Baixa o modelo, envia e mostra os erros por linha. Fica em `components/shared/`.
 
 ---
 
@@ -218,22 +267,17 @@ Alias de Modal. Mesmas regras.
 
 ---
 
-## Toast / Notify (`Notify` via `useNotificacao`)
+## Aviso (`useNotificacao`)
 
-### Variantes
+`useNotificacao()` devolve `sucesso(mensagem)` e `erro(mensagem)`. Dentro do sistema sai pelo `messageService` (SweetAlert2); nas telas de login, pelo `Notify` do Quasar. Nunca chame `Notify.create` nem `Swal` direto.
 
-| Tipo | Quasar | Uso |
-|---|---|---|
-| Sucesso | `type: 'positive'` | Operação concluída |
-| Erro | `type: 'negative'` | Falha |
-| Aviso | `type: 'warning'` | Atenção |
-| Info | `type: 'info'` | Informação neutra |
+Confirmações, também pelo `messageService`, sempre num composable:
 
-### Comportamento
-- Posição: `top-right`
-- Duração: 4000ms (sucesso/info), 6000ms (erro)
-- Máximo 3 simultâneos
-- **Sempre** via `useNotificacao()` — nunca `Notify.create` direto em components
+| Função | Uso |
+|---|---|
+| `confirmar` | Inativar, cancelar, trocar contexto |
+| `confirmarComJustificativa` | Ação que a API exige `justificativa` |
+| `confirmarDestrutivo` | Irreversível: pede justificativa e digitação |
 
 ---
 
@@ -249,9 +293,17 @@ Inline, contextual, persistente. Dentro de forms/páginas — não flutuante.
 
 ---
 
-## Badge (`q-badge`)
+## Badge (`AgroBadge`)
 
-Tamanho SM. Cores semânticas. Máximo 3 chars para contadores numéricos (99+).
+Props: `label`, `variant?` (`default` | `success` | `warning` | `error` | `info` | `accent`).
+
+Status de registro usa as funções de `utils/status-badge.ts`, nunca o enum cru:
+
+```vue
+<agro-badge :label="rotuloStatus(row.status)" :variant="varianteStatus(row.status)" />
+```
+
+Legenda de cores: [16-status-badges.md](./16-status-badges.md). `q-badge` só para contador.
 
 ---
 
@@ -263,9 +315,7 @@ Círculo (`radius.full`). Fallback: iniciais do nome. Tamanhos: 32, 40, 48px.
 
 ## Breadcrumb
 
-Futuro: componente `AppBreadcrumb`. Por ora, meta `breadcrumb` nas rotas.
-
-Formato: `Safra 2025 / Clientes / João Silva` — último item não linkável.
+Vem de `meta.breadcrumb` e `meta.breadcrumbPais` da rota.
 
 ---
 
@@ -328,7 +378,7 @@ Header sticky + rows + paginação + slot de filtros acima.
   @request="onRequest"
 >
   <template #no-data>
-    <app-empty-state titulo="Nenhum registro" />
+    <empty-state titulo="Nenhum registro" />
   </template>
 </q-table>
 ```
@@ -405,25 +455,17 @@ Tamanho padrão inline: 24px. Cor: `color.primary.500`.
 
 ---
 
-## Empty State
+## Empty State (`EmptyState`)
 
-Componente custom `AppEmptyState` (criar em `components/ui/`).
+Props: `titulo`, `descricao?`, `icon?` (padrão `inbox`). O slot default recebe o botão de ação.
 
-### Anatomia
-Ícone 48px (neutral.300) + título H4 + descrição body + ação opcional.
-
-### Quando usar
-Listas vazias, buscas sem resultado, módulos sem dados configurados.
-
-### ✅ Exemplo
 ```vue
-<div class="empty-state">
-  <q-icon name="agriculture" size="48px" color="grey-4" />
-  <div class="text-h6">Nenhuma safra cadastrada</div>
-  <p class="text-body-sm text-grey-7">Cadastre sua primeira safra para começar.</p>
-  <q-btn color="primary" unelevated label="Nova safra" :to="{ name: 'safra-nova' }" />
-</div>
+<empty-state titulo="Nenhuma safra cadastrada" descricao="Cadastre a primeira para começar." icon="agriculture">
+  <agro-btn color="primary" unelevated label="Nova safra" :to="{ name: 'safra-nova' }" />
+</empty-state>
 ```
+
+Use em lista vazia, busca sem resultado e módulo não configurado.
 
 ---
 
@@ -461,9 +503,9 @@ Componente existente — título + subtítulo + slot de ações à direita, com 
 ```
 Quasar primitivo (q-btn, q-input)
   ↓ customização via tokens/quasar.variables
-AgroPulse wrapper (MetricTile, AppEmptyState) — quando padrão se repete 3+ vezes
+AgroPulse wrapper (AgroCard, AgroBadge, EmptyState…) — quando padrão se repete 3+ vezes
   ↓ composição
-Feature component (ClienteForm, SafraTable) — em components/ ou features/
+Feature component (ClienteForm, SafraTable) — em components/{dominio}/
   ↓ composição
 Page
 ```

@@ -16,23 +16,26 @@ Visão geral do workspace e fluxo BE + FE: `../CLAUDE.md`.
 | Ao editar | Ler |
 |---|---|
 | `src/services/**`, `src/boot/axios.ts`, `src/stores/**` | `.cursor/rules/agropulse-api.mdc`, `docs/ai/api.md` |
-| `src/**/*.vue`, `src/composables/**` | `.cursor/rules/agropulse-vue.mdc`, `docs/ai/single-responsibility.md` |
+| `src/**/*.vue`, `src/composables/**` | `.cursor/rules/agropulse-vue.mdc`, `docs/ai/architecture.md` |
 | `src/components/**`, `src/pages/**`, `src/layouts/**` | `.cursor/rules/designsystem/agropulse-design-components.mdc`, `docs/ai/design-system/03-components.md` |
 | `<style>` em `.vue` e `src/css/**` | `.cursor/rules/designsystem/agropulse-design-tokens.mdc`, `docs/ai/design-system/02-tokens.md` |
 | Formulários | `docs/ai/design-system/10-forms.md` (máscaras de `constants/masks.ts`, `field-required`) |
 | Tabelas, cards, métricas | `docs/ai/design-system/12-data-display.md` |
 | `src/router/**`, `src/App.vue`, `src/layouts/**` | `.cursor/rules/agropulse-router.mdc`, `docs/ai/troubleshooting.md` (NAV-001/002) |
-| Estrutura de pastas nova | `docs/ai/folder-structure.md` |
+| Relatórios | `docs/relatorios-implementacao/relatorios-estrutura.md` |
+| Permissões (matriz, menu, botões) | `docs/ai/architecture.md` (Permissões), `../new_agropulse_backend/api-contract/permissoes.md` |
 
-Checklist e regras numeradas completas: `docs/ai/cursor.rules.md`. Problemas conhecidos (tela branca, `/api` faltando, CORS, SuperHost): `docs/ai/troubleshooting.md`.
+Problemas conhecidos (tela branca, `/api` faltando, CORS, 403, SuperHost): `docs/ai/troubleshooting.md`.
+
+Antes de mexer numa integração ou dizer que algo falta, leia `docs/estado-dos-modulos.md`: o que é real, simulado, sem tela por decisão ou fora do produto.
 
 ## Contrato do backend
 
-O contrato HTTP fica em `../new_agropulse_backend/api-contract/` (as regras do Cursor citam o caminho antigo `C:\Users\Guilherme\Documents\new_agropulse_backend\api-contract\`; o caminho correto agora é dentro de `Agropulse/`). Antes de criar ou alterar service ou DTO, leia o `.md` do módulo. Se o campo ou comportamento não existe no contrato, ele precisa ser criado no backend primeiro.
+O contrato HTTP fica em `../new_agropulse_backend/api-contract/` (índice em `README.md`). Antes de criar ou alterar service ou DTO, leia o `.md` do módulo. Se o campo ou comportamento não existe no contrato, ele precisa ser criado no backend primeiro.
 
-## Como o código está escrito hoje (prevalece sobre os docs quando divergem)
+## Como o código está escrito
 
-Copie o padrão de uma feature vizinha. Exemplo recente e completo: tela de CFOP (`pages/fiscal/CfopListPage.vue`, `components/fiscal/RelacionarCfopSaidaDialog.vue`, `composables/useCfops.ts`, `services/fiscal-gestao.service.ts`, `types/dtos/fiscal-gestao.dto.ts`).
+Copie o padrão de uma feature vizinha. A tela de CFOP é o exemplo completo, descrito em `docs/ai/architecture.md`.
 
 - **Composables de feature chamam o service diretamente** e mantêm o estado local (`ref`/`shallowRef`, `carregando`, `salvando`), com feedback via `useNotificacao()` e erros via `useTratarErroFormulario()`. Stores Pinia existem só para estado global (`auth`, `notificacao`, `onboarding`, `plataforma`). Crie store apenas quando o estado for compartilhado entre rotas. Pages e components continuam proibidos de importar `services/` ou `boot/axios`.
 - **DTOs da API** ficam em `types/dtos/{dominio}.dto.ts`; `types/api/` guarda o envelope (`ApiResponse`, `ApiError`) e `types/entidades/` os tipos de domínio quando diferem do DTO.

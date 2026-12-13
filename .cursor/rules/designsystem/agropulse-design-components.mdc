@@ -51,7 +51,16 @@ Base: Quasar 2. Wrappers em `components/ui/` e `components/shared/`.
 
 ## Reutilizar antes de criar
 
-- `AppPageHeader` — título de page
+- `AppPageHeader` (global) — título de page
+- `AgroBtn` (global) — botão com tooltip e `aria-label` a partir do label
+- `AgroCard` — card de seção, slots `header` e `footer`
+- `AgroAcoesMenu` — menu "Ações" da linha da tabela
+- `AgroSelectCadastro` — select de cadastro com atalho quando a lista está vazia
+- `AgroMoneyInput` — dinheiro com máscara
+- `AgroBadge` — status, com `varianteStatus` e `rotuloStatus` de `utils/status-badge.ts`
+- `AgroIconBtn` — ícone com tooltip
+- `EmptyState` — lista vazia
+- `ImportacaoPlanilhaDialog` — importação por planilha
 - `MetricTile` — KPI dashboard (valor em JetBrains Mono)
 - `AgroTableSkeleton` / `AgroFormSkeleton` — loading de primeiro carregamento
 - `AgroLogo` — marca (prop `inverse` para fundos escuros)

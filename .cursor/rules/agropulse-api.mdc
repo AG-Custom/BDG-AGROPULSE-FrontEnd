@@ -10,29 +10,27 @@ alwaysApply: false
 
 Antes de criar/alterar services ou DTOs, consultar:
 
-`C:\Users\Guilherme\Documents\new_agropulse_backend\api-contract\`
+`../new_agropulse_backend/api-contract/` — índice em `README.md`, um `.md` por módulo, `enums.md`, `errors.md` e `permissoes.md`.
 
 Auth: tokens em cookies HttpOnly — frontend usa `withCredentials: true`, sem JWT no storage.
-
-Arquivos: `auth.md`, `onboarding.md`, `empresas.md`, `enums.md`. Índice completo em `docs/ai/api.md`.
 
 ## Regras
 
 - HTTP **somente** em `services/` via `import { api } from 'boot/axios'`
 - Services retornam `Promise<T>` tipado — sem Notify, router ou DOM
-- Stores chamam services em `actions` — sem axios direto
+- Quem chama o service é o composable; as stores globais também podem, em `actions`
 - Interceptor em `boot/axios.ts` faz unwrap de `ApiResponse<T>` e normaliza `ApiError`
 - Erros: propagar tipados — nunca catch vazio
-- DTOs separados de entidades quando API ≠ domínio — mapear no service ou `utils/mappers/`
-- Token via request interceptor — nunca manual por service
-- Buscas canceláveis: passar `AbortSignal`
+- DTOs em `types/dtos/{dominio}.dto.ts`, iguais ao contrato; mapper em `utils/mappers/` só quando o formulário difere
+- Path sem `/api` (o `baseURL` já inclui) e sem `.data.data` (o interceptor abre o envelope)
+- 204: `.then(() => undefined)`
 
 ## Padrão de service
 
 ```typescript
-export const clientesService = {
-  listar(): Promise<Cliente[]> {
-    return api.get<Cliente[]>('/clientes').then((r) => r.data);
+export const clienteService = {
+  listar(): Promise<ClienteDto[]> {
+    return api.get<ClienteDto[]>('/clientes').then((r) => r.data);
   },
 };
 ```
@@ -40,7 +38,7 @@ export const clientesService = {
 ## Antipadrões
 
 ```typescript
-// ❌ HTTP no componente/composable
+// ❌ api direto no componente ou composable — use o service
 await api.get('/clientes');
 
 // ❌ UI no service
