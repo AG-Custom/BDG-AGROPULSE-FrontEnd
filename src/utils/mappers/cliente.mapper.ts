@@ -41,6 +41,7 @@ export function criarClienteFormVazio(): ClienteFormModel {
     prazoRecompra: '',
     limiteCredito: '',
     vendedorUsuarioId: null,
+    recebeWhatsApp: true,
   };
 }
 
@@ -58,6 +59,7 @@ export function clienteDtoParaForm(dto: ClienteDto): ClienteFormModel {
     prazoRecompra: dto.prazoRecompra !== null ? String(dto.prazoRecompra) : '',
     limiteCredito: formatarMoedaParaInput(dto.limiteCredito),
     vendedorUsuarioId: dto.vendedorUsuarioId,
+    recebeWhatsApp: dto.recebeWhatsApp ?? true,
   };
 }
 
@@ -88,6 +90,7 @@ function montarPayloadBase(form: ClienteFormModel): CriarClientePayload {
     prazoRecompra: parseNumeroOpcional(form.prazoRecompra),
     limiteCredito: parseMascaraMoeda(form.limiteCredito),
     vendedorUsuarioId: form.vendedorUsuarioId,
+    recebeWhatsApp: form.recebeWhatsApp,
   };
 }
 

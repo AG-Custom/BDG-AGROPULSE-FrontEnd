@@ -928,6 +928,9 @@ export const NotificacaoTipo = {
   RecomendacaoPendente: 'RecomendacaoPendente',
   OsAgricolaAtrasada: 'OsAgricolaAtrasada',
   SaldoMinimoCaixa: 'SaldoMinimoCaixa',
+  ContratoVencendo: 'ContratoVencendo',
+  VisitaProxima: 'VisitaProxima',
+  VisitaAtrasada: 'VisitaAtrasada',
 } as const;
 
 export type NotificacaoTipoValor =
@@ -962,6 +965,9 @@ export const NotificacaoTipoOpcoes = [
   { label: 'Recomendação pendente', value: NotificacaoTipo.RecomendacaoPendente },
   { label: 'OS agrícola atrasada', value: NotificacaoTipo.OsAgricolaAtrasada },
   { label: 'Saldo mínimo de caixa', value: NotificacaoTipo.SaldoMinimoCaixa },
+  { label: 'Contrato vencendo', value: NotificacaoTipo.ContratoVencendo },
+  { label: 'Visita agendada', value: NotificacaoTipo.VisitaProxima },
+  { label: 'Visita atrasada', value: NotificacaoTipo.VisitaAtrasada },
 ];
 
 export const NotificacaoPrioridade = {

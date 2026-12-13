@@ -44,4 +44,5 @@ export const Permissoes = {
   RegrasComissao: definirModulo('regras-comissao'),
   PermissoesGranulares: definirModulo('permissoes-granulares'),
   Auditoria: definirModulo('auditoria'),
+  WhatsApp: definirModulo('whatsapp'),
 } as const;

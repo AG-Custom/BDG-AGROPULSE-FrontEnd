@@ -48,6 +48,13 @@ export function formatarTelefone(valor: string): string {
   return digits.replace(/^(\d{2})(\d{5})(\d)/, '($1) $2-$3');
 }
 
+/** Número do WhatsApp em dígitos com DDI ("5527999998888") para exibição ("+55 (27) 99999-8888"). */
+export function formatarNumeroWhatsApp(numero: string | null): string | null {
+  if (!numero) return null;
+  const partes = /^55(\d{2})(\d{4,5})(\d{4})$/.exec(numero);
+  return partes ? `+55 (${partes[1]}) ${partes[2]}-${partes[3]}` : `+${numero}`;
+}
+
 export function apenasAlfanumericos(valor: string): string {
   return valor.replace(/[^A-Za-z0-9]/g, '');
 }

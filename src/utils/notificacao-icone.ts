@@ -29,6 +29,9 @@ const ICONES_POR_TIPO: Record<NotificacaoTipoValor, string> = {
   [NotificacaoTipo.RecomendacaoPendente]: 'lightbulb',
   [NotificacaoTipo.OsAgricolaAtrasada]: 'build',
   [NotificacaoTipo.SaldoMinimoCaixa]: 'account_balance_wallet',
+  [NotificacaoTipo.ContratoVencendo]: 'description',
+  [NotificacaoTipo.VisitaProxima]: 'event',
+  [NotificacaoTipo.VisitaAtrasada]: 'event_busy',
 };
 
 export type TomIconeNotificacao = 'neutral' | 'success' | 'warning' | 'error' | 'info';
@@ -62,6 +65,9 @@ const TOM_POR_TIPO: Record<NotificacaoTipoValor, TomIconeNotificacao> = {
   [NotificacaoTipo.RecomendacaoPendente]: 'info',
   [NotificacaoTipo.OsAgricolaAtrasada]: 'warning',
   [NotificacaoTipo.SaldoMinimoCaixa]: 'warning',
+  [NotificacaoTipo.ContratoVencendo]: 'warning',
+  [NotificacaoTipo.VisitaProxima]: 'info',
+  [NotificacaoTipo.VisitaAtrasada]: 'error',
 };
 
 export function iconeDaNotificacao(tipo: NotificacaoTipoValor): string {

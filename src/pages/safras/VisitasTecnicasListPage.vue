@@ -1,8 +1,8 @@
-﻿<template>
+<template>
   <q-page class="agro-page">
     <app-page-header
       titulo="Visitas técnicas"
-      subtitulo="Registro de visitas ao produtor (revenda)."
+      subtitulo="Visitas do vendedor ao produtor: agende, faça e marque como realizada."
     >
       <agro-btn
         color="primary"
@@ -16,6 +16,31 @@
 
     <section class="agro-section">
       <agro-card>
+        <div class="filtros row q-col-gutter-md q-mb-md">
+          <div v-if="!carteiraRestrita" class="col-12 col-md-4">
+            <q-select
+              v-model="filtroVendedorId"
+              outlined
+              dense
+              clearable
+              emit-value
+              map-options
+              label="Vendedor"
+              :options="vendedorOpcoes"
+              :loading="carregandoVendedores"
+              @update:model-value="carregar()"
+            />
+          </div>
+          <div class="col-12 col-md-4 filtros__toggle">
+            <q-toggle v-model="somenteAtrasadas" label="Só atrasadas" />
+          </div>
+        </div>
+        <div v-if="totalAtrasadas > 0" class="aviso-atraso q-mb-md">
+          <q-icon name="warning" />
+          <span>
+            {{ totalAtrasadas }} visita(s) atrasada(s): faça a visita e marque como realizada, ou reagende a data.
+          </span>
+        </div>
         <agro-table-skeleton v-if="carregando && visitas.length === 0" :colunas="6" />
         <empty-state
           v-else-if="!carregando && visitas.length === 0"
@@ -28,7 +53,7 @@
           flat
           bordered
           row-key="id"
-          :rows="visitas"
+          :rows="visitasFiltradas"
           :columns="colunas"
           :loading="carregando"
           :rows-per-page-options="[10, 25, 50]"
@@ -40,7 +65,17 @@
             <q-td :props="props">{{ rotuloTipo(props.row.tipo) }}</q-td>
           </template>
           <template #body-cell-status="props">
-            <q-td :props="props">{{ rotuloStatus(props.row.status) }}</q-td>
+            <q-td :props="props">
+              <agro-badge
+                v-if="props.row.atrasada"
+                variant="error"
+                :label="`Atrasada há ${props.row.diasAtraso} dia(s)`"
+              />
+              <span v-else>{{ rotuloStatus(props.row.status) }}</span>
+            </q-td>
+          </template>
+          <template #body-cell-vendedorUsuarioId="props">
+            <q-td :props="props">{{ nomeVendedor(props.row.vendedorUsuarioId) }}</q-td>
           </template>
           <template #body-cell-fazendaId="props">
             <q-td :props="props">{{ rotuloFazenda(props.row.fazendaId) }}</q-td>
@@ -61,6 +96,16 @@
                 @editar="abrirDialog(props.row)"
                 @excluir="remover(props.row.id)"
                @visualizar="abrirDialogVisualizar(props.row)">
+                <q-item
+                  v-if="props.row.status === StatusVisitaTecnica.Agendada"
+                  v-close-popup
+                  clickable
+                  class="agro-acoes-menu__item"
+                  @click="marcarRealizada(props.row.id)"
+                >
+                  <q-item-section avatar><q-icon name="task_alt" class="agro-acoes-menu__icon" /></q-item-section>
+                  <q-item-section>Marcar como realizada</q-item-section>
+                </q-item>
                 <q-item v-close-popup clickable class="agro-acoes-menu__item" @click="abrirCheckIn(props.row)">
                   <q-item-section avatar><q-icon name="my_location" class="agro-acoes-menu__icon" /></q-item-section>
                   <q-item-section>Check-in</q-item-section>
@@ -143,7 +188,27 @@
                 />
               </div>
               <div class="col-12 col-md-6">
-                <q-input v-model="formulario.tecnicoNome" outlined label="Técnico" :readonly="somenteLeitura" />
+                <q-input
+                  v-if="carteiraRestrita"
+                  :model-value="nomeVendedor(formulario.vendedorUsuarioId)"
+                  outlined
+                  label="Vendedor"
+                  readonly
+                  hint="A visita fica na sua agenda"
+                />
+                <q-select
+                  v-else
+                  v-model="formulario.vendedorUsuarioId"
+                  outlined
+                  label="Vendedor"
+                  class="field-required"
+                  emit-value
+                  map-options
+                  :options="vendedorOpcoes"
+                  :loading="carregandoVendedores"
+                  :rules="[obrigatorio]"
+                  :readonly="somenteLeitura"
+                />
               </div>
               <div class="col-12 col-md-6">
                 <agro-select-cadastro
@@ -311,6 +376,7 @@
 
 <script setup lang="ts">
 import AgroAcoesMenu from 'components/ui/AgroAcoesMenu.vue';
+import AgroBadge from 'components/ui/AgroBadge.vue';
 import AgroCard from 'components/ui/AgroCard.vue';
 import AgroSelectCadastro from 'components/ui/AgroSelectCadastro.vue';
 import AgroTableSkeleton from 'components/ui/AgroTableSkeleton.vue';
@@ -319,8 +385,13 @@ import { useClientes } from 'composables/useClientes';
 import { useFazendas } from 'composables/useFazendas';
 import { useNotificacao } from 'composables/useNotificacao';
 import { useRastreabilidade } from 'composables/useRastreabilidade';
+import { useVendedoresVisita } from 'composables/useVendedoresVisita';
 import { useVisitasTecnicas, visitaVazia } from 'composables/useVisitasTecnicas';
-import { StatusVisitaTecnicaOpcoes, TipoVisitaTecnicaOpcoes } from 'constants/enums';
+import {
+  StatusVisitaTecnica,
+  StatusVisitaTecnicaOpcoes,
+  TipoVisitaTecnicaOpcoes,
+} from 'constants/enums';
 import type { QTableColumn } from 'quasar';
 import type {
   AdicionarFotoVisitaFormModel,
@@ -332,13 +403,16 @@ import type {
 import { formatarData, formatarDataHora, hojeIso } from 'utils/formatters';
 import { obrigatorio } from 'utils/validators';
 import { computed, onMounted, ref } from 'vue';
+import { useRoute } from 'vue-router';
 
 
 const {
   visitas,
   carregando,
   salvando,
+  filtroVendedorId,
   carregar,
+  marcarRealizada,
   criar,
   editar,
   remover,
@@ -354,6 +428,21 @@ const {
 } = useClientes();
 const { talhoes, carregarTalhoes } = useRastreabilidade();
 const { erro: notificarErro } = useNotificacao();
+const {
+  usuarioId,
+  carteiraRestrita,
+  vendedorOpcoes,
+  carregandoVendedores,
+  carregarVendedores,
+  nomeVendedor,
+} = useVendedoresVisita();
+const route = useRoute();
+
+const somenteAtrasadas = ref(false);
+const totalAtrasadas = computed(() => visitas.value.filter((v) => v.atrasada).length);
+const visitasFiltradas = computed(() =>
+  somenteAtrasadas.value ? visitas.value.filter((v) => v.atrasada) : visitas.value,
+);
 
 const dialog = ref(false);
 const somenteLeitura = ref(false);
@@ -403,7 +492,7 @@ const colunas: QTableColumn<VisitaTecnicaDto>[] = [
   { name: 'dataVisita', label: 'Data', field: 'dataVisita', align: 'left', sortable: true },
   { name: 'tipo', label: 'Tipo', field: 'tipo', align: 'left' },
   { name: 'status', label: 'Status', field: 'status', align: 'left' },
-  { name: 'tecnicoNome', label: 'Técnico', field: 'tecnicoNome', align: 'left' },
+  { name: 'vendedorUsuarioId', label: 'Vendedor', field: 'vendedorUsuarioId', align: 'left' },
   { name: 'fazendaId', label: 'Fazenda', field: 'fazendaId', align: 'left' },
   { name: 'checkinEm', label: 'Check-in', field: 'checkinEm', align: 'left' },
   { name: 'acoes', label: 'Ações', field: 'id', align: 'right' },
@@ -433,11 +522,11 @@ function abrirDialog(item?: VisitaTecnicaDto): void {
         dataVisita: item.dataVisita?.slice(0, 10) ?? hojeIso(),
         tipo: item.tipo ?? '',
         status: item.status,
-        tecnicoNome: item.tecnicoNome ?? '',
+        vendedorUsuarioId: item.vendedorUsuarioId ?? '',
         observacoes: item.observacoes ?? '',
         duracaoMin: item.duracaoMin != null ? String(item.duracaoMin) : '',
       }
-    : visitaVazia();
+    : { ...visitaVazia(), vendedorUsuarioId: usuarioId.value };
   dialog.value = true;
 }
 
@@ -505,11 +594,22 @@ function abrirDialogVisualizar(item: VisitaTecnicaDto): void {
   somenteLeitura.value = true;
 }
 
-onMounted(() => {
-  void carregar();
+/** Vindo da notificação ou do painel (?visita=id), abre a visita direto. */
+async function abrirVisitaDaRota(): Promise<void> {
+  const id = typeof route.query.visita === 'string' ? route.query.visita : null;
+  if (!id) return;
+  const visita = visitas.value.find((v) => v.id === id);
+  if (visita) abrirDialog(visita);
+}
+
+onMounted(async () => {
+  if (route.query.atrasadas === '1') somenteAtrasadas.value = true;
+  void carregarVendedores();
   void carregarFazendas();
   void carregarClientes();
   void carregarTalhoes();
+  await carregar();
+  await abrirVisitaDaRota();
 });
 </script>
 
@@ -527,6 +627,19 @@ onMounted(() => {
 }
 .acoes {
   white-space: nowrap;
+}
+.filtros__toggle {
+  align-items: center;
+  display: flex;
+}
+.aviso-atraso {
+  align-items: center;
+  background: var(--color-error-50);
+  border-radius: var(--radius-md);
+  color: var(--color-error-700);
+  display: flex;
+  gap: var(--spacing-2);
+  padding: var(--spacing-2) var(--spacing-3);
 }
 .fotos-lista {
   display: grid;

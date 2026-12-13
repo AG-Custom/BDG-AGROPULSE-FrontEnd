@@ -293,6 +293,8 @@ export function useEmitirNotaPedido(aberto: Ref<boolean>) {
     opcoesPagamento: [
       { label: 'Dinheiro', value: '01' },
       { label: 'Cheque', value: '02' },
+      { label: 'Cartão de crédito', value: '03' },
+      { label: 'Cartão de débito', value: '04' },
       { label: 'Duplicata mercantil', value: '14' },
       { label: 'Boleto', value: '15' },
       { label: 'Depósito bancário', value: '16' },

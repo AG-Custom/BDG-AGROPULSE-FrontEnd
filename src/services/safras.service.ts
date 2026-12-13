@@ -37,6 +37,8 @@ import type {
   SafraDto,
   VisitaTecnicaDto,
   VisitaTecnicaFotoDto,
+  AgendaVisitasDto,
+  MarcarVisitaRealizadaPayload,
 } from 'types/dtos/safras.dto';
 
 export const safrasService = {
@@ -100,8 +102,24 @@ export const safrasService = {
     return api.patch(`/safras/${id}/cancelar`).then(() => undefined);
   },
 
-  listarVisitas(): Promise<VisitaTecnicaDto[]> {
-    return api.get<VisitaTecnicaDto[]>('/safras/visitas-tecnicas').then((r) => r.data);
+  listarVisitas(filtros: { vendedorUsuarioId?: string | null } = {}): Promise<VisitaTecnicaDto[]> {
+    return api
+      .get<VisitaTecnicaDto[]>('/safras/visitas-tecnicas', {
+        params: { vendedorUsuarioId: filtros.vendedorUsuarioId || undefined },
+      })
+      .then((r) => r.data);
+  },
+
+  minhaAgendaVisitas(dias?: number): Promise<AgendaVisitasDto> {
+    return api
+      .get<AgendaVisitasDto>('/safras/visitas-tecnicas/minha-agenda', { params: { dias } })
+      .then((r) => r.data);
+  },
+
+  marcarVisitaRealizada(id: string, payload: MarcarVisitaRealizadaPayload = {}): Promise<VisitaTecnicaDto> {
+    return api
+      .patch<VisitaTecnicaDto>(`/safras/visitas-tecnicas/${id}/realizar`, payload)
+      .then((r) => r.data);
   },
 
   criarVisita(payload: CriarVisitaTecnicaPayload): Promise<VisitaTecnicaDto> {

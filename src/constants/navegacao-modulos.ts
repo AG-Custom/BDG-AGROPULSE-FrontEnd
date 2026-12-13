@@ -905,7 +905,7 @@ export const NAVEGACAO_GRUPOS: GrupoNavegacao[] = [
         id: 'configuracoes',
         label: 'Configurações',
         icon: 'settings',
-        pathPrefixes: ['/usuarios', '/auditoria'],
+        pathPrefixes: ['/usuarios', '/auditoria', '/whatsapp'],
         filhos: [
           {
             label: 'Usuários',
@@ -916,6 +916,11 @@ export const NAVEGACAO_GRUPOS: GrupoNavegacao[] = [
             label: 'Auditoria',
             routeName: 'auditoria',
             permissao: Permissoes.Auditoria.Visualizar,
+          },
+          {
+            label: 'WhatsApp',
+            routeName: 'whatsapp',
+            permissao: Permissoes.WhatsApp.Configurar,
           },
         ],
       },
