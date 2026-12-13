@@ -44,4 +44,42 @@ export const RELATORIOS_ESTOQUE: RelatorioCatalogoItem[] = [
     categoria: RelatorioCategoria.Estoque,
     permissao: Permissoes.Estoque.Visualizar,
   },
+  {
+    id: 'estoque-valorizado',
+    titulo: 'Estoque Valorizado',
+    descricao:
+      'Saldo valorizado a CMP, custo de reposição e preço de venda, por produto ou lote.',
+    icon: 'price_check',
+    routeName: 'relatorio-estoque-valorizado',
+    categoria: RelatorioCategoria.Estoque,
+    exigeVerCustos: true,
+  },
+  {
+    id: 'estoque-cobertura',
+    titulo: 'Cobertura de Estoque',
+    descricao:
+      'Dias de cobertura, giro e situação (ruptura, crítica, excesso) por produto.',
+    icon: 'timelapse',
+    routeName: 'relatorio-estoque-cobertura',
+    categoria: RelatorioCategoria.Estoque,
+  },
+  {
+    id: 'estoque-parados',
+    titulo: 'Produtos Parados',
+    descricao:
+      'Produtos sem saída há meses e o capital empatado em cada faixa.',
+    icon: 'pause_circle',
+    routeName: 'relatorio-estoque-parados',
+    categoria: RelatorioCategoria.Estoque,
+    exigeVerCustos: true,
+  },
+  {
+    id: 'estoque-acuracidade-inventario',
+    titulo: 'Acuracidade de Inventário',
+    descricao:
+      'Divergências entre contagem e sistema nos inventários concluídos.',
+    icon: 'fact_check',
+    routeName: 'relatorio-estoque-acuracidade-inventario',
+    categoria: RelatorioCategoria.Estoque,
+  },
 ];
