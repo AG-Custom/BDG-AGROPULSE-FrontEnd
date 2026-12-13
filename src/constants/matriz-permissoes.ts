@@ -95,22 +95,22 @@ const MATRIZ_VENDEDOR: MatrizPerfil = {
   [AreaAcesso.Contratos]: NivelAcesso.Visualizar,
 };
 
-const MATRIZ_CONSULTOR: MatrizPerfil = {
+const MATRIZ_FISCAL: MatrizPerfil = {
   [AreaAcesso.Cadastros]: NivelAcesso.Visualizar,
   [AreaAcesso.Estoque]: NivelAcesso.Visualizar,
-  [AreaAcesso.Compras]: NivelAcesso.SemAcesso,
-  [AreaAcesso.Vendas]: NivelAcesso.SemAcesso,
-  [AreaAcesso.Producao]: NivelAcesso.Visualizar,
+  [AreaAcesso.Compras]: NivelAcesso.Visualizar,
+  [AreaAcesso.Vendas]: NivelAcesso.Visualizar,
+  [AreaAcesso.Producao]: NivelAcesso.SemAcesso,
   [AreaAcesso.Financeiro]: NivelAcesso.SemAcesso,
-  [AreaAcesso.Fiscal]: NivelAcesso.SemAcesso,
-  [AreaAcesso.Safras]: NivelAcesso.Editar,
+  [AreaAcesso.Fiscal]: NivelAcesso.Configurar,
+  [AreaAcesso.Safras]: NivelAcesso.SemAcesso,
   [AreaAcesso.Logistica]: NivelAcesso.SemAcesso,
   [AreaAcesso.Rh]: NivelAcesso.SemAcesso,
   [AreaAcesso.Manutencao]: NivelAcesso.SemAcesso,
-  [AreaAcesso.Crm]: NivelAcesso.Editar,
+  [AreaAcesso.Crm]: NivelAcesso.SemAcesso,
   [AreaAcesso.Bi]: NivelAcesso.Visualizar,
   [AreaAcesso.Configuracoes]: NivelAcesso.SemAcesso,
-  [AreaAcesso.Contratos]: NivelAcesso.Visualizar,
+  [AreaAcesso.Contratos]: NivelAcesso.SemAcesso,
 };
 
 const MATRIZ_RH: MatrizPerfil = {
@@ -139,7 +139,7 @@ export const MatrizPermissoesPorPerfil: Record<PerfilUsuarioValor, MatrizPerfil>
     [PerfilUsuario.Administrativo]: MATRIZ_ADMINISTRATIVO,
     [PerfilUsuario.Operacional]: MATRIZ_OPERACIONAL,
     [PerfilUsuario.Vendedor]: MATRIZ_VENDEDOR,
-    [PerfilUsuario.Consultor]: MATRIZ_CONSULTOR,
+    [PerfilUsuario.Fiscal]: MATRIZ_FISCAL,
     [PerfilUsuario.Rh]: MATRIZ_RH,
   };
 

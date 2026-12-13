@@ -3,7 +3,7 @@
 Roteiro QA para validar o pacote de gaps (fila de vendas, ciclo de vida do pedido, motor operacional).
 
 **Atualizado:** 2026-07-30  
-**Perfis usados:** Vendedor · Gerente (ou Diretor / Administrador) · Administrativo · Operacional · Consultor
+**Perfis usados:** Vendedor · Gerente (ou Diretor / Administrador) · Administrativo · Operacional · Fiscal
 
 ---
 
@@ -102,7 +102,7 @@ Roteiro QA para validar o pacote de gaps (fila de vendas, ciclo de vida do pedid
 
 | Campo | Valor |
 |-------|-------|
-| **Perfil** | Gerente / Administrativo / Operacional / Consultor (conforme matriz) |
+| **Perfil** | Gerente / Administrativo / Operacional / Fiscal (conforme matriz) |
 | **Pré-condição** | Dados que disparem cada alerta (ver tabela abaixo) |
 | **Ação** | `POST /api/notificacoes/gerar` **ou** aguardar `GerarNotificacoesOperacionaisJob` (1h) |
 | **Checagem** | Menu de notificações / página `/notificacoes` |
@@ -114,12 +114,12 @@ Roteiro QA para validar o pacote de gaps (fila de vendas, ciclo de vida do pedid
 | `ContasVencidas` / `BoletoCliente` | CR aberta vencida | Financeiros (gestão + administrativo) | Contas a receber |
 | `ContasVencer3Dias` / `7` / `15` | CR com vencimento na janela | Idem | Contas a receber |
 | `BoletoFornecedor` | CP vencendo em ≤ 2 dias ou vencida | Financeiros | Contas a pagar |
-| `AniversarioCliente` | Cliente com aniversário em ≤ 7 dias | CRM comerciais + Consultor | Cliente / carteira |
+| `AniversarioCliente` | Cliente com aniversário em ≤ 7 dias | CRM comerciais | Cliente / carteira |
 | `AniversariantesCarteira` | Idem + `vendedorUsuarioId` no cliente | Vendedor da carteira (+ gestão) | Cliente |
-| `ClienteSemComprar` | Último faturamento além de `prazoRecompra` (default 25d) | CRM comerciais + Consultor (+ cópia ao vendedor) | Cliente |
+| `ClienteSemComprar` | Último faturamento além de `prazoRecompra` (default 25d) | CRM comerciais (+ cópia ao vendedor) | Cliente |
 | `ContingenciaSefaz` | Contingência fiscal ativa na unidade | Gestão + Operacional (**sem** Administrativo) | `/fiscal/contingencia` |
-| `RecomendacaoPendente` | Recomendação agronômica com status `Pendente` | Diretor, Admin, Gerente, **Consultor** | `/safras/recomendacoes` |
-| `OsAgricolaAtrasada` | OS agrícola `Aberta`/`EmAndamento` com prazo vencido | Diretor, Admin, Gerente, **Consultor** | `/safras/ordens-servico` |
+| `RecomendacaoPendente` | Recomendação agronômica com status `Pendente` | Diretor, Admin, Gerente | `/safras/recomendacoes` |
+| `OsAgricolaAtrasada` | OS agrícola `Aberta`/`EmAndamento` com prazo vencido | Diretor, Admin, Gerente | `/safras/ordens-servico` |
 | `SaldoMinimoCaixa` | Caixa/conta da unidade com `saldoAtual <= saldoMinimo` | Financeiros + **Operacional** | `/financeiro/caixas` |
 
 ### Contrato backend (tipos novos)
@@ -135,7 +135,7 @@ O FE já aceita e filtra `RecomendacaoPendente`, `OsAgricolaAtrasada` e `SaldoMi
 | **Vendedor** | `EstoqueMinimo`, `ValidadeProxima`, `BoletoFornecedor`, `ContasVencer*`, `ContasVencidas` (broadcast financeiro), `ContingenciaSefaz`, `RecomendacaoPendente`, `OsAgricolaAtrasada`, `SaldoMinimoCaixa` |
 | **Administrativo** | `PosVenda`, `ClienteSemComprar`, `AniversarioCliente`, `DataComemorativa` (tipos CRM comerciais), `ContingenciaSefaz`, tipos de safras |
 | **Operacional** | Financeiro de boletos/contas (`Boleto*`, `Contas*`), CRM comercial (`PosVenda`, aniversário, sem comprar); **pode** ver `SaldoMinimoCaixa`, estoque e SEFAZ |
-| **Consultor** | Financeiro, estoque broadcast, SEFAZ; **pode** ver CRM carteira + `RecomendacaoPendente` / `OsAgricolaAtrasada` |
+| **Fiscal** | Financeiro, estoque, CRM comercial, tipos de safras; **pode** ver `ContingenciaSefaz`, `NotaFiscalPendente` e `CertificadoVencendo` |
 
 Validar: logar com cada perfil → `GET /api/notificacoes` / menu → confirmar ausência.
 

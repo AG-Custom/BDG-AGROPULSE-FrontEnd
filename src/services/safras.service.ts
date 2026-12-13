@@ -110,9 +110,11 @@ export const safrasService = {
       .then((r) => r.data);
   },
 
-  minhaAgendaVisitas(dias?: number): Promise<AgendaVisitasDto> {
+  minhaAgendaVisitas(dias?: number, vendedorUsuarioId?: string | null): Promise<AgendaVisitasDto> {
     return api
-      .get<AgendaVisitasDto>('/safras/visitas-tecnicas/minha-agenda', { params: { dias } })
+      .get<AgendaVisitasDto>('/safras/visitas-tecnicas/minha-agenda', {
+        params: { dias, vendedorUsuarioId: vendedorUsuarioId || undefined },
+      })
       .then((r) => r.data);
   },
 

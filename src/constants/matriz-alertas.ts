@@ -51,7 +51,6 @@ const PERFIS_CARTEIRA = [
   PerfilUsuario.Administrador,
   PerfilUsuario.Gerente,
   PerfilUsuario.Vendedor,
-  PerfilUsuario.Consultor,
 ] as const;
 
 export const MatrizAlertas: Record<NotificacaoTipoValor, PoliticaAlerta> = {
@@ -66,12 +65,11 @@ export const MatrizAlertas: Record<NotificacaoTipoValor, PoliticaAlerta> = {
       PerfilUsuario.Administrador,
       PerfilUsuario.Gerente,
       PerfilUsuario.Vendedor,
-      PerfilUsuario.Consultor,
-    ],
+        ],
   },
   [NotificacaoTipo.DataComemorativa]: {
     area: AreaAcesso.Crm,
-    perfisPermitidos: [...PERFIS_COMERCIAIS, PerfilUsuario.Consultor],
+    perfisPermitidos: [...PERFIS_COMERCIAIS],
   },
   [NotificacaoTipo.ClienteSemComprar]: {
     area: AreaAcesso.Crm,
@@ -80,15 +78,13 @@ export const MatrizAlertas: Record<NotificacaoTipoValor, PoliticaAlerta> = {
       PerfilUsuario.Administrador,
       PerfilUsuario.Gerente,
       PerfilUsuario.Vendedor,
-      PerfilUsuario.Consultor,
-    ],
+        ],
   },
   [NotificacaoTipo.AniversariantesCarteira]: {
     area: AreaAcesso.Crm,
     perfisPermitidos: [
       PerfilUsuario.Vendedor,
-      PerfilUsuario.Consultor,
-      PerfilUsuario.Diretor,
+          PerfilUsuario.Diretor,
       PerfilUsuario.Administrador,
       PerfilUsuario.Gerente,
     ],
@@ -193,15 +189,16 @@ export const MatrizAlertas: Record<NotificacaoTipoValor, PoliticaAlerta> = {
       PerfilUsuario.Administrador,
       PerfilUsuario.Gerente,
       PerfilUsuario.Operacional,
+      PerfilUsuario.Fiscal,
     ],
   },
   [NotificacaoTipo.NotaFiscalPendente]: {
     area: AreaAcesso.Fiscal,
-    perfisPermitidos: PERFIS_GESTAO,
+    perfisPermitidos: [...PERFIS_GESTAO, PerfilUsuario.Fiscal],
   },
   [NotificacaoTipo.CertificadoVencendo]: {
     area: AreaAcesso.Fiscal,
-    perfisPermitidos: PERFIS_GESTAO,
+    perfisPermitidos: [...PERFIS_GESTAO, PerfilUsuario.Fiscal],
   },
   [NotificacaoTipo.RecomendacaoPendente]: {
     area: AreaAcesso.Safras,
@@ -209,8 +206,7 @@ export const MatrizAlertas: Record<NotificacaoTipoValor, PoliticaAlerta> = {
       PerfilUsuario.Diretor,
       PerfilUsuario.Administrador,
       PerfilUsuario.Gerente,
-      PerfilUsuario.Consultor,
-    ],
+        ],
   },
   [NotificacaoTipo.OsAgricolaAtrasada]: {
     area: AreaAcesso.Safras,
@@ -218,8 +214,7 @@ export const MatrizAlertas: Record<NotificacaoTipoValor, PoliticaAlerta> = {
       PerfilUsuario.Diretor,
       PerfilUsuario.Administrador,
       PerfilUsuario.Gerente,
-      PerfilUsuario.Consultor,
-    ],
+        ],
   },
   [NotificacaoTipo.ContratoVencendo]: {
     area: AreaAcesso.Contratos,

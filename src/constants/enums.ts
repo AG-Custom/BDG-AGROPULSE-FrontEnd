@@ -76,8 +76,8 @@ export const PerfilUsuario = {
   Diretor: 'Diretor',
   Gerente: 'Gerente',
   Vendedor: 'Vendedor',
-  Consultor: 'Consultor',
   Administrativo: 'Administrativo',
+  Fiscal: 'Fiscal',
   Operacional: 'Operacional',
   Rh: 'Rh',
   Administrador: 'Administrador',
@@ -89,8 +89,8 @@ export const PerfilUsuarioOpcoes = [
   { label: 'Diretor (CEO)', value: PerfilUsuario.Diretor },
   { label: 'Gerente', value: PerfilUsuario.Gerente },
   { label: 'Vendedor externo', value: PerfilUsuario.Vendedor },
-  { label: 'Consultor técnico', value: PerfilUsuario.Consultor },
   { label: 'Administrativo (Financeiro)', value: PerfilUsuario.Administrativo },
+  { label: 'Fiscal', value: PerfilUsuario.Fiscal },
   { label: 'Operacional / Vendedor interno (Loja)', value: PerfilUsuario.Operacional },
   { label: 'RH', value: PerfilUsuario.Rh },
   { label: 'Administrador (legado)', value: PerfilUsuario.Administrador },
@@ -106,13 +106,9 @@ export function isPerfilUsuarioGlobal(perfil: PerfilUsuarioValor): boolean {
   );
 }
 
-/** Perfis elegíveis como vendedor/carteira: externo, consultor técnico e operacional (balcão). */
+/** Perfis elegíveis como vendedor/carteira: externo e operacional (balcão). */
 export function isPerfilCarteiraVendedor(perfil: PerfilUsuarioValor): boolean {
-  return (
-    perfil === PerfilUsuario.Vendedor ||
-    perfil === PerfilUsuario.Consultor ||
-    perfil === PerfilUsuario.Operacional
-  );
+  return perfil === PerfilUsuario.Vendedor || perfil === PerfilUsuario.Operacional;
 }
 
 export const ColaboradorStatus = {

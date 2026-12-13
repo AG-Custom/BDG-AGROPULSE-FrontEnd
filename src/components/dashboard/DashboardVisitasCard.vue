@@ -1,7 +1,7 @@
 <template>
   <agro-card :class="{ 'visitas-card--atraso': atrasadas.length > 0 }">
     <div class="secao-header">
-      <div class="text-subtitle1">Minhas visitas</div>
+      <div class="text-subtitle1">{{ vendedorUsuarioId ? 'Visitas do vendedor' : 'Minhas visitas' }}</div>
       <agro-btn
         flat
         dense
@@ -48,6 +48,7 @@
           </q-item-section>
           <q-item-section side class="visita-acoes">
             <agro-btn
+              v-if="!vendedorUsuarioId"
               flat
               dense
               color="primary"
@@ -83,7 +84,9 @@ import { useFazendas } from 'composables/useFazendas';
 import { TipoVisitaTecnicaOpcoes } from 'constants/enums';
 import type { VisitaTecnicaDto } from 'types/dtos/safras.dto';
 import { formatarData } from 'utils/formatters';
-import { computed, onMounted } from 'vue';
+import { computed, onMounted, watch } from 'vue';
+
+const props = defineProps<{ vendedorUsuarioId?: string | null }>();
 
 const { agenda, carregando, salvandoId, carregar, marcarRealizada } = useAgendaVisitas();
 const { clientes, carregar: carregarClientes } = useClientes();
@@ -117,8 +120,13 @@ function titulo(visita: VisitaTecnicaDto): string {
   return partes.filter(Boolean).join(' · ') || 'Visita sem cliente';
 }
 
+watch(
+  () => props.vendedorUsuarioId,
+  (vendedor) => void carregar(undefined, vendedor),
+);
+
 onMounted(() => {
-  void carregar();
+  void carregar(undefined, props.vendedorUsuarioId);
   void carregarClientes();
   void carregarFazendas();
 });
