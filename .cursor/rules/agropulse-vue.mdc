@@ -20,9 +20,11 @@ alwaysApply: false
 ## Composables
 
 - Prefixo `use`, arquivo `use{Nome}.ts`
-- Facade sobre stores via `storeToRefs`
-- Feedback UI (Notify) e navegação pós-ação aqui — não em store/service
-- Sem HTTP direto — delegar à store
+- Chama o service e mantém o estado da feature: `ref`/`shallowRef`, `carregando`, `salvando`
+- Erro: `useTratarErroFormulario()`; aviso: `useNotificacao()`; navegação pós-ação também aqui
+- Estado global (`auth`, `notificacao`, `onboarding`, `plataforma`) via `storeToRefs`
+- Sem `boot/axios` direto
+- Confirmação: `messageService.confirmar()`; ação irreversível: `messageService.confirmarDestrutivo()`
 
 ## Exemplo correto
 
@@ -41,4 +43,4 @@ import { api } from 'boot/axios'; // ❌ PROIBIDO
 </script>
 ```
 
-Ver `docs/ai/single-responsibility.md`.
+Ver `docs/ai/architecture.md`.

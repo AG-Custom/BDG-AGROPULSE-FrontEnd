@@ -42,7 +42,7 @@ Primeiro carregamento: `AgroTableSkeleton` no lugar da tabela; recargas usam `:l
   </template>
 
   <template #no-data>
-    <app-empty-state icon="inventory_2" titulo="Nenhum produto" />
+    <empty-state icon="inventory_2" titulo="Nenhum produto" />
   </template>
 </q-table>
 ```
@@ -187,7 +187,7 @@ Labels: `text-caption`.
 <q-chip dense outline color="primary" label="Soja" />
 ```
 
-Cores por categoria de domínio (cultura, status, região) — mapear em `constants/tags.ts`.
+Para status use `AgroBadge`, não chip.
 
 ---
 

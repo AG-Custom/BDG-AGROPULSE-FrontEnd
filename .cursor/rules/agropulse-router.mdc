@@ -9,8 +9,10 @@ alwaysApply: false
 ## Regras obrigatorias
 
 - **NUNCA** registrar dois layouts diferentes no mesmo `path` (ex.: dois `path: '/'`)
-- **SEMPRE** rotas auth em paths dedicados: `/login`, `/cadastro`, `/confirm-email`
+- **SEMPRE** rotas auth em paths dedicados: `/login`, `/confirm-email`, `/primeiro-acesso`
 - **SEMPRE** usar `meta.layout: 'auth' | 'main'` nas rotas com layout
+- **SEMPRE** `meta.permissao` em rota de módulo e item correspondente em `constants/navegacao-modulos.ts`
+- **NUNCA** recriar `/cadastro` ou onboarding público: empresa nova só pelo console da plataforma
 - **SEMPRE** `App.vue` com `:key` baseado em `meta.layout`
 - **SEMPRE** `:key="$route.name"` no `<router-view>` dentro de layouts
 - **SEMPRE** redirecionar apos login com `router.replace({ name: 'dashboard' })`
@@ -23,6 +25,6 @@ Ver `docs/ai/troubleshooting.md` — NAV-001, NAV-002.
 
 ```
 App.vue (key por meta.layout)
-├── AuthLayout  → /login, /cadastro, /confirm-email
+├── AuthLayout  → /login, /confirm-email, /primeiro-acesso
 └── MainLayout  → / (dashboard)
 ```

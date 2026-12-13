@@ -20,9 +20,9 @@ Formato de cada entrada:
 
 | | |
 |---|---|
-| **Sintoma** | Clicar em link interno (`Cadastre-se`, após login, etc.) mostra tela branca. F5 carrega a página corretamente. |
+| **Sintoma** | Clicar em link interno ou entrar no sistema mostra tela branca. F5 carrega a página corretamente. |
 | **Causa** | Vue Router **reutiliza** componentes de layout quando a rota muda mas o componente pai é o mesmo (ou quando duas rotas compartilham `path: '/'`). O `<router-view>` não remonta o filho. Com Quasar `q-layout`, o problema é mais visível. |
-| **Solução** | 1. **Nunca** ter dois route records com o mesmo `path` apontando para layouts diferentes.<br>2. Usar paths exclusivos: `/login`, `/cadastro`, `/` (dashboard).<br>3. Adicionar `:key` nos `router-view`:<br>&nbsp;&nbsp;• `App.vue` → key por `meta.layout` (`auth` \| `main`)<br>&nbsp;&nbsp;• `AuthLayout.vue` / `MainLayout.vue` → key por `$route.name` |
+| **Solução** | 1. **Nunca** ter dois route records com o mesmo `path` apontando para layouts diferentes.<br>2. Usar paths exclusivos: `/login`, `/confirm-email`, `/primeiro-acesso`, `/` (dashboard).<br>3. Adicionar `:key` nos `router-view`:<br>&nbsp;&nbsp;• `App.vue` → key por `meta.layout` (`auth` \| `main`)<br>&nbsp;&nbsp;• `AuthLayout.vue` / `MainLayout.vue` → key por `$route.name` |
 | **Prevenção** | Ao criar rotas, cada layout distinto deve ter path único ou `meta.layout` + key no `App.vue`. Ver `src/router/routes.ts` e `src/App.vue`. |
 | **Status** | ✅ Corrigido em 2026-07-05 |
 
@@ -37,7 +37,7 @@ Formato de cada entrada:
 
 ```typescript
 // routes.ts — meta.layout distingue auth vs main
-meta: { layout: 'auth' }  // rotas /login, /cadastro, /confirm-email
+meta: { layout: 'auth' }  // /login, /confirm-email, /primeiro-acesso
 meta: { layout: 'main' }  // rota /
 ```
 
@@ -55,7 +55,7 @@ meta: { layout: 'main' }  // rota /
 
 ---
 
-### NAV-003 — Usuário autenticado acessa /login ou /cadastro
+### NAV-003 — Usuário autenticado acessa /login
 
 | | |
 |---|---|
@@ -69,65 +69,57 @@ meta: { layout: 'main' }  // rota /
 
 ## API e HTTP
 
-### API-001 — Chamada vai para `/auth/login` em vez de `/api/auth/login`
+### API-001 — 404 porque falta `/api` na URL
 
 | | |
 |---|---|
-| **Sintoma** | Network tab mostra `https://localhost:7206/auth/login` → 404. |
-| **Causa** | `VITE_API_URL` ou fallback do axios sem sufixo `/api`. |
-| **Solução** | `VITE_API_URL=https://localhost:7206/api` no `.env.local`. Fallback em `boot/axios.ts` deve incluir `/api`. Services usam paths relativos: `/auth/login`. |
-| **Prevenção** | URL base = host + prefixo `/api`. Endpoints nos services **sem** repetir `api/`. |
-| **Status** | ✅ Corrigido em 2026-07-05 |
+| **Sintoma** | A aba Network mostra `/auth/login` em vez de `/api/auth/login`. |
+| **Causa** | `VITE_API_URL` sem o sufixo `/api`. |
+| **Solução** | Em dev, `VITE_API_URL=/api` no `.env.local`: o proxy do Vite repassa para `https://localhost:7206`. Com URL absoluta, inclua `/api` no fim. |
+| **Prevenção** | Nos services o path não repete `/api`. |
 
 ---
 
-### API-002 — Erro de conexão / CORS
+### API-002 — Erro de conexão, CORS ou certificado em dev
 
 | | |
 |---|---|
-| **Sintoma** | Toast "Não foi possível conectar à API". Console: CORS blocked. |
-| **Causa** | Backend não permite origem do frontend (`http://localhost:9000`). |
-| **Solução** | Configurar CORS no backend para a origem do Vite. Alternativa dev: proxy no `vite.config.ts`. |
-| **Prevenção** | Documentar origens permitidas no backend. |
-| **Status** | ⚠️ Depende de config backend |
-
----
-
-### API-003 — Certificado HTTPS inválido (localhost)
-
-| | |
-|---|---|
-| **Sintoma** | Falha de rede ao chamar `https://localhost:7206`. |
-| **Causa** | Certificado self-signed não confiável pelo browser. |
-| **Solução** | Aceitar certificado no browser acessando a API diretamente, ou usar HTTP em dev, ou proxy Vite com `secure: false`. |
-| **Prevenção** | `.env.local` com URL correta para ambiente dev. |
-| **Status** | ⚠️ Ambiente local |
+| **Sintoma** | "Não foi possível conectar à API". Console com CORS ou falha de certificado. |
+| **Causa** | Backend parado, ou `VITE_API_URL` com URL absoluta, que pula o proxy. |
+| **Solução** | Subir a API e usar `VITE_API_URL=/api`. O proxy do `vite.config.ts` ignora o certificado local (`secure: false`) e evita CORS. |
 
 ---
 
 ## Autenticação
 
-### AUTH-001 — Login ok mas dashboard bloqueado por permissão
+### AUTH-001 — Tela ou item de menu some para um perfil
 
 | | |
 |---|---|
-| **Sintoma** | Autenticado mas redirect loop ou página vazia. |
-| **Causa** | `possuiPermissao` falha — login não retorna permissões; mapper usa default temporário. |
-| **Solução** | Integrar `/auth/me` para permissões reais, ou garantir mapper em `utils/auth.mapper.ts` inclui permissões necessárias. |
-| **Prevenção** | Após login, sincronizar usuário com endpoint `/auth/me` quando disponível. |
-| **Status** | ⚠️ Temporário — aguarda `/auth/me` |
+| **Sintoma** | A rota redireciona para o dashboard, ou o item não aparece no menu. |
+| **Causa** | O perfil não alcança a permissão. O front calcula os slugs pela matriz de `constants/matriz-permissoes.ts`. |
+| **Solução** | Conferir o nível do perfil na área e o slug em `meta.permissao`. Se a matriz do backend mudou, espelhar aqui. |
+| **Prevenção** | Alterar as duas matrizes no mesmo trabalho. |
 
 ---
 
-### AUTH-002 — Link de confirmação de e-mail aponta para porta errada
+### AUTH-002 — Link de e-mail abre a porta errada
 
 | | |
 |---|---|
-| **Sintoma** | Link do e-mail abre app errada ou 404. |
-| **Causa** | Backend envia `http://localhost:3000/confirm-email` mas frontend roda na **9000**. |
-| **Solução** | Configurar URL do frontend no backend: `http://localhost:9000/confirm-email?userId=...&token=...` |
-| **Prevenção** | Variável de ambiente no backend para `FrontendBaseUrl`. |
-| **Status** | ⚠️ Config backend |
+| **Sintoma** | O link de confirmação ou de primeiro acesso abre outro endereço. |
+| **Causa** | `Auth:FrontendBaseUrl` do backend não aponta para o front. O padrão é `http://localhost:9000`. |
+| **Solução** | Ajustar `Auth:FrontendBaseUrl` no ambiente. |
+
+---
+
+### AUTH-004 — 403 com a área liberada na matriz
+
+| | |
+|---|---|
+| **Sintoma** | A tela abre, mas a ação responde 403. Ex.: perfil Fiscal ao emitir ou cancelar nota. |
+| **Causa** | Algumas operações exigem o papel `Administrador` (perfis Diretor e Administrador), além da área. |
+| **Solução** | Conferir a seção "Papel `Administrador`" de `../new_agropulse_backend/api-contract/permissoes.md`. Se a regra deve mudar, é no backend. |
 
 ---
 
@@ -205,17 +197,6 @@ Ao resolver um bug recorrente, adicione entrada neste arquivo:
 ```
 
 Categorias: `NAV`, `API`, `AUTH`, `UI`, `ENV`.
-
----
-
-## Histórico (Changelog)
-
-| Data | ID | Descrição |
-|---|---|---|
-| 2026-07-05 | NAV-001 | Tela branca login ↔ cadastro — rotas unificadas + key |
-| 2026-07-05 | NAV-002 | Tela branca pós-login — paths dedicados + meta.layout + replace |
-| 2026-07-05 | API-001 | Base URL sem `/api` — fallback corrigido |
-| 2026-07-05 | AUTH-003 | Fluxo completo cadastro → confirmação → onboarding → dashboard |
 
 ---
 

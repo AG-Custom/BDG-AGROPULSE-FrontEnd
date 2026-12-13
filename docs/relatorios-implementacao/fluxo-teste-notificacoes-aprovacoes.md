@@ -172,4 +172,4 @@ Validar: logar com cada perfil → `GET /api/notificacoes` / menu → confirmar 
 - Contrato: `new_agropulse_backend/api-contract/notificacoes.md`  
 - Matriz FE: `src/constants/matriz-alertas.ts`  
 - Fila: `GET /api/aprovacoes` · decisão: `POST /api/pedidos-venda/{id}/aprovar|recusar`  
-- Relatório módulo: [vendas-pedidos-OK.md](./vendas-pedidos-OK.md)
+- Estado dos módulos: [estado-dos-modulos.md](../estado-dos-modulos.md)

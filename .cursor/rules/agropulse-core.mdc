@@ -5,7 +5,7 @@ alwaysApply: true
 
 # AgroPulse Frontend — Regras Centrais
 
-Documentação completa em `docs/ai/`. Leia antes de gerar código.
+Detalhes e exemplo completo em `docs/ai/architecture.md`.
 
 ## Stack
 
@@ -14,8 +14,10 @@ Vue 3 (Composition API + `<script setup>`) · Quasar · Pinia · Vue Router · A
 ## Fluxo obrigatório de dados
 
 ```
-Component/Page → Composable → Store → Service → boot/axios → API
+Page/Component → Composable → Service → boot/axios → API
 ```
+
+O composable chama o service e guarda o estado da tela. Store Pinia só para estado global: `auth`, `notificacao`, `onboarding`, `plataforma`.
 
 ## Proibições críticas
 
@@ -24,7 +26,7 @@ Component/Page → Composable → Store → Service → boot/axios → API
 - **NUNCA** colocar Notify/router em stores
 - **NUNCA** hardcodar regra de negócio no frontend (match, cálculo fiscal, validação de domínio, elegibilidade, status transitions, etc.) — a fonte da verdade é o **backend** (`new_agropulse_backend`). O FE só consome o resultado da API e cuida de UX (exibir hint, empty state, loading). Se a regra faltar no BE, **atualize o BE** (e `api-contract/`) antes ou junto do FE.
 - **NUNCA** usar `any` sem justificativa
-- **NUNCA** duplicar lógica — extrair composable, util ou store
+- **NUNCA** duplicar lógica — extrair composable ou util
 - **NUNCA** usar caminhos relativos longos — usar aliases (`composables/`, `types/`, etc.)
 
 ## Obrigações
@@ -34,7 +36,9 @@ Component/Page → Composable → Store → Service → boot/axios → API
 - **SEMPRE** nomes: `{Dominio}Page.vue`, `{dominio}.service.ts`, `use{Nome}.ts`
 - **SEMPRE** reutilizar composables existentes (`useAuth`, `useNotificacao`, `useTratarErroFormulario`)
 - **SEMPRE** componentes pequenos (~150 linhas max) — dividir se maior
-- **SEMPRE** guards de auth em `router/index.ts`, permissões via `constants/permissoes.ts`
+- **SEMPRE** guards de auth em `router/index.ts`; rota protegida com `meta.permissao` de `constants/permissoes.ts`
+- **SEMPRE** botão ou seção condicionado a permissão via `usePermissao()`; custo e margem via `useVerCustos()` — nunca `if (perfil === …)`
+- **SEMPRE** manter `constants/matriz-permissoes.ts` igual à matriz do backend
 
 ## Onde colocar cada coisa
 
@@ -45,15 +49,18 @@ Component/Page → Composable → Store → Service → boot/axios → API
 | Lógica reativa | `composables/use{Nome}.ts` |
 | Estado global | `stores/{dominio}.store.ts` |
 | Chamada API | `services/{dominio}.service.ts` |
-| Tipos domínio | `types/entidades/` |
-| Tipos HTTP | `types/api/` |
+| DTOs da API | `types/dtos/{dominio}.dto.ts` |
+| Envelope e erro HTTP | `types/api/` |
+| Tipo de domínio diferente do DTO | `types/entidades/` |
+| DTO ↔ formulário | `utils/mappers/` |
 | Funções puras | `utils/` |
 | Constantes | `constants/` |
 
 ## Docs detalhadas
 
-- `docs/ai/architecture.md`
-- `docs/ai/folder-structure.md`
-- `docs/ai/single-responsibility.md`
-- `docs/ai/api.md` — inclui caminho do **contrato backend**: `new_agropulse_backend/api-contract/`
-- `docs/ai/cursor.rules.md`
+- `docs/ai/architecture.md` — camadas, pastas, permissões, feature de exemplo
+- `docs/ai/api.md` — cliente HTTP, erros, services
+- `docs/ai/troubleshooting.md` — problemas conhecidos
+- `docs/ai/design-system/` — tokens, componentes, formulários
+- `docs/estado-dos-modulos.md` — o que é real, simulado ou fora do escopo
+- `../new_agropulse_backend/api-contract/` — contrato da API
