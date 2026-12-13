@@ -53,4 +53,31 @@ export const RELATORIOS_VENDAS: RelatorioCatalogoItem[] = [
     categoria: RelatorioCategoria.Vendas,
     permissao: Permissoes.DevolucoesVenda.Visualizar,
   },
+  {
+    id: 'vendas-por-periodo',
+    titulo: 'Vendas por Período',
+    descricao:
+      'Pedidos faturados e vendas do PDV por dia, mês ou ano-safra, com ticket médio.',
+    icon: 'date_range',
+    routeName: 'relatorio-vendas-por-periodo',
+    categoria: RelatorioCategoria.Vendas,
+  },
+  {
+    id: 'vendas-por-condicao-pagamento',
+    titulo: 'Vendas por Condição de Pagamento',
+    descricao:
+      'Valor, participação e prazo médio por condição e forma de pagamento.',
+    icon: 'credit_card',
+    routeName: 'relatorio-vendas-por-condicao-pagamento',
+    categoria: RelatorioCategoria.Vendas,
+  },
+  {
+    id: 'carteira-pedidos',
+    titulo: 'Carteira de Pedidos a Entregar',
+    descricao:
+      'Pedidos aprovados ou faturados ainda não entregues, por idade, cliente e produto.',
+    icon: 'local_shipping',
+    routeName: 'relatorio-vendas-carteira-pedidos',
+    categoria: RelatorioCategoria.Vendas,
+  },
 ];
