@@ -36,6 +36,7 @@ export interface ItemConversaoNfe {
   produtoId: string;
   quantidadeRecebida: string;
   custoUnitario: string;
+  unidade?: string;
   fatorDivisaoNfe: number;
   quantidadeEstoque: number | null;
   custoUnitarioEstoque: number | null;
@@ -255,6 +256,7 @@ export function useRecebimentosCompra() {
             produtoId: item.produtoId || null,
             quantidade,
             custoUnitario,
+            unidade: item.unidade || null,
           });
           conversoesAplicadas.set(item.chave, assinatura);
           item.fatorDivisaoNfe = resultado.fatorDivisaoNfe;

@@ -248,6 +248,8 @@ export interface ConverterQuantidadeNfePayload {
   produtoId?: string | null;
   quantidade: number;
   custoUnitario: number;
+  /** uCom do item na nota; se for a unidade de estoque do produto, o backend usa fator 1. */
+  unidade?: string | null;
 }
 
 export interface ConverterQuantidadeNfeDto {

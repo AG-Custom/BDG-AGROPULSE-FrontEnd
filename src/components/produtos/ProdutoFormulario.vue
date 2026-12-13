@@ -161,7 +161,7 @@
           type="number"
           min="0"
           step="any"
-          hint="Multiplica a quantidade da nota na entrada"
+          hint="Ex.: 20 se a nota vem em CX de 20 L e o estoque é em L. Nota já na unidade de estoque não é convertida."
           :readonly="somenteLeitura"
         />
       </div>

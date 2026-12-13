@@ -466,7 +466,8 @@ function sincronizarItens(): void {
     const nfe = nfeItens.find((candidato) => candidato.codigoProdutoXml === item.codigoProdutoXml)
       ?? nfeItens[index];
     const produto = produtos.value.find((p) => p.id === item.produtoId);
-    const custo = item.custoUnitario;
+    // Preço é por unidade de estoque: usa o custo convertido pelo backend (ex.: R$ 400/CX → R$ 20/L).
+    const custo = custoEstoqueDoItem(nfe, item);
     const margem = produto?.margemMinimaPercentual ?? null;
     const preco =
       produto?.precoVenda
@@ -563,15 +564,30 @@ async function atualizarFiscalCadastro(item: ItemForm): Promise<void> {
   }
 }
 
+function custoEstoqueDoItem(
+  nfe: { produtoId?: string | null; quantidade: number; custoUnitarioEstoque: number } | undefined,
+  item: { produtoId: string; quantidadeRecebida: number; custoUnitario: number },
+): number {
+  if (recebimento.value?.origem !== 'Xml') return item.custoUnitario;
+  return nfe && nfe.produtoId === item.produtoId && nfe.quantidade === item.quantidadeRecebida
+    ? nfe.custoUnitarioEstoque
+    : item.custoUnitario;
+}
+
+/** Custo por unidade de estoque (vem do backend); o custo da nota só vale quando não há conversão. */
+function custoBasePreco(item: ItemForm): number {
+  return item.custoUnitarioEstoque ?? parseMascaraMoeda(item.custoUnitario) ?? 0;
+}
+
 function onMargemChange(item: ItemForm): void {
-  const custo = parseMascaraMoeda(item.custoUnitario) ?? 0;
+  const custo = custoBasePreco(item);
   const margem = Number(item.margemLucro);
   if (!Number.isFinite(margem) || custo <= 0) return;
   item.precoVenda = formatarMoedaParaInput(custo * (1 + margem / 100));
 }
 
 function onPrecoChange(item: ItemForm): void {
-  const custo = parseMascaraMoeda(item.custoUnitario) ?? 0;
+  const custo = custoBasePreco(item);
   const preco = parseMascaraMoeda(item.precoVenda) ?? 0;
   if (custo <= 0 || preco <= 0) return;
   item.margemLucro = String((((preco / custo) - 1) * 100).toFixed(2));
@@ -679,7 +695,7 @@ async function confirmarRecebimento(): Promise<void> {
       .map((i) => ({
         produtoId: i.produtoId,
         tipoCusto: i.tipoCusto,
-        custoUnitario: parseMascaraMoeda(i.custoUnitario),
+        custoUnitario: custoBasePreco(i),
         margemLucroPercentual: i.margemLucro ? Number(i.margemLucro) : null,
         precoVenda: parseMascaraMoeda(i.precoVenda),
       })),
