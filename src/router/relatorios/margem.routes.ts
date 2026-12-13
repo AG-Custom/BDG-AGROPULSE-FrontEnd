@@ -12,4 +12,24 @@ export const relatoriosMargemRoutes: RouteRecordRaw[] = [
       permissao: Permissoes.Relatorios.Visualizar,
     },
   },
+  {
+    path: 'relatorios/margem/rentabilidade',
+    name: 'relatorio-margem-rentabilidade',
+    component: () => import('pages/relatorios/margem/RelatorioMargemRentabilidadePage.vue'),
+    meta: {
+      breadcrumb: 'navegacao.relatorioMargemRentabilidade',
+      breadcrumbPais: ['navegacao.relatorios'],
+      permissao: Permissoes.Relatorios.Visualizar,
+    },
+  },
+  {
+    path: 'relatorios/margem/preco-medio',
+    name: 'relatorio-margem-preco-medio',
+    component: () => import('pages/relatorios/margem/RelatorioMargemPrecoMedioPage.vue'),
+    meta: {
+      breadcrumb: 'navegacao.relatorioMargemPrecoMedio',
+      breadcrumbPais: ['navegacao.relatorios'],
+      permissao: Permissoes.Relatorios.Visualizar,
+    },
+  },
 ];
