@@ -1,5 +1,6 @@
 import type { ExportacaoFormatoValor } from 'constants/enums';
 import { api } from 'services/api';
+import { exportarBlob } from 'services/relatorios/exportar';
 import type {
   AlertaGerencialDto,
   ComissaoRepasseItemDto,
@@ -30,19 +31,6 @@ import type {
   PeriodoRelatorioParams,
   RentabilidadeParams,
 } from 'types/dtos/relatorio.dto';
-
-function exportarBlob(
-  path: string,
-  formato: ExportacaoFormatoValor,
-  params?: Record<string, unknown>,
-): Promise<Blob> {
-  return api
-    .get<Blob>(path, {
-      params: { ...params, exportar: formato },
-      responseType: 'blob',
-    })
-    .then((r) => r.data);
-}
 
 export const relatorioService = {
   curvaAbcLucratividade(

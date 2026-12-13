@@ -2,46 +2,60 @@
   <q-page class="agro-page">
     <app-page-header
       titulo="Relatórios"
-      subtitulo="Catálogo de análises gerenciais, comerciais e financeiras."
+      subtitulo="Central de análises: todos os relatórios do sistema por categoria."
     />
 
     <section class="agro-section">
       <div class="agro-filter-bar relatorios-hub__filtro">
-        <q-btn-toggle
-          v-model="categoria"
-          unelevated
-          toggle-color="primary"
-          :options="toggleOpcoes"
-        />
+        <q-input
+          v-model="busca"
+          outlined
+          dense
+          clearable
+          debounce="200"
+          placeholder="Buscar relatório por título ou descrição"
+          class="relatorios-hub__busca"
+        >
+          <template #prepend>
+            <q-icon name="search" />
+          </template>
+        </q-input>
       </div>
 
+      <q-tabs
+        v-model="categoria"
+        dense
+        no-caps
+        align="left"
+        inline-label
+        mobile-arrows
+        outside-arrows
+        active-color="primary"
+        indicator-color="primary"
+        class="relatorios-hub__tabs"
+      >
+        <q-tab
+          v-for="op in RelatorioCategoriaOpcoes"
+          :key="op.value"
+          :name="op.value"
+          :icon="op.icon"
+          :label="op.label"
+        />
+      </q-tabs>
+
       <div class="relatorios-hub__grid">
-        <button
+        <relatorio-catalogo-card
           v-for="item in itensVisiveis"
           :key="item.id"
-          type="button"
-          class="relatorios-hub__card"
-          @click="abrir(item.routeName)"
-        >
-          <div class="relatorios-hub__card-topo">
-            <q-icon :name="item.icon" size="28px" class="relatorios-hub__icon" />
-            <q-badge
-              v-if="item.exigeVerCustos"
-              outline
-              color="primary"
-              label="Custos"
-            />
-          </div>
-          <h3 class="relatorios-hub__titulo">{{ item.titulo }}</h3>
-          <p class="relatorios-hub__descricao">{{ item.descricao }}</p>
-          <span class="relatorios-hub__acao">Abrir relatório</span>
-        </button>
+          :item="item"
+          @abrir="abrir"
+        />
       </div>
 
       <empty-state
         v-if="itensVisiveis.length === 0"
         titulo="Nenhum relatório disponível"
-        descricao="Não há relatórios nesta categoria para o seu perfil."
+        descricao="Não há relatórios para este filtro com o seu perfil."
         icon="assessment"
       />
     </section>
@@ -49,7 +63,9 @@
 </template>
 
 <script setup lang="ts">
+import RelatorioCatalogoCard from 'components/relatorios/RelatorioCatalogoCard.vue';
 import EmptyState from 'components/ui/EmptyState.vue';
+import { useAuth } from 'composables/useAuth';
 import { useVerCustos } from 'composables/useVerCustos';
 import {
   REDIRECT_ABA_RELATORIO,
@@ -64,23 +80,37 @@ import { useRoute, useRouter } from 'vue-router';
 const route = useRoute();
 const router = useRouter();
 const { verCustos } = useVerCustos();
+const { possuiPermissao } = useAuth();
 
-const categoria = ref<RelatorioCategoriaValor>(
-  RelatorioCategoria.GerenciaisComerciais,
-);
+const categoria = ref<RelatorioCategoriaValor>(RelatorioCategoria.Vendas);
+const busca = ref('');
 
-const toggleOpcoes = RelatorioCategoriaOpcoes.map((op) => ({
-  label: op.label,
-  value: op.value,
-}));
+function normalizar(texto: string): string {
+  return texto
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase();
+}
 
-const itensVisiveis = computed(() =>
-  RELATORIOS_CATALOGO.filter(
-    (item) =>
-      item.categoria === categoria.value &&
-      !(item.exigeVerCustos && !verCustos.value),
-  ),
-);
+const itensVisiveis = computed(() => {
+  const termo = normalizar(busca.value ?? '').trim();
+
+  return RELATORIOS_CATALOGO.filter((item) => {
+    if (item.exigeVerCustos && !verCustos.value) {
+      return false;
+    }
+
+    if (item.permissao && !possuiPermissao(item.permissao)) {
+      return false;
+    }
+
+    if (termo) {
+      return normalizar(`${item.titulo} ${item.descricao}`).includes(termo);
+    }
+
+    return item.categoria === categoria.value;
+  });
+});
 
 function abrir(routeName: string): void {
   void router.push({ name: routeName });
@@ -104,6 +134,15 @@ onMounted(() => {
 
 <style scoped lang="scss">
 .relatorios-hub__filtro {
+  margin-bottom: var(--spacing-4);
+}
+
+.relatorios-hub__busca {
+  width: 100%;
+  max-width: 420px;
+}
+
+.relatorios-hub__tabs {
   margin-bottom: var(--spacing-6);
 }
 
@@ -111,60 +150,5 @@ onMounted(() => {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: var(--spacing-4);
-}
-
-.relatorios-hub__card {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--spacing-2);
-  padding: var(--spacing-5);
-  text-align: left;
-  border: 1px solid var(--color-border-default);
-  border-radius: var(--radius-md);
-  background: var(--color-surface-default);
-  cursor: pointer;
-  transition:
-    border-color var(--duration-fast) ease,
-    box-shadow var(--duration-fast) ease;
-}
-
-.relatorios-hub__card:hover {
-  border-color: var(--color-primary-500);
-  box-shadow: var(--shadow-card-hover);
-}
-
-.relatorios-hub__card-topo {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  margin-bottom: var(--spacing-1);
-}
-
-.relatorios-hub__icon {
-  color: var(--color-primary-500);
-}
-
-.relatorios-hub__titulo {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: var(--font-size-md);
-  color: var(--color-text-primary);
-}
-
-.relatorios-hub__descricao {
-  margin: 0;
-  flex: 1;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
-  line-height: 1.45;
-}
-
-.relatorios-hub__acao {
-  margin-top: var(--spacing-2);
-  color: var(--color-primary-600, var(--color-primary-500));
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-medium);
 }
 </style>
