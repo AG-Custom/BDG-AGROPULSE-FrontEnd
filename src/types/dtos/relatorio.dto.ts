@@ -1,6 +1,7 @@
 import type {
   DreVisaoValor,
   ExportacaoFormatoValor,
+  PerfilUsuarioValor,
   RentabilidadeDimensaoValor,
 } from 'constants/enums';
 
@@ -95,6 +96,29 @@ export interface DashboardKpisDto {
   somenteProprio: boolean;
   vencimentosReceber?: ResumoVencimentosDto | null;
   vencimentosPagar?: ResumoVencimentosDto | null;
+  pedidosPendentesEstoque?: number | null;
+  paineis: PainelDashboardDto;
+  perfilPainel?: PerfilUsuarioValor | null;
+  acompanhandoVendedor: boolean;
+  vendedorUsuarioId?: string | null;
+  podeAcompanharVendedores: boolean;
+}
+
+export interface PainelDashboardDto {
+  vendas: boolean;
+  financeiro: boolean;
+  estoque: boolean;
+  aprovacoes: boolean;
+  pendentesEstoque: boolean;
+  visitas: boolean;
+  rankingUnidades: boolean;
+  alertas: boolean;
+  fiscal: boolean;
+}
+
+export interface VendedorPainelDto {
+  usuarioId: string;
+  nome: string;
 }
 
 export interface ResumoVencimentosDto {
@@ -113,6 +137,7 @@ export interface PeriodoRelatorioParams {
 
 export interface DashboardParams {
   dias?: number;
+  vendedorUsuarioId?: string;
 }
 
 export interface MargemPorLoteItemDto {

@@ -12,10 +12,10 @@ export function useAgendaVisitas() {
   const { sucesso, erro } = useNotificacao();
   const { mensagem } = useTratarErroFormulario();
 
-  async function carregar(dias?: number): Promise<void> {
+  async function carregar(dias?: number, vendedorUsuarioId?: string | null): Promise<void> {
     carregando.value = true;
     try {
-      agenda.value = await safrasService.minhaAgendaVisitas(dias);
+      agenda.value = await safrasService.minhaAgendaVisitas(dias, vendedorUsuarioId);
     } catch (e) {
       erro(mensagem(e));
       agenda.value = null;

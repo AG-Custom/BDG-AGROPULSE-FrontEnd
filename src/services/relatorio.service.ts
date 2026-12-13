@@ -30,6 +30,7 @@ import type {
   RentabilidadeItemDto,
   PeriodoRelatorioParams,
   RentabilidadeParams,
+  VendedorPainelDto,
 } from 'types/dtos/relatorio.dto';
 
 export const relatorioService = {
@@ -92,6 +93,12 @@ export const relatorioService = {
   dashboard(params?: DashboardParams): Promise<DashboardKpisDto> {
     return api
       .get<DashboardKpisDto>('/relatorios/dashboard', { params })
+      .then((r) => r.data);
+  },
+
+  vendedoresDashboard(): Promise<VendedorPainelDto[]> {
+    return api
+      .get<VendedorPainelDto[]>('/relatorios/dashboard/vendedores')
       .then((r) => r.data);
   },
 
