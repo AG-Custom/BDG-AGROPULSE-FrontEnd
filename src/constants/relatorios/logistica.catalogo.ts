@@ -15,4 +15,22 @@ export const RELATORIOS_LOGISTICA: RelatorioCatalogoItem[] = [
     categoria: RelatorioCategoria.Logistica,
     permissao: Permissoes.Logistica.Visualizar,
   },
+  {
+    id: 'logistica-pontualidade-entregas',
+    titulo: 'Pontualidade de Entregas',
+    descricao:
+      'Romaneios entregues no prazo, com atraso e em atraso, com atraso médio em dias.',
+    icon: 'schedule',
+    routeName: 'relatorio-logistica-pontualidade-entregas',
+    categoria: RelatorioCategoria.Logistica,
+  },
+  {
+    id: 'logistica-custo-frete',
+    titulo: 'Custo de Frete',
+    descricao:
+      'Frete por rota, cliente ou veículo, frete médio por entrega e % sobre o vendido.',
+    icon: 'route',
+    routeName: 'relatorio-logistica-custo-frete',
+    categoria: RelatorioCategoria.Logistica,
+  },
 ];
