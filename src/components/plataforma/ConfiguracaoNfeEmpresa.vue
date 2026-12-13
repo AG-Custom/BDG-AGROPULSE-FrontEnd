@@ -25,7 +25,7 @@
         <div class="col-12 col-md-6"><q-input v-model.number="dados.serieProducao" type="number" min="1" max="999" outlined label="Série em produção" :rules="[serieValida]" /></div>
         <div class="col-12 col-md-6">
           <q-input v-model="tokenHomologacao" :type="mostrarHomologacao ? 'text' : 'password'" autocomplete="new-password" outlined label="Token de homologação" maxlength="500"
-            :hint="tokenHomologacao ? 'Somente para testes de emissão.' : 'Somente para testes de emissão. Ainda não cadastrado.'">
+            :hint="dicaToken(config.possuiTokenHomologacao, config.finalTokenHomologacao, 'Somente para testes de emissão.')">
             <template #append>
               <agro-icon-btn :name="mostrarHomologacao ? 'visibility_off' : 'visibility'" :descricao="mostrarHomologacao ? 'Ocultar token de homologação' : 'Mostrar token de homologação'" :aria-label="mostrarHomologacao ? 'Ocultar token de homologação' : 'Mostrar token de homologação'" @click="mostrarHomologacao = !mostrarHomologacao" />
             </template>
@@ -33,7 +33,7 @@
         </div>
         <div class="col-12 col-md-6">
           <q-input v-model="tokenProducao" :type="mostrarProducao ? 'text' : 'password'" autocomplete="new-password" outlined label="Token de produção" maxlength="500"
-            :hint="tokenProducao ? 'Credencial principal da empresa na Focus.' : 'Credencial principal da empresa. Ainda não cadastrada.'">
+            :hint="dicaToken(config.possuiTokenProducao, config.finalTokenProducao, 'Credencial principal da empresa na Focus.')">
             <template #append>
               <agro-icon-btn :name="mostrarProducao ? 'visibility_off' : 'visibility'" :descricao="mostrarProducao ? 'Ocultar token de produção' : 'Mostrar token de produção'" :aria-label="mostrarProducao ? 'Ocultar token de produção' : 'Mostrar token de produção'" @click="mostrarProducao = !mostrarProducao" />
             </template>
@@ -92,24 +92,27 @@ function vazio(): DadosEmissaoNfe {
 function serieValida(v: unknown): boolean | string {
   return Number.isInteger(Number(v)) && Number(v) >= 1 && Number(v) <= 999 || 'Informe uma série de 1 a 999';
 }
-function aplicarTokens(resposta: NfeEmpresaDto): void {
-  if (resposta.tokenHomologacao) tokenHomologacao.value = resposta.tokenHomologacao;
-  if (resposta.tokenProducao) tokenProducao.value = resposta.tokenProducao;
+function dicaToken(possui: boolean, final: string | null | undefined, descricao: string): string {
+  if (!possui) return `${descricao} Ainda não cadastrado.`;
+  const cadastrado = final ? `Cadastrado (final ${final}).` : 'Cadastrado.';
+  return `${descricao} ${cadastrado} Preencha só para trocar.`;
+}
+function limparTokens(): void {
+  tokenHomologacao.value = tokenProducao.value = '';
+  mostrarHomologacao.value = mostrarProducao.value = false;
 }
 async function carregar(unidadeId?: string): Promise<void> {
   const atual = ++requisicao;
   carregando.value = true;
   config.value = null;
   dados.value = vazio();
-  tokenHomologacao.value = tokenProducao.value = '';
-  mostrarHomologacao.value = mostrarProducao.value = false;
+  limparTokens();
   falha.value = '';
   try {
     const resposta = await nfeEmpresaService.obter(props.empresaId, unidadeId);
     if (atual !== requisicao) return;
     config.value = resposta;
     dados.value = resposta.dados ?? { ...vazio(), unidadeEmitenteId: unidadeId ?? resposta.emitentes[0]?.unidadeId ?? '' };
-    aplicarTokens(resposta);
   } catch (e) { if (atual === requisicao) falha.value = mensagem(e); }
   finally { if (atual === requisicao) carregando.value = false; }
 }
@@ -122,7 +125,7 @@ async function sincronizar(): Promise<void> {
   try {
     const resposta = await nfeEmpresaService.sincronizar(dados.value.unidadeEmitenteId, certificado.value, senhaCertificado.value, props.empresaId);
     config.value = resposta;
-    aplicarTokens(resposta);
+    limparTokens();
     certificado.value = null; senhaCertificado.value = '';
     sucesso('Emitente sincronizado com a Focus.');
   } catch (e) { erro(mensagem(e)); }
@@ -139,7 +142,7 @@ async function salvar(): Promise<void> {
     }, props.empresaId);
     if (atual !== requisicao) return;
     config.value = resposta;
-    aplicarTokens(resposta);
+    limparTokens();
     sucesso('Configuração de NF-e salva para esta empresa.');
   } catch (e) { if (atual === requisicao) erro(mensagem(e)); }
   finally { salvando.value = false; }
