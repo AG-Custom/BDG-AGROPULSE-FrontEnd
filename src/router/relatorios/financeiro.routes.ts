@@ -62,4 +62,54 @@ export const relatoriosFinanceiroRoutes: RouteRecordRaw[] = [
       permissao: Permissoes.Relatorios.Visualizar,
     },
   },
+  {
+    path: 'relatorios/financeiro/aging-contas-pagar',
+    name: 'relatorio-financeiro-aging-contas-pagar',
+    component: () => import('pages/relatorios/financeiro/RelatorioAgingPagarPage.vue'),
+    meta: {
+      breadcrumb: 'navegacao.relatorioFinanceiroAgingPagar',
+      breadcrumbPais: ['navegacao.relatorios'],
+      permissao: Permissoes.Relatorios.Visualizar,
+    },
+  },
+  {
+    path: 'relatorios/financeiro/ciclo-financeiro',
+    name: 'relatorio-financeiro-ciclo-financeiro',
+    component: () => import('pages/relatorios/financeiro/RelatorioCicloFinanceiroPage.vue'),
+    meta: {
+      breadcrumb: 'navegacao.relatorioFinanceiroCicloFinanceiro',
+      breadcrumbPais: ['navegacao.relatorios'],
+      permissao: Permissoes.Relatorios.Visualizar,
+    },
+  },
+  {
+    path: 'relatorios/financeiro/recebimentos-forma',
+    name: 'relatorio-financeiro-recebimentos-forma',
+    component: () => import('pages/relatorios/financeiro/RelatorioRecebimentosFormaPage.vue'),
+    meta: {
+      breadcrumb: 'navegacao.relatorioFinanceiroRecebimentosForma',
+      breadcrumbPais: ['navegacao.relatorios'],
+      permissao: Permissoes.Relatorios.Visualizar,
+    },
+  },
+  {
+    path: 'relatorios/financeiro/curva-vencimentos',
+    name: 'relatorio-financeiro-curva-vencimentos',
+    component: () => import('pages/relatorios/financeiro/RelatorioCurvaVencimentosPage.vue'),
+    meta: {
+      breadcrumb: 'navegacao.relatorioFinanceiroCurvaVencimentos',
+      breadcrumbPais: ['navegacao.relatorios'],
+      permissao: Permissoes.Relatorios.Visualizar,
+    },
+  },
+  {
+    path: 'relatorios/financeiro/garantias-cprs',
+    name: 'relatorio-financeiro-garantias-cprs',
+    component: () => import('pages/relatorios/financeiro/RelatorioGarantiasCprsPage.vue'),
+    meta: {
+      breadcrumb: 'navegacao.relatorioFinanceiroGarantiasCprs',
+      breadcrumbPais: ['navegacao.relatorios'],
+      permissao: Permissoes.Relatorios.Visualizar,
+    },
+  },
 ];
